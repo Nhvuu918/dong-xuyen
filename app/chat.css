@@ -71,7 +71,7 @@
 .history-top h2{font:600 1.35rem var(--font-display);color:var(--primary);margin:0}
 .history-top button{border:none;font-size:1.4rem}
 .history form input{min-width:0;flex:1;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:10px;font:inherit}
-.history form button{background:var(--primary);color:var(--surface);min-height:46px}
+.history form button{background:var(--primary);color:var(--on-primary);min-height:46px}
 .history-caption{color:var(--muted);font-size:.84rem;min-height:34px}
 .history-caption span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .history-caption button{flex:none;color:var(--primary);border:none;padding:2px 5px}

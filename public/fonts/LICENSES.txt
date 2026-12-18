@@ -1,0 +1,12 @@
+Đông Xuyên • 东川 — Local Self-Hosted Font Licenses
+All font files in /public/fonts/*.woff2 are licensed under the SIL Open Font License, Version 1.1 (OFL-1.1).
+No proprietary or restricted fonts are bundled.
+
+Families included (subsets: vietnamese, latin-ext, latin; CJK unicode-range slices for Noto Serif SC):
+1. Be Vietnam Pro — Copyright 2019 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) — SIL OFL 1.1
+2. Inter — Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter) — SIL OFL 1.1
+3. Noto Sans — Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic) — SIL OFL 1.1
+4. Noto Serif — Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic) — SIL OFL 1.1
+5. Lora — Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic) — SIL OFL 1.1
+6. Literata — Copyright 2018 The Literata Project Authors (https://github.com/googlefonts/literata) — SIL OFL 1.1
+7. Noto Serif SC — Copyright 2014-2022 Adobe & Google (Noto CJK Project) — SIL OFL 1.1
