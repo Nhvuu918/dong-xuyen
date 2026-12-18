@@ -11,6 +11,8 @@
 | Merge main vào backend/61, giữ cả hai cha | `39854e9c49ff5be30f050391f801e770ce0b098c` |
 | Bản tích hợp kèm kiểm thử SQL 61C | `6c7ee1e038ebbb067f5f880e6ce7c22e7df0363f` |
 
+**PASS trên bản tích hợp `f78900c063bb437b07054901ee7a8d90eda0edec`** cho [CI nhánh](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50310503756) và [CI PR](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50310513625). Cả hai đạt acceptance, Supabase reset, lint và 27 SQL trên DB cô lập. Bản bàn giao sau mốc này chỉ cập nhật tài liệu và checksum. Kiểm tra [CI ở đầu PR](https://github.com/Nhvuu918/dong-xuyen/pull/1/checks) trước khi duyệt.
+
 Không thay đổi TSX, UI, API, RPC hay migration trong 61C. Từ 046 chỉ cần 047, giữ một bản 041. Hai bài kiểm tra phát hành yêu cầu `store_admin_seller_access`. Kiểm thử phiên phân biệt phiên đúng mốc thu hồi với đăng nhập mới và từ chối phiên Admin đã bị xóa.
 
 Xem [QA 61C](QA_ITERATION_61C.md) để đối chiếu 20 module, hợp đồng Frontend, phân công, bằng chứng và rollback. **Chặn phát hành** do hai tuyến thông báo trả 200 khi thiếu Auth, chưa có staging xác thực với hai phiên và chưa kiểm chứng bootstrap hai Admin trên đích. Không dùng kết quả DB cô lập để bật Production.
