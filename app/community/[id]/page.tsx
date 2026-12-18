@@ -97,11 +97,43 @@ export default async function ConversationPage({
       .eq('user_id', user.id)
       .maybeSingle(),
   ]);
-  if (conversations.error || messages.error || members.error) notFound();
+  if (conversations.error || messages.error || members.error) {
+    return (
+      <main>
+        <PresenceHeartbeat />
+        <SubNav
+          label="Điều hướng trò chuyện"
+          breadcrumbs={[{ href: '/community', label: 'Cộng đồng' }, { label: 'Cuộc trò chuyện' }]}
+          items={[
+            { href: '/community', label: '← Cộng đồng' },
+            { href: '/games', label: 'Trò chơi' },
+            { href: '/notifications', label: 'Thông báo' },
+            { href: '/account', label: 'Tài khoản' },
+          ]}
+        />
+        <section className="panel" style={{ padding: 24, display: 'grid', gap: 14 }}>
+          <p className="eyebrow">东川 · MESSAGING</p>
+          <h1>Không thể tải cuộc trò chuyện</h1>
+          <p role="alert" className="dx-status-banner is-error">
+            Đã xảy ra lỗi khi tải dữ liệu cuộc trò chuyện. Vui lòng thử lại.
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <Link className="button-subtle" href={`/community/${id}`}>
+              Thử lại
+            </Link>
+            <Link className="button-subtle" href="/community">
+              ← Quay lại Cộng đồng
+            </Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
   const conversation = (conversations.data ?? []).find((c: any) => c.conversation_id === id);
   if (!conversation) notFound();
   const resolvedSearchParams = await searchParams;
   const rawQuery = resolvedSearchParams.q ?? '';
+  const trimmedRawQuery = rawQuery.trim();
   const query = normalizeMemberSearch(rawQuery) ?? '';
   const search =
     conversation.kind === 'group' && query
@@ -123,6 +155,7 @@ export default async function ConversationPage({
       ? client.storage.from('dx-member-media').getPublicUrl(m.avatar_path).data.publicUrl
       : null,
   }));
+  const addableSearchRows = searchRows.filter((m: any) => !memberIds.has(m.user_id));
   const notice =
     resolvedSearchParams.status && Object.hasOwn(statusNotices, resolvedSearchParams.status)
       ? statusNotices[resolvedSearchParams.status]
@@ -187,24 +220,30 @@ export default async function ConversationPage({
       />
       <section className="panel group-management">
         <h2>Cài đặt cuộc trò chuyện</h2>
-        <form action={setConversationNotifications} className="inline-setting">
-          <input type="hidden" name="conversation_id" value={id} />
-          <input
-            type="hidden"
-            name="enabled"
-            value={membershipSettings.data?.notifications_enabled === false ? 'true' : 'false'}
-          />
-          <span>
-            {membershipSettings.data?.notifications_enabled === false
-              ? 'Thông báo đang tắt'
-              : 'Thông báo đang bật'}
-          </span>
-          <SubmitButton className="button-subtle" pendingText="Đang lưu…">
-            {membershipSettings.data?.notifications_enabled === false
-              ? 'Bật thông báo'
-              : 'Tắt thông báo'}
-          </SubmitButton>
-        </form>
+        {membershipSettings.error ? (
+          <p role="alert" className="dx-status-banner is-error">
+            Không tải được cài đặt thông báo của cuộc trò chuyện.
+          </p>
+        ) : (
+          <form action={setConversationNotifications} className="inline-setting">
+            <input type="hidden" name="conversation_id" value={id} />
+            <input
+              type="hidden"
+              name="enabled"
+              value={membershipSettings.data?.notifications_enabled === false ? 'true' : 'false'}
+            />
+            <span>
+              {membershipSettings.data?.notifications_enabled === false
+                ? 'Thông báo đang tắt'
+                : 'Thông báo đang bật'}
+            </span>
+            <SubmitButton className="button-subtle" pendingText="Đang lưu…">
+              {membershipSettings.data?.notifications_enabled === false
+                ? 'Bật thông báo'
+                : 'Tắt thông báo'}
+            </SubmitButton>
+          </form>
+        )}
       </section>
       {canManageGroup && (
         <section className="panel group-management">
@@ -237,34 +276,55 @@ export default async function ConversationPage({
               name="q"
               minLength={2}
               maxLength={80}
-              defaultValue={query}
+              defaultValue={trimmedRawQuery}
               placeholder="Tìm thành viên để thêm"
+              aria-label="Tìm thành viên để thêm vào nhóm"
             />
             <SubmitButton pendingText="Đang tìm…">Tìm</SubmitButton>
+            {trimmedRawQuery.length > 0 && (
+              <Link className="button-subtle" href={`/community/${id}`}>
+                Xóa tìm kiếm
+              </Link>
+            )}
           </form>
-          {searchRows
-            .filter((m: any) => !memberIds.has(m.user_id))
-            .map((m: any) => (
-              <div className="member-result" key={m.user_id}>
-                <AvatarImage
-                  src={m.avatar_url}
-                  alt={m.display_name}
-                  fallbackText={[...(m.display_name?.trim() || '梨')][0]?.toLocaleUpperCase('vi') || '梨'}
-                  className="member-result-avatar"
-                  fallbackClassName="member-avatar"
-                  width={40}
-                  height={40}
-                />
-                <strong>
-                  <Link href={`/members/${m.user_id}`}>{m.display_name}</Link>
-                </strong>
-                <form action={addGroupMember}>
-                  <input type="hidden" name="conversation_id" value={id} />
-                  <input type="hidden" name="user_id" value={m.user_id} />
-                  <SubmitButton pendingText="Đang thêm…">Thêm vào nhóm</SubmitButton>
-                </form>
-              </div>
-            ))}
+          {trimmedRawQuery.length > 0 && !query && (
+            <p className="muted" role="status">
+              Vui lòng nhập ít nhất 2 ký tự để tìm thành viên.
+            </p>
+          )}
+          {search.error && (
+            <p role="alert" className="dx-status-banner is-error">
+              Không thể tìm thành viên. Vui lòng thử lại.
+            </p>
+          )}
+          {addableSearchRows.map((m: any) => (
+            <div className="member-result" key={m.user_id}>
+              <AvatarImage
+                src={m.avatar_url}
+                alt={m.display_name}
+                fallbackText={[...(m.display_name?.trim() || '梨')][0]?.toLocaleUpperCase('vi') || '梨'}
+                className="member-result-avatar"
+                fallbackClassName="member-avatar"
+                width={40}
+                height={40}
+              />
+              <strong>
+                <Link href={`/members/${m.user_id}`}>{m.display_name}</Link>
+              </strong>
+              <form action={addGroupMember}>
+                <input type="hidden" name="conversation_id" value={id} />
+                <input type="hidden" name="user_id" value={m.user_id} />
+                <SubmitButton pendingText="Đang thêm…">Thêm vào nhóm</SubmitButton>
+              </form>
+            </div>
+          ))}
+          {query && !search.error && addableSearchRows.length === 0 && (
+            <p className="muted">
+              {searchRows.length > 0
+                ? 'Thành viên phù hợp đều đã có trong nhóm.'
+                : 'Không tìm thấy thành viên phù hợp.'}
+            </p>
+          )}
         </section>
       )}
       {conversation.kind !== 'system' && (

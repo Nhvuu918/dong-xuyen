@@ -44,7 +44,7 @@ export default async function Account({
     return (
       <main>
         <Link href="/">Trang chủ</Link>
-        <section className="panel auth-panel">
+        <section className="panel" style={{ maxWidth: 860, marginInline: 'auto' }}>
           <h1>Phiên không khả dụng</h1>
           <p role="alert" className="dx-status-banner is-error">
             Vui lòng đăng xuất và đăng nhập lại.
@@ -57,17 +57,18 @@ export default async function Account({
     );
   }
 
-  const [{ data: profile, error: profileError }, { data: ownedItems }, admin] = await Promise.all([
-    client
-      .from('dx_profiles')
-      .select(
-        'display_name,quote,bio,avatar_path,cover_path,equipped_frame_product_id,equipped_theme_product_id,equipped_badge_product_id',
-      )
-      .eq('user_id', user.id)
-      .maybeSingle(),
-    client.rpc('dx_store_my_items'),
-    client.rpc('dx_is_admin'),
-  ]);
+  const [{ data: profile, error: profileError }, { data: ownedItems, error: myItemsError }, admin] =
+    await Promise.all([
+      client
+        .from('dx_profiles')
+        .select(
+          'display_name,quote,bio,avatar_path,cover_path,equipped_frame_product_id,equipped_theme_product_id,equipped_badge_product_id',
+        )
+        .eq('user_id', user.id)
+        .maybeSingle(),
+      client.rpc('dx_store_my_items'),
+      client.rpc('dx_is_admin'),
+    ]);
 
   const owned = (Array.isArray(ownedItems) ? ownedItems : []) as OwnedItem[];
   const findEquipped = (productId: string | null | undefined, type: string) =>
@@ -98,7 +99,7 @@ export default async function Account({
           { href: '/notifications', label: 'Thông báo' },
         ]}
       />
-      <section className="panel auth-panel">
+      <section className="panel" style={{ maxWidth: 860, marginInline: 'auto' }}>
         <div
           style={{
             display: 'flex',
@@ -173,47 +174,53 @@ export default async function Account({
               }}
             >
               <h2>Trang bị hồ sơ</h2>
-              <div className="profile-cosmetics">
-                <div
-                  className="profile-cosmetic"
-                  style={equippedFrame ? cosmeticAccentStyle(equippedFrame.metadata) : undefined}
-                >
-                  <strong>Khung hồ sơ:</strong>{' '}
-                  {equippedFrame ? (
-                    <span>
-                      {cosmeticGlyph(equippedFrame.metadata, 'profile_frame')} {equippedFrame.title}
-                    </span>
-                  ) : (
-                    <span className="muted">Chưa trang bị</span>
-                  )}
+              {myItemsError ? (
+                <p role="alert" className="dx-status-banner is-error">
+                  Không tải được danh sách vật phẩm đã trang bị. Vui lòng tải lại trang.
+                </p>
+              ) : (
+                <div className="profile-cosmetics" style={{ margin: 0 }}>
+                  <div
+                    className="profile-cosmetic"
+                    style={equippedFrame ? cosmeticAccentStyle(equippedFrame.metadata) : undefined}
+                  >
+                    <strong>Khung hồ sơ:</strong>{' '}
+                    {equippedFrame ? (
+                      <span>
+                        {cosmeticGlyph(equippedFrame.metadata, 'profile_frame')} {equippedFrame.title}
+                      </span>
+                    ) : (
+                      <span className="muted">Chưa trang bị</span>
+                    )}
+                  </div>
+                  <div
+                    className="profile-cosmetic"
+                    style={equippedTheme ? cosmeticAccentStyle(equippedTheme.metadata) : undefined}
+                  >
+                    <strong>Chủ đề:</strong>{' '}
+                    {equippedTheme ? (
+                      <span>
+                        {cosmeticGlyph(equippedTheme.metadata, 'profile_theme')} {equippedTheme.title}
+                      </span>
+                    ) : (
+                      <span className="muted">Chưa trang bị</span>
+                    )}
+                  </div>
+                  <div
+                    className="profile-cosmetic"
+                    style={equippedBadge ? cosmeticAccentStyle(equippedBadge.metadata) : undefined}
+                  >
+                    <strong>Huy hiệu đang dùng:</strong>{' '}
+                    {equippedBadge ? (
+                      <span>
+                        {cosmeticGlyph(equippedBadge.metadata, 'badge')} {equippedBadge.title}
+                      </span>
+                    ) : (
+                      <span className="muted">Bạn chưa trang bị huy hiệu.</span>
+                    )}
+                  </div>
                 </div>
-                <div
-                  className="profile-cosmetic"
-                  style={equippedTheme ? cosmeticAccentStyle(equippedTheme.metadata) : undefined}
-                >
-                  <strong>Chủ đề:</strong>{' '}
-                  {equippedTheme ? (
-                    <span>
-                      {cosmeticGlyph(equippedTheme.metadata, 'profile_theme')} {equippedTheme.title}
-                    </span>
-                  ) : (
-                    <span className="muted">Chưa trang bị</span>
-                  )}
-                </div>
-                <div
-                  className="profile-cosmetic"
-                  style={equippedBadge ? cosmeticAccentStyle(equippedBadge.metadata) : undefined}
-                >
-                  <strong>Huy hiệu đang dùng:</strong>{' '}
-                  {equippedBadge ? (
-                    <span>
-                      {cosmeticGlyph(equippedBadge.metadata, 'badge')} {equippedBadge.title}
-                    </span>
-                  ) : (
-                    <span className="muted">Bạn chưa trang bị huy hiệu.</span>
-                  )}
-                </div>
-              </div>
+              )}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
                 <Link href="/store/orders">Quản lý kho vật phẩm</Link>
                 <Link href={`/members/${user.id}`}>Xem trên hồ sơ công khai →</Link>

@@ -131,14 +131,16 @@ export default function Home({
         <Link className="dx-brand" href="/" aria-label="Đông Xuyên - Trang chủ">
           <span className="dx-brand-mark">
             {content.brandAvatar ? (
-              <img src={content.brandAvatar} alt="" />
+              <img src={content.brandAvatar} alt="" width={30} height={30} decoding="async" />
             ) : (
-              <img src={content.logo} alt="" />
+              <img src={content.logo} alt="" width={30} height={30} decoding="async" />
             )}
           </span>
           <span className="dx-brand-name">
             <strong>{content.name}</strong>
-            <small>{content.han} · CỘNG ĐỒNG HOA LÊ</small>
+            <small>
+              <span lang="zh-Hans">{content.han}</span> · CỘNG ĐỒNG HOA LÊ
+            </small>
           </span>
         </Link>
 
@@ -174,7 +176,12 @@ export default function Home({
 
       <main id="dx-home-main" className="dx-main" tabIndex={-1}>
         {open && (
-          <section id="appearance" ref={panelRef} className="dx-appearance panel">
+          <section
+            id="appearance"
+            ref={panelRef}
+            className="dx-appearance panel"
+            aria-label="Tùy chỉnh diện mạo"
+          >
             <div>
               <p className="dx-kicker">KHÔNG GIAN RIÊNG</p>
               <h2>Diện mạo của bạn</h2>
@@ -183,7 +190,7 @@ export default function Home({
                 này.
               </p>
               <p className="dx-appearance-preview">
-                Đông Xuyên • 东川 — Hoa lê nở bên dòng sông.
+                Đông Xuyên • <span lang="zh-Hans">东川</span> — Hoa lê nở bên dòng sông.
               </p>
             </div>
             <div className="settings">
@@ -225,13 +232,26 @@ export default function Home({
                 </select>
               </label>
             </div>
-            <button
-              type="button"
-              className="dx-reset"
-              onClick={() => setPref(appearanceDefaults)}
-            >
-              Khôi phục mặc định
-            </button>
+            <div className="dx-appearance-actions">
+              <button
+                type="button"
+                className="dx-reset"
+                onClick={() => setPref(appearanceDefaults)}
+              >
+                Khôi phục mặc định
+              </button>
+              <button
+                type="button"
+                className="dx-appearance-close"
+                aria-label="Đóng bảng tùy chỉnh diện mạo"
+                onClick={() => {
+                  setOpen(false);
+                  triggerRef.current?.focus();
+                }}
+              >
+                Đóng
+              </button>
+            </div>
           </section>
         )}
 
@@ -268,25 +288,41 @@ export default function Home({
               <span className="dx-note-flower" aria-hidden="true">
                 <NavIcon name="blossom" size={16} />
               </span>
-              <span>一花一世界 · Một đóa hoa, một thế giới</span>
+              <span>
+                <span lang="zh-Hans">一花一世界</span> · Một đóa hoa, một thế giới
+              </span>
             </div>
           </div>
           <div className="dx-hero-art" aria-label="Hình ảnh nhận diện Đông Xuyên">
             {content.heroImage ? (
-              <img className="dx-hero-image" src={content.heroImage} alt="" />
+              <img
+                className="dx-hero-image"
+                src={content.heroImage}
+                alt=""
+                width={440}
+                height={390}
+                decoding="async"
+                fetchPriority="high"
+              />
             ) : (
               <img
                 className="dx-hero-image dx-logo-art"
                 src={content.logo}
                 alt=""
+                width={440}
+                height={390}
+                decoding="async"
+                fetchPriority="high"
               />
             )}
-            <span className="dx-art-seal" lang="zh-Hans">
+            <span className="dx-art-seal" lang="zh-Hans" aria-hidden="true">
               梨花
               <br />
               东川
             </span>
-            <span className="dx-art-caption">梨花 · 春日序</span>
+            <span className="dx-art-caption" lang="zh-Hans" aria-hidden="true">
+              梨花 · 春日序
+            </span>
           </div>
         </section>
 
@@ -309,10 +345,11 @@ export default function Home({
               <p className="dx-kicker">KHÁM PHÁ ĐÔNG XUYÊN</p>
               <h2>{content.sectionHeading}</h2>
             </div>
-            <span>
+            <span aria-hidden="true">
+              <span lang="zh-Hans">梨花</span> ·{' '}
               {sections.length > 0
-                ? `梨花 · 01 — ${String(sections.length).padStart(2, '0')}`
-                : '梨花 · ĐÔNG XUYÊN'}
+                ? `01 — ${String(sections.length).padStart(2, '0')}`
+                : 'ĐÔNG XUYÊN'}
             </span>
           </div>
 
@@ -367,7 +404,9 @@ export default function Home({
         <div className="dx-river-rule" aria-hidden="true" />
 
         <section className="dx-closing">
-          <span lang="zh-Hans">东川</span>
+          <span lang="zh-Hans" aria-hidden="true">
+            东川
+          </span>
           <div>
             <p className="dx-kicker">CHÀO MỪNG ĐẾN ĐÔNG XUYÊN</p>
             <h2>Một không gian, nhiều câu chuyện.</h2>
@@ -381,10 +420,12 @@ export default function Home({
 
       <footer className="dx-footer">
         <Link className="dx-footer-brand" href="/">
-          {content.name} <span>• {content.han}</span>
+          {content.name} <span lang="zh-Hans">• {content.han}</span>
         </Link>
         <span>{content.footer}</span>
-        <span>梨花 · ĐÔNG XUYÊN</span>
+        <span aria-hidden="true">
+          <span lang="zh-Hans">梨花</span> · ĐÔNG XUYÊN
+        </span>
       </footer>
     </div>
   );

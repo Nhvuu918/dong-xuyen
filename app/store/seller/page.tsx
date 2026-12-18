@@ -73,7 +73,7 @@ export default async function SellerPage({ searchParams }: { searchParams: Promi
         ]}
       />
       <section className="panel">
-        <p className="eyebrow">东川 · SELLER CENTER</p>
+        <p className="eyebrow">东川 · KÊNH NGƯỜI BÁN</p>
         <h1>Gian hàng thành viên</h1>
         <p>Người bán có thể đăng sản phẩm số, nhận Coin khi có đơn. Hoa hồng nền tảng là 10%. Không hỗ trợ sản phẩm vật lý hoặc rút Coin ra tiền thật.</p>
         {status && notices[status] && (
@@ -82,7 +82,11 @@ export default async function SellerPage({ searchParams }: { searchParams: Promi
           </p>
         )}
       </section>
-      {!profile || profile.status === 'rejected' ? (
+      {seller.error ? (
+        <section className="panel">
+          <p role="alert" className="dx-status-banner is-error">Không tải được hồ sơ gian hàng. Vui lòng thử lại sau.</p>
+        </section>
+      ) : !profile || profile.status === 'rejected' ? (
         <section className="panel">
           {profile?.status === 'rejected' && (
             <p role="status" className="dx-status-banner is-error">
@@ -182,6 +186,9 @@ export default async function SellerPage({ searchParams }: { searchParams: Promi
                   {profile.status === 'approved' && p.status !== 'archived' && (
                     <details>
                       <summary>Chỉnh sửa</summary>
+                      <p className="muted" style={{ margin: '8px 0 0', fontSize: '.85rem' }}>
+                        Lưu ý: Khi cập nhật sản phẩm, vui lòng kiểm tra và xác nhận lại Danh mục và tùy chọn Có thể tặng trước khi lưu.
+                      </p>
                       <form action={saveSellerProduct} className="store-checkout" style={{ marginTop: '10px' }}>
                         <input type="hidden" name="product_id" value={p.product_id} />
                         <label>

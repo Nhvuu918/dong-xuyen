@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { authClient } from '../../../lib/auth';
+import { isCommunityUuid } from '../../../lib/community-security';
 import { SubNav } from '../../../components/sub-nav';
 import { SubmitButton } from '../../../components/submit-button';
 import { cosmeticAccentStyle, cosmeticGlyph, cosmeticTypeLabel } from '../../../components/cosmetic-helpers';
@@ -26,9 +27,10 @@ export default async function StoreOrdersPage({ searchParams }: { searchParams: 
     client.rpc('dx_store_my_items'),
   ]);
   const { status, order } = await searchParams;
+  const selectedOrderId = isCommunityUuid(order) ? order : null;
   let detail: any = null;
-  if (order) {
-    const d = await client.rpc('dx_store_order_detail', { p_order_id: order });
+  if (selectedOrderId) {
+    const d = await client.rpc('dx_store_order_detail', { p_order_id: selectedOrderId });
     if (!d.error) detail = d.data;
   }
 
@@ -49,8 +51,8 @@ export default async function StoreOrdersPage({ searchParams }: { searchParams: 
       <section className="panel">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">东川 · PURCHASE HISTORY</p>
-            <h1>Đơn hàng & vật phẩm</h1>
+            <p className="eyebrow">东川 · ĐƠN HÀNG &amp; KHO ĐỒ</p>
+            <h1>Đơn hàng &amp; vật phẩm</h1>
           </div>
           <a className="button-link button-subtle" href={`/members/${user.id}`}>Xem hồ sơ công khai ↗</a>
         </div>
@@ -62,7 +64,9 @@ export default async function StoreOrdersPage({ searchParams }: { searchParams: 
         {detail && (
           <div className="order-detail">
             <h2>Chi tiết đơn hàng</h2>
-            <p>Mã đơn: {detail.id}</p>
+            <p>
+              Mã đơn: <strong title={String(detail.id)}>#{String(detail.id).slice(0, 8).toUpperCase()}</strong>
+            </p>
             <strong>Tổng cộng: {Number(detail.total_coins).toLocaleString('vi-VN')} Coin</strong>
             {(detail.items ?? []).map((item: any, i: number) => (
               <p key={i}>
@@ -82,12 +86,15 @@ export default async function StoreOrdersPage({ searchParams }: { searchParams: 
           ) : (
             orderRows.map((o: any) => (
               <a
-                className={`ledger-row${order === o.order_id ? ' is-selected' : ''}`}
+                className={`ledger-row${selectedOrderId === o.order_id ? ' is-selected' : ''}`}
                 key={o.order_id}
                 href={`?order=${o.order_id}`}
               >
                 <div>
-                  <strong>{ORDER_STATUS_LABELS[o.status] ?? o.status}</strong>
+                  <strong>
+                    {ORDER_STATUS_LABELS[o.status] ?? o.status} ·{' '}
+                    <span title={String(o.order_id)}>#{String(o.order_id).slice(0, 8).toUpperCase()}</span>
+                  </strong>
                   <small>{new Date(o.created_at).toLocaleString('vi-VN')} · {o.item_count} vật phẩm</small>
                 </div>
                 <strong>{Number(o.total_coins).toLocaleString('vi-VN')} Coin</strong>

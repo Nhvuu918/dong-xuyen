@@ -123,7 +123,7 @@ export default async function MemberProfile({
           ]}
         />
         <section className="panel member-profile" style={{ padding: 24, display: 'grid', gap: 14 }}>
-          <p className="eyebrow">东川 · PRIVACY</p>
+          <p className="eyebrow">东川 · RIÊNG TƯ</p>
           <h1>{blockedByMe ? blockedByMe.display_name : 'Hồ sơ không khả dụng'}</h1>
           <p role="status" className="dx-status-banner is-info">
             {blockedByMe
@@ -154,7 +154,39 @@ export default async function MemberProfile({
     );
   }
 
-  if (profileError || !profile) notFound();
+  if (profileError) {
+    return (
+      <main>
+        <PresenceHeartbeat />
+        <SubNav
+          label="Điều hướng hồ sơ"
+          breadcrumbs={[{ href: '/community', label: 'Cộng đồng' }, { label: 'Hồ sơ thành viên' }]}
+          items={[
+            { href: '/community', label: '← Cộng đồng' },
+            { href: '/notifications', label: 'Thông báo' },
+            { href: '/account', label: 'Tài khoản' },
+          ]}
+        />
+        <section className="panel member-profile" style={{ padding: 24, display: 'grid', gap: 14 }}>
+          <p className="eyebrow">东川 · HỒ SƠ</p>
+          <h1>Không thể tải hồ sơ</h1>
+          <p role="alert" className="dx-status-banner is-error">
+            Đã xảy ra lỗi khi tải hồ sơ thành viên. Vui lòng thử lại.
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <Link className="button-subtle" href={`/members/${id}`}>
+              Thử lại
+            </Link>
+            <Link className="button-subtle" href="/community">
+              ← Quay lại Cộng đồng
+            </Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  if (!profile) notFound();
 
   const query = await searchParams;
   const avatar = profile.avatar_path

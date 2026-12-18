@@ -11,8 +11,8 @@
 .dx-workspace .game-cards{gap:18px}.dx-workspace .game-card{padding:16px}.dx-workspace .game-art{min-height:150px;border-radius:14px}.dx-workspace .game-card.selected{outline:2px solid var(--primary);outline-offset:2px}.dx-workspace .game-stats{gap:12px}.dx-workspace .game-leaderboard li{border-color:var(--dx-line)}.dx-workspace .game-room-code{letter-spacing:.15em;font-variant-numeric:tabular-nums}
 .dx-workspace .tic-cell.is-last-move,.dx-workspace .gomoku-cell.is-last-move{border-color:var(--primary);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--primary) 75%,transparent)}
 .dx-workspace .tic-cell.is-winning-cell,.dx-workspace .gomoku-cell.is-winning-cell{background:color-mix(in srgb,var(--gold) 24%,var(--surface));border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
-.dx-workspace .gomoku-board.is-large{grid-template-columns:repeat(15,42px);grid-template-rows:repeat(15,42px)}
-.dx-workspace .gomoku-board.is-large .gomoku-cell{width:42px;height:42px;min-height:42px;font-size:1.55rem}
+.dx-workspace .gomoku-board.is-large{grid-template-columns:repeat(15,var(--control-min));grid-template-rows:repeat(15,var(--control-min))}
+.dx-workspace .gomoku-board.is-large .gomoku-cell{width:var(--control-min);height:var(--control-min);min-height:var(--control-min);font-size:1.55rem}
 .dx-workspace .game-leaderboard li.is-self{background:color-mix(in srgb,var(--primary) 8%,var(--surface));border-radius:var(--radius-sm);padding-inline:var(--space-2);border-inline-start:3px solid var(--primary);font-weight:600}
 .dx-workspace .game-leaderboard li.is-self .rank-number{background:var(--primary);color:var(--on-primary)}
 .profile-cosmetics{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 24px 12px}

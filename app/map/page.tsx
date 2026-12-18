@@ -39,22 +39,34 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
   const hasActiveFilters = Boolean(query || selectedCategory !== 'all' || countryCode);
 
   let places: Place[] = [];
+  let allPlacesForCountries: Place[] = [];
   let events: Event[] = [];
   let checkins: CheckinRow[] = [];
   let userId: string | null = null;
   try {
     const client = await authClient();
-    const [p, e, a] = await Promise.all([
+    const [p, unfilteredPlaces, e, a] = await Promise.all([
       client.rpc('dx_map_places_list', {
         p_query: query || null,
         p_category: selectedCategory !== 'all' ? selectedCategory : null,
         p_country_code: countryCode,
         p_limit: 200,
       }),
+      hasActiveFilters
+        ? client.rpc('dx_map_places_list', {
+            p_query: null,
+            p_category: null,
+            p_country_code: null,
+            p_limit: 200,
+          })
+        : Promise.resolve({ data: null, error: null }),
       client.rpc('dx_map_events_list', { p_place_id: null, p_limit: 30 }),
       client.auth.getUser(),
     ]);
     if (!p.error && Array.isArray(p.data)) places = p.data as Place[];
+    allPlacesForCountries = hasActiveFilters
+      ? (!unfilteredPlaces.error && Array.isArray(unfilteredPlaces.data) ? (unfilteredPlaces.data as Place[]) : places)
+      : places;
     if (!e.error && Array.isArray(e.data)) events = e.data as Event[];
     if (a.data.user?.email_confirmed_at) {
       const session = await client.rpc('dx_session_active');
@@ -66,29 +78,30 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
     }
   } catch { /* Public map gracefully degrades when backend configuration is absent. */ }
 
-  const countryOptions = Array.from(new Map(places.map((p) => [p.country_code, p.country_name])).entries());
+  const countryOptions = Array.from(new Map(allPlacesForCountries.map((p) => [p.country_code, p.country_name])).entries());
   const statusText: Record<string, string> = {
     share_failed: 'Không thể chia sẻ địa điểm. Hãy kiểm tra quyền truy cập cuộc trò chuyện.',
     invalid: 'Thông tin chia sẻ không hợp lệ.',
   };
 
   return (
-    <main>
-      <SubNav
-        label="Điều hướng Sơn Hà Đồ"
-        items={[
-          { href: '/map', label: 'Sơn Hà Đồ', active: true },
-          { href: '/map#su-kien', label: 'Sự kiện' },
-          ...(userId ? [{ href: '/map#lich-su-checkin', label: 'Lịch sử check-in' }] : []),
-          { href: '/community', label: 'Cộng đồng' },
-        ]}
-      />
-      <section className="panel map-hero">
-        {params.status && statusText[params.status] && (
-          <p role="status" className="dx-status-banner is-error">{statusText[params.status]}</p>
-        )}
-        <p className="eyebrow">东川 · EXPLORE THE WORLD</p>
-        <h1>Bản đồ Đông Xuyên</h1>
+    <>
+      <main>
+        <SubNav
+          label="Điều hướng Sơn Hà Đồ"
+          items={[
+            { href: '/map', label: 'Sơn Hà Đồ', active: true },
+            { href: '/map#su-kien', label: 'Sự kiện' },
+            ...(userId ? [{ href: '/map#lich-su-checkin', label: 'Lịch sử check-in' }] : []),
+            { href: '/community', label: 'Cộng đồng' },
+          ]}
+        />
+        <section className="panel map-hero">
+          {params.status && statusText[params.status] && (
+            <p role="status" className="dx-status-banner is-error">{statusText[params.status]}</p>
+          )}
+          <p className="eyebrow">东川 · BẢN ĐỒ ĐÔNG XUYÊN</p>
+          <h1>Bản đồ Đông Xuyên</h1>
         <p>Khám phá địa điểm văn hóa, thiên nhiên, ẩm thực và những cuộc gặp gỡ cộng đồng.</p>
         <form action="/map" method="get" className="map-search">
           <input name="q" maxLength={80} defaultValue={query} placeholder="Tìm địa điểm, khu vực…" aria-label="Tìm địa điểm" />
@@ -138,7 +151,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
                   <strong><a href={`/map/${c.place_slug}`}>{c.place_title}</a></strong>
                   <small>{new Date(c.created_at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</small>
                 </div>
-                <span>+{c.xp_awarded} XP · +{c.coins_awarded} Coin</span>
+                <span>+{Number(c.xp_awarded).toLocaleString('vi-VN')} XP · +{Number(c.coins_awarded).toLocaleString('vi-VN')} Coin</span>
               </div>
             ))
           )}
@@ -162,7 +175,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
                 <p>{event.summary}</p>
                 <div className="map-event-meta">
                   <span>{new Date(event.starts_at).toLocaleString('vi-VN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' })}</span>
-                  <span>{event.going_count}{event.capacity ? `/${event.capacity}` : ''} người</span>
+                  <span>{Number(event.going_count).toLocaleString('vi-VN')}{event.capacity ? `/${Number(event.capacity).toLocaleString('vi-VN')}` : ''} người</span>
                 </div>
                 {userId ? <MapEventRsvp eventId={event.event_id} initialStatus={event.my_status} /> : <a href="/login">Đăng nhập để tham gia</a>}
               </article>
@@ -170,7 +183,10 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
           </div>
         )}
       </section>
-      <footer>Đông Xuyên • 东川 — Địa điểm công khai do hệ thống quản lý. · <a href="/notifications">Thông báo</a></footer>
-    </main>
+      </main>
+      <footer className="muted" style={{ maxWidth: '1240px', paddingInline: 'clamp(20px,3vw,44px)', paddingBottom: '28px' }}>
+        Đông Xuyên • 东川 — Địa điểm công khai do hệ thống quản lý. · <a href="/notifications">Thông báo</a>
+      </footer>
+    </>
   );
 }

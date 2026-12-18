@@ -95,7 +95,6 @@ export default function AppearancePanel({ defaults }: { defaults: Content['appea
 
   function closeDialog() {
     dialog.current?.close();
-    trigger.current?.focus();
   }
 
   return (

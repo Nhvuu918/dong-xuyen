@@ -63,8 +63,11 @@ export default async function ProfileWall({
   const visible = posts.slice(0, 10);
   const inVisible = Boolean(thread && visible.some((p) => p.post_id === thread));
   const focusedRes = thread && !inVisible ? await client.rpc('dx_wall_post', { p_post: thread }) : null;
+  const focusedError = Boolean(focusedRes?.error);
   const focusedPost: Post | null =
-    Array.isArray(focusedRes?.data) && focusedRes.data[0] ? focusedRes.data[0] : null;
+    !focusedError && Array.isArray(focusedRes?.data) && focusedRes.data[0]
+      ? focusedRes.data[0]
+      : null;
   const renderedPosts = focusedPost ? [focusedPost, ...visible] : visible;
   const result =
     thread && (inVisible || focusedPost)
@@ -72,6 +75,7 @@ export default async function ProfileWall({
       : null;
   const replies: Reply[] = result?.data ?? [];
   const action = writeWall.bind(null, owner, before);
+  const publishKey = `${posts[0]?.post_id ?? 'empty'}-${posts.length}`;
 
   return (
     <section className="wall" id="wall" aria-label="Tường nhà">
@@ -104,7 +108,12 @@ export default async function ProfileWall({
           Không thể gửi báo cáo. Vui lòng thử lại.
         </p>
       )}
-      {thread && !inVisible && !focusedPost && !feed.error && (
+      {focusedError && (
+        <p role="alert" className="dx-status-banner is-error">
+          Không tải được bài viết được liên kết. Vui lòng thử lại.
+        </p>
+      )}
+      {thread && !inVisible && !focusedPost && !focusedError && !feed.error && (
         <p role="status" className="dx-status-banner is-info">
           Bài viết được liên kết không còn khả dụng hoặc đã bị ẩn.
         </p>
@@ -116,7 +125,11 @@ export default async function ProfileWall({
         </p>
       )}
       {own && !feed.error && (
-        <form className="panel wall-compose" action={action.bind(null, 'publish', null, null)}>
+        <form
+          key={publishKey}
+          className="panel wall-compose"
+          action={action.bind(null, 'publish', null, null)}
+        >
           <textarea
             name="body"
             rows={3}
@@ -124,7 +137,7 @@ export default async function ProfileWall({
             placeholder="Hôm nay bạn muốn lưu lại điều gì?"
             aria-label="Bài viết mới"
           />
-          <WallMediaInput />
+          <WallMediaInput key={publishKey} />
           <div className="wall-tools">
             <Audience />
             <WallButton
@@ -185,7 +198,7 @@ export default async function ProfileWall({
               </figure>
             )}
             {own && (
-              <details>
+              <details key={`${id}-${p.revision ?? id}`}>
                 <summary>Chỉnh sửa bài viết</summary>
                 <form action={write('edit')} key={p.revision + '-' + (p.media_path ?? '')}>
                   {thread && <input type="hidden" name="thread" value={thread} />}

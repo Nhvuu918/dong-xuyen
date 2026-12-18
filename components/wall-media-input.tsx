@@ -26,6 +26,18 @@ export default function WallMediaInput({
     );
   }, [busy, mediaPath]);
 
+  useEffect(() => {
+    const form = hiddenInputRef.current?.form;
+    if (!form) return;
+    const onReset = () => {
+      setMediaPath(initialPath ?? '');
+      setMediaUrl(initialUrl ?? '');
+      setStatus('');
+    };
+    form.addEventListener('reset', onReset);
+    return () => form.removeEventListener('reset', onReset);
+  }, [initialPath, initialUrl]);
+
   async function upload(file: File) {
     if (
       !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||

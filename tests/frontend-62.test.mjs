@@ -102,3 +102,124 @@ test('Iteration 62 games, workspace CSS, global error fallback, and wallet invar
   const walletPage = read('app/store/wallet/page.tsx');
   assert.doesNotMatch(walletPage, /randomUUID/);
 });
+
+test('Iteration 62B StoreCheckoutForm, /store, /store/wallet, and CoinTransferForm harden idempotency and error handling', () => {
+  const checkoutForm = read('components/store-checkout-form.tsx');
+  assert.match(checkoutForm, /const STORAGE_KEY = 'dx:store:checkout:v1'/);
+  assert.match(checkoutForm, /sessionStorage\.getItem\(STORAGE_KEY\)/);
+  assert.match(checkoutForm, /sessionStorage\.setItem\(STORAGE_KEY,/);
+  assert.match(
+    checkoutForm,
+    /if \(status === 'paid' \|\| status === 'key_conflict'\)[\s\S]*?sessionStorage\.removeItem\(STORAGE_KEY\)/,
+  );
+  assert.match(checkoutForm, /const submittingRef = useRef\(false\)/);
+  assert.match(checkoutForm, /if \(submittingRef\.current\) return;\s*submittingRef\.current = true;/);
+
+  const storePage = read('app/store/page.tsx');
+  assert.doesNotMatch(storePage, /randomUUID/);
+  assert.match(storePage, /<StoreCheckoutForm\b/);
+  assert.match(storePage, /listId="dx-store-friends"/);
+
+  const walletPage = read('app/store/wallet/page.tsx');
+  assert.doesNotMatch(walletPage, /randomUUID/);
+  assert.match(walletPage, /\bwallet\.error\b/);
+  assert.match(walletPage, /\btransfers\.error\b/);
+  assert.match(walletPage, /\bfriendsRes\.error\b/);
+
+  const coinForm = read('components/coin-transfer-form.tsx');
+  assert.match(coinForm, /const submittingRef = useRef\(false\)/);
+  assert.match(coinForm, /if \(submittingRef\.current\) return;\s*submittingRef\.current = true;/);
+  assert.match(
+    coinForm,
+    /async function submitTransfer\([\s\S]*?await sendStoreCoins\(data\);\s*try \{\s*sessionStorage\.removeItem\(STORAGE_KEY\);/,
+  );
+  assert.match(
+    coinForm,
+    /if \(isRedirect\) \{\s*try \{\s*sessionStorage\.removeItem\(STORAGE_KEY\);/,
+  );
+});
+
+test('Iteration 62B Wall and Chat components harden reset, focused post errors, draft clearing, and passive listeners', () => {
+  const wallMediaInput = read('components/wall-media-input.tsx');
+  assert.match(wallMediaInput, /form\.addEventListener\('reset',\s*onReset\)/);
+  assert.match(wallMediaInput, /form\.removeEventListener\('reset',\s*onReset\)/);
+
+  const profileWall = read('components/profile-wall.tsx');
+  assert.match(profileWall, /const publishKey = /);
+  assert.match(profileWall, /<form[\s\S]*?key=\{publishKey\}/);
+  assert.match(profileWall, /<WallMediaInput key=\{publishKey\} \/>/);
+  assert.match(profileWall, /focusedRes\?\.error/);
+  assert.match(profileWall, /\{focusedError && \(/);
+
+  const communityChat = read('components/community-chat.tsx');
+  assert.match(communityChat, /const busyRef = useRef\(false\)/);
+  assert.match(communityChat, /if \(busyRef\.current \|\| busy\b/);
+  assert.match(
+    communityChat,
+    /if \(!result\.ok\) \{[\s\S]*?return;[\s\S]*?\}[\s\S]*?latestDraftRef\.current\.draft = '';[\s\S]*?latestDraftRef\.current\.pendingMessageId = '';[\s\S]*?latestDraftRef\.current\.reply = '';/,
+  );
+  assert.match(
+    communityChat,
+    /action=\{editMessage\}[\s\S]*?if \(bodyField && !bodyField\.value\.trim\(\)\) \{\s*e\.preventDefault\(\);/,
+  );
+
+  const communitySync = read('components/community-sync.tsx');
+  assert.match(
+    communitySync,
+    /useEffect\(\(\) => \{\s*const client = communityBrowserClient\(\);/,
+  );
+
+  const useReadThrough = read('components/use-read-through.ts');
+  assert.match(useReadThrough, /passive:\s*true/);
+});
+
+test('Iteration 62B Games and Map harden submittingRef, connectionState, keyboard grid navigation, and geolocation', () => {
+  const gameCenter = read('components/game-center.tsx');
+  assert.match(gameCenter, /const submittingRef = useRef\(false\)/);
+  assert.match(gameCenter, /\bconnectionState\b/);
+  assert.match(gameCenter, /\bis-last-move\b/);
+  assert.match(gameCenter, /room\.status === 'abandoned'/);
+  assert.match(gameCenter, /room\.winner === myRoomSide[\s\S]*?Bạn đã thắng![\s\S]*?Đối thủ đã chiến thắng\./);
+
+  const gomokuCenter = read('components/gomoku-center.tsx');
+  assert.match(gomokuCenter, /const submittingRef = useRef\(false\)/);
+  assert.match(gomokuCenter, /\bconnectionState\b/);
+  for (const arrowKey of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
+    assert.match(gomokuCenter, new RegExp(`'${arrowKey}'`), `gomoku-center.tsx missing ${arrowKey}`);
+  }
+  assert.match(gomokuCenter, /role="grid"/);
+  assert.match(gomokuCenter, /role="gridcell"/);
+
+  const mapCheckin = read('components/map-checkin.tsx');
+  assert.match(mapCheckin, /enableHighAccuracy:\s*true/);
+  assert.match(mapCheckin, /navigator\.permissions\?\.query/);
+});
+
+test('Iteration 62B Studio loading/subnav/submit upgrades and CSS fixes hold', () => {
+  const studioLoading = read('app/studio/loading.tsx');
+  assert.match(studioLoading, /role="status"/);
+  assert.match(studioLoading, /aria-busy="true"/);
+
+  for (const studioPagePath of [
+    'app/studio/community/page.tsx',
+    'app/studio/notifications/page.tsx',
+    'app/studio/store/page.tsx',
+    'app/studio/members/page.tsx',
+  ]) {
+    const src = read(studioPagePath);
+    assert.match(src, /<SubNav\b/, `${studioPagePath} missing <SubNav`);
+    assert.match(src, /<SubmitButton\b/, `${studioPagePath} missing <SubmitButton`);
+  }
+
+  const workspaceCss = read('app/frontend-workspace.css');
+  const closedInlineConfirmMatch = workspaceCss.match(/\.dx-inline-confirm\{([^}]*)\}/);
+  assert.ok(closedInlineConfirmMatch, 'closed .dx-inline-confirm rule must exist');
+  assert.doesNotMatch(closedInlineConfirmMatch[1], /var\(--danger\)|border:|background:/);
+  assert.match(
+    workspaceCss,
+    /\.dx-inline-confirm\[open\][^}]*border:[^}]*var\(--danger\)[^}]*background:[^}]*var\(--danger\)/,
+  );
+
+  const globalsCss = read('app/globals.css');
+  assert.match(globalsCss, /\.game-waiting>strong\{[^}]*font-size:clamp\([^)]+\)[^}]*overflow-wrap:anywhere/);
+});

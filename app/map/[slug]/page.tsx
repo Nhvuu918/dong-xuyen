@@ -83,9 +83,9 @@ export default async function MapPlacePage({ params }: { params: Promise<{ slug:
         </div>
         <div className="map-detail-actions">
           <p className="dx-status-banner is-info">
-            Phạm vi check-in: trong bán kính <strong>{place.checkin_radius_m} m</strong> quanh tọa độ địa điểm.
+            Phạm vi check-in: trong bán kính <strong>{Number(place.checkin_radius_m).toLocaleString('vi-VN')} m</strong> quanh tọa độ địa điểm.
           </p>
-          {userId ? <MapCheckin placeId={place.place_id} /> : <p><a href="/login">Đăng nhập</a> để check-in và nhận thưởng XP/Coin.</p>}
+          {userId ? <MapCheckin placeId={place.place_id} checkinRadiusM={Number(place.checkin_radius_m)} /> : <p><a href="/login">Đăng nhập</a> để check-in và nhận thưởng XP/Coin.</p>}
         </div>
         {userId && conversations.length > 0 && (
           <form action={shareMapPlace} className="map-share-form">
@@ -112,7 +112,7 @@ export default async function MapPlacePage({ params }: { params: Promise<{ slug:
                 <p>{e.summary}</p>
                 <div className="map-event-meta">
                   <span>{new Date(e.starts_at).toLocaleString('vi-VN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' })}</span>
-                  <span>{e.going_count}{e.capacity ? `/${e.capacity}` : ''} người</span>
+                  <span>{Number(e.going_count).toLocaleString('vi-VN')}{e.capacity ? `/${Number(e.capacity).toLocaleString('vi-VN')}` : ''} người</span>
                 </div>
                 {userId ? <MapEventRsvp eventId={e.event_id} initialStatus={e.my_status} /> : <a href="/login">Đăng nhập để tham gia</a>}
               </article>

@@ -75,15 +75,19 @@ export default function CommunityChat({
   const [error, setError] = useState('');
   const [term, setTerm] = useState('');
   const [role, setRole] = useState('');
-  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [drawerMode, setDrawerMode] = useState<'auto' | 'open' | 'closed'>('auto');
+  const [isMobile, setIsMobile] = useState(false);
   const [nowMs, setNowMs] = useState<number | null>(null);
 
+  const drawerOpen = drawerMode === 'auto' ? !isMobile : drawerMode === 'open';
   const visibleMembers = members.filter((m) => matchesMember(m, term, role));
   const [anchor, setAnchor] = useState('');
   const incoming = anchor ? incomingSince(initialMessages, anchor, currentUserId) : 0;
   const previousTail = useRef(initialMessages.at(-1)?.id);
   const list = useRef<HTMLDivElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const busyRef = useRef(false);
   const historyTriggerRef = useRef<HTMLButtonElement>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const follow = useRef(true);
@@ -122,12 +126,16 @@ export default function CommunityChat({
   }, []);
 
   useEffect(() => {
-    if (window.matchMedia('(max-width: 850px)').matches) {
-      setDrawerOpen(false);
-    }
+    const mq = window.matchMedia('(max-width: 850px)');
+    const syncViewport = () => setIsMobile(mq.matches);
+    syncViewport();
+    mq.addEventListener('change', syncViewport);
     setNowMs(Date.now());
     const timer = setInterval(() => setNowMs(Date.now()), 30_000);
-    return () => clearInterval(timer);
+    return () => {
+      mq.removeEventListener('change', syncViewport);
+      clearInterval(timer);
+    };
   }, []);
 
   const index = new Map(initialMessages.map((m) => [m.id, m]));
@@ -336,7 +344,8 @@ export default function CommunityChat({
   }
 
   async function submit(form: FormData) {
-    if (busy || !navigator.onLine || !draft.trim()) return;
+    if (busyRef.current || busy || !navigator.onLine || !draft.trim()) return;
+    busyRef.current = true;
     const messageUuid = pendingMessageId || crypto.randomUUID();
     if (!pendingMessageId) {
       setPendingMessageId(messageUuid);
@@ -356,6 +365,9 @@ export default function CommunityChat({
         clearTimeout(draftTimerRef.current);
         draftTimerRef.current = null;
       }
+      latestDraftRef.current.draft = '';
+      latestDraftRef.current.pendingMessageId = '';
+      latestDraftRef.current.reply = '';
       setDraft('');
       setPendingMessageId('');
       if (draftKey) {
@@ -370,6 +382,7 @@ export default function CommunityChat({
     } catch {
       setError('Chưa xác nhận được kết quả gửi. Hãy kiểm tra tin mới nhất trước khi gửi lại.');
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   }
@@ -515,18 +528,34 @@ export default function CommunityChat({
                         </button>
                         {mine && withinEditWindow && (
                           <>
-                            <details>
+                            <details key={m.edited_at ?? m.id}>
                               <summary>Sửa</summary>
-                              <form action={editMessage}>
+                              <form
+                                action={editMessage}
+                                onSubmit={(e) => {
+                                  const bodyField = e.currentTarget.elements.namedItem(
+                                    'body',
+                                  ) as HTMLTextAreaElement | null;
+                                  if (bodyField && !bodyField.value.trim()) {
+                                    e.preventDefault();
+                                    bodyField.setCustomValidity(
+                                      'Nội dung tin nhắn không được để trống.',
+                                    );
+                                    bodyField.reportValidity();
+                                    bodyField.focus();
+                                  }
+                                }}
+                              >
                                 <input type="hidden" name="conversation_id" value={conversationId} />
                                 <input type="hidden" name="message_id" value={m.id} />
                                 <textarea
-                                  key={m.edited_at}
+                                  key={m.edited_at ?? m.id}
                                   name="body"
                                   aria-label="Sửa tin nhắn"
                                   defaultValue={m.body}
                                   maxLength={4000}
                                   required
+                                  onChange={(e) => e.currentTarget.setCustomValidity('')}
                                 />
                                 <SubmitButton pendingText="Đang lưu…">Lưu</SubmitButton>
                               </form>
@@ -646,11 +675,21 @@ export default function CommunityChat({
           </div>
         )}
         {error && (
-          <p role="alert" className="dx-status-banner is-error">
-            {error}
-          </p>
+          <div role="alert" className="dx-status-banner is-error chat-send-error">
+            <span>{error}</span>
+            {draft.trim() && !offline && (
+              <button
+                type="button"
+                className="button-subtle"
+                disabled={busy}
+                onClick={() => formRef.current?.requestSubmit()}
+              >
+                Thử lại
+              </button>
+            )}
+          </div>
         )}
-        <form action={submit} className="chat-composer">
+        <form ref={formRef} action={submit} className="chat-composer">
           <input type="hidden" name="conversation_id" value={conversationId} />
           <input type="hidden" name="reply_to" value={reply || ''} />
           <input type="hidden" name="client_message_id" value={pendingMessageId} />
@@ -695,8 +734,14 @@ export default function CommunityChat({
       <aside className="chat-members">
         <details
           className="dx-member-drawer"
+          data-drawer={drawerMode}
           open={drawerOpen}
-          onToggle={(e) => setDrawerOpen(e.currentTarget.open)}
+          onToggle={(e) => {
+            const isOpen = e.currentTarget.open;
+            if (isOpen !== drawerOpen) {
+              setDrawerMode(isOpen ? 'open' : 'closed');
+            }
+          }}
         >
           <summary>{kind === 'direct' ? 'Thành viên' : `Thành viên (${members.length})`}</summary>
           {kind !== 'direct' && (
@@ -808,6 +853,9 @@ export default function CommunityChat({
               )}
             </div>
           ))}
+          {visibleMembers.length === 0 && (
+            <p className="muted chat-members-empty">Không tìm thấy thành viên phù hợp.</p>
+          )}
         </details>
       </aside>
     </div>

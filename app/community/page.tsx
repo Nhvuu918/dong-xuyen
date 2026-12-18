@@ -115,7 +115,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
   return (
     <main>
       <PresenceHeartbeat />
-      <CommunitySync userId={user.id} />
+      <CommunitySync userId={user.id} label="Đồng bộ cộng đồng" />
       <SubNav
         label="Điều hướng cộng đồng"
         items={[

@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { osmEmbedUrl, osmExternalUrl } from '../lib/map-security';
 
 type Place = {
@@ -8,40 +8,11 @@ type Place = {
   latitude: number; longitude: number; map_zoom: number; featured: boolean;
 };
 
-const categoryNames: Record<string, string> = {
-  culture: 'Văn hóa',
-  nature: 'Thiên nhiên',
-  food: 'Ẩm thực',
-  community: 'Cộng đồng',
-  event_space: 'Không gian sự kiện',
-  other: 'Khác',
-};
-
-function placeAreaLabel(place: Place): string {
-  return place.region ? `${place.country_name} · ${place.region}` : place.country_name;
-}
-
 export default function MapExplorer({ places, hasActiveFilters = false }: { places: Place[]; hasActiveFilters?: boolean }) {
   const [selectedId, setSelectedId] = useState(places[0]?.place_id ?? '');
-  const [filter, setFilter] = useState('all');
-  const [areaFilter, setAreaFilter] = useState('all');
 
-  const areas = useMemo(
-    () => Array.from(new Set(places.map(placeAreaLabel))).sort((a, b) => a.localeCompare(b, 'vi')),
-    [places],
-  );
-
-  const visible = useMemo(() => {
-    return places.filter((p) => {
-      if (filter !== 'all' && p.category !== filter) return false;
-      if (areaFilter !== 'all' && placeAreaLabel(p) !== areaFilter) return false;
-      return true;
-    });
-  }, [places, filter, areaFilter]);
-
-  const selected = visible.find((p) => p.place_id === selectedId) ?? visible[0] ?? null;
+  const selected = places.find((p) => p.place_id === selectedId) ?? places[0] ?? null;
   const iframeUrl = selected ? osmEmbedUrl(Number(selected.latitude), Number(selected.longitude), Number(selected.map_zoom)) : null;
-  const hasClientFilters = filter !== 'all' || areaFilter !== 'all';
 
   return (
     <div className="map-explorer">
@@ -51,17 +22,11 @@ export default function MapExplorer({ places, hasActiveFilters = false }: { plac
         ) : (
           <div className="map-empty">
             <span>梨</span>
-            {hasActiveFilters || hasClientFilters ? (
+            {hasActiveFilters ? (
               <>
                 <strong>Không tìm thấy địa điểm phù hợp</strong>
-                <p>Hãy thử nới lỏng từ khóa tìm kiếm hoặc đặt lại bộ lọc danh mục, khu vực.</p>
-                {hasClientFilters ? (
-                  <button type="button" className="button-subtle" onClick={() => { setFilter('all'); setAreaFilter('all'); }}>
-                    Đặt lại bộ lọc
-                  </button>
-                ) : (
-                  <a className="button-link button-subtle" href="/map">Xóa bộ lọc</a>
-                )}
+                <p>Hãy thử nới lỏng từ khóa tìm kiếm hoặc đặt lại bộ lọc danh mục, quốc gia.</p>
+                <a className="button-link button-subtle" href="/map">Xóa bộ lọc</a>
               </>
             ) : (
               <>
@@ -85,29 +50,9 @@ export default function MapExplorer({ places, hasActiveFilters = false }: { plac
           </div>
         )}
       </section>
-      <section className="map-place-panel">
-        <div className="map-filter-row">
-          <label htmlFor="map-category-filter">Danh mục</label>
-          <select id="map-category-filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="all">Tất cả địa điểm</option>
-            {Object.entries(categoryNames).map(([key, label]) => (
-              <option key={key} value={key}>{label}</option>
-            ))}
-          </select>
-        </div>
-        {areas.length > 1 && (
-          <div className="map-filter-row">
-            <label htmlFor="map-area-filter">Quốc gia / Khu vực</label>
-            <select id="map-area-filter" value={areaFilter} onChange={(e) => setAreaFilter(e.target.value)}>
-              <option value="all">Tất cả khu vực</option>
-              {areas.map((area) => (
-                <option key={area} value={area}>{area}</option>
-              ))}
-            </select>
-          </div>
-        )}
+      <section className="map-place-panel" aria-label="Danh sách địa điểm">
         <div className="map-place-list">
-          {visible.map((place) => {
+          {places.map((place) => {
             const isSelected = selected?.place_id === place.place_id;
             return (
               <button
@@ -129,20 +74,14 @@ export default function MapExplorer({ places, hasActiveFilters = false }: { plac
               </button>
             );
           })}
-          {visible.length === 0 && (
+          {places.length === 0 && (
             <div className="muted">
               <p>
-                {hasActiveFilters || hasClientFilters
+                {hasActiveFilters
                   ? 'Không có địa điểm nào khớp bộ lọc hiện tại.'
                   : 'Chưa có địa điểm nào được xuất bản.'}
               </p>
-              {hasClientFilters ? (
-                <button type="button" className="button-subtle" onClick={() => { setFilter('all'); setAreaFilter('all'); }}>
-                  Xem tất cả
-                </button>
-              ) : hasActiveFilters ? (
-                <a href="/map">Xóa bộ lọc tìm kiếm</a>
-              ) : null}
+              {hasActiveFilters && <a href="/map">Xóa bộ lọc tìm kiếm</a>}
             </div>
           )}
         </div>

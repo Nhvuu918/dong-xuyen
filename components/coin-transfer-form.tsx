@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { sendStoreCoins } from '../app/store/actions';
 import { SubmitButton } from './submit-button';
 
@@ -42,6 +42,7 @@ export default function CoinTransferForm({
   const [key, setKey] = useState('');
   const [ready, setReady] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [recipientId, setRecipientId] = useState(initialRecipient);
 
   useEffect(() => {
@@ -49,8 +50,9 @@ export default function CoinTransferForm({
   }, [initialRecipient]);
 
   useEffect(() => {
-    const pending = result === 'sent' ? null : readPending();
-    if (result === 'sent') {
+    const clearPending = result === 'sent' || result === 'key_conflict';
+    const pending = clearPending ? null : readPending();
+    if (clearPending) {
       try {
         sessionStorage.removeItem(STORAGE_KEY);
       } catch {
@@ -63,6 +65,8 @@ export default function CoinTransferForm({
   }, [result]);
 
   async function submitTransfer(data: FormData) {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     const fingerprint = JSON.stringify([
       String(data.get('recipient_id') ?? '').trim(),
       String(data.get('amount') ?? '').trim(),
@@ -80,7 +84,30 @@ export default function CoinTransferForm({
     setSubmitting(true);
     try {
       await sendStoreCoins(data);
+      try {
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch {
+        /* optional persistence */
+      }
+      setKey(makeKey());
+    } catch (error) {
+      const isRedirect =
+        typeof error === 'object' &&
+        error !== null &&
+        'digest' in error &&
+        typeof (error as { digest?: unknown }).digest === 'string' &&
+        (error as { digest: string }).digest.startsWith('NEXT_REDIRECT');
+      if (isRedirect) {
+        try {
+          sessionStorage.removeItem(STORAGE_KEY);
+        } catch {
+          /* optional persistence */
+        }
+        setKey(makeKey());
+      }
+      throw error;
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }
@@ -97,10 +124,10 @@ export default function CoinTransferForm({
             aria-label="Chọn bạn bè nhận Coin"
             value={matchedFriendValue}
             onChange={(e) => {
-              if (e.target.value) setRecipientId(e.target.value);
+              setRecipientId(e.target.value);
             }}
           >
-            <option value="">-- Chọn từ danh sách bạn bè --</option>
+            <option value="">-- Nhập thủ công hoặc chọn bạn bè --</option>
             {friends.map((friend) => (
               <option key={friend.user_id} value={friend.user_id}>
                 {friend.display_name}
@@ -110,14 +137,14 @@ export default function CoinTransferForm({
         </label>
       )}
       <label>
-        Người nhận
+        Mã tài khoản người nhận
         <input
           name="recipient_id"
           required
           value={recipientId}
           onChange={(e) => setRecipientId(e.target.value)}
           list={friends.length > 0 ? 'dx-coin-friends' : undefined}
-          placeholder={friends.length > 0 ? 'Chọn bạn bè hoặc nhập UUID' : 'UUID thành viên'}
+          placeholder={friends.length > 0 ? 'Chọn bạn bè hoặc nhập mã tài khoản' : 'Nhập mã tài khoản người nhận'}
         />
       </label>
       {friends.length > 0 && (

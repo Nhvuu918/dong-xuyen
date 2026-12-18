@@ -1,10 +1,9 @@
-import { randomUUID } from 'node:crypto';
 import { authClient } from '../../lib/auth';
 import { SubNav } from '../../components/sub-nav';
 import { SubmitButton } from '../../components/submit-button';
 import { cosmeticAccentStyle, cosmeticGlyph, cosmeticTypeLabel } from '../../components/cosmetic-helpers';
-import { StoreFriendPicker } from '../../components/store-friend-picker';
-import { addStoreItem, checkoutStoreCart, removeStoreItem } from './actions';
+import { StoreCheckoutForm } from '../../components/store-checkout-form';
+import { addStoreItem, removeStoreItem } from './actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,13 +28,15 @@ type CartItem = {
   giftable: boolean;
   category_title: string;
 };
-type OwnedItem = { product_id: string };
+type OwnedItem = { product_id: string; is_equipped?: boolean };
 
 const TYPE_TABS = [
   { key: 'all', label: 'Tất cả' },
   { key: 'profile_frame', label: 'Khung hồ sơ' },
   { key: 'profile_theme', label: 'Chủ đề hồ sơ' },
   { key: 'badge', label: 'Huy hiệu' },
+  { key: 'sticker_pack', label: 'Bộ sticker' },
+  { key: 'gift', label: 'Quà tặng số' },
 ] as const;
 
 const OK_STATUSES = new Set(['added', 'removed', 'paid']);
@@ -44,8 +45,10 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
   let products: Product[] = [];
   let cart: CartItem[] = [];
   let ownedIds = new Set<string>();
+  let equippedIds = new Set<string>();
   let userId: string | null = null;
   let coins: number | null = null;
+  let walletError = false;
   let friends: Array<{ user_id: string; display_name: string }> = [];
 
   try {
@@ -65,11 +68,14 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
           client.rpc('dx_list_friends'),
           client.rpc('dx_store_my_items'),
         ]);
-        if (!walletResult.error && walletResult.data?.[0]) coins = Number(walletResult.data[0].coins);
+        if (walletResult.error) walletError = true;
+        else if (walletResult.data?.[0]) coins = Number(walletResult.data[0].coins);
         if (!cartResult.error && Array.isArray(cartResult.data)) cart = cartResult.data as CartItem[];
         if (!friendsResult.error && Array.isArray(friendsResult.data)) friends = friendsResult.data as typeof friends;
         if (!myItemsResult.error && Array.isArray(myItemsResult.data)) {
-          ownedIds = new Set((myItemsResult.data as OwnedItem[]).map((item) => item.product_id));
+          const myItems = myItemsResult.data as OwnedItem[];
+          ownedIds = new Set(myItems.map((item) => item.product_id));
+          equippedIds = new Set(myItems.filter((item) => item.is_equipped).map((item) => item.product_id));
         }
       }
     }
@@ -105,13 +111,19 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
         ]}
       />
       <section className="panel store-hero">
-        <p className="eyebrow">东川 · DIGITAL MARKET</p>
+        <p className="eyebrow">东川 · CHỢ VẬT PHẨM</p>
         <h1>Góc nhỏ Đông Xuyên</h1>
         <p>Khám phá khung hồ sơ, phong cách, sticker và huy hiệu lấy cảm hứng từ hoa lê. Mọi giao dịch trong cửa hàng sử dụng Coin nội bộ, không phải tiền thật.</p>
         <div className="store-summary">
           <div>
             <small>Số dư của bạn</small>
-            <strong>{coins === null ? 'Đăng nhập để xem' : `${coins.toLocaleString('vi-VN')} Coin`}</strong>
+            <strong>
+              {walletError
+                ? 'Không tải được số dư'
+                : coins === null
+                  ? (userId ? '0 Coin' : 'Đăng nhập để xem')
+                  : `${coins.toLocaleString('vi-VN')} Coin`}
+            </strong>
           </div>
           <a className="button-link" href="/store/wallet">Quản lý ví</a>
           <a className="button-link button-subtle" href="/notifications">Thông báo</a>
@@ -152,20 +164,64 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
           ) : (
             <div className="store-grid">
               {visibleProducts.map((product) => {
+                const isEquipped = equippedIds.has(product.product_id);
                 const isOwned = ownedIds.has(product.product_id);
                 const inCart = cartIds.has(product.product_id);
                 const accentStyle = cosmeticAccentStyle(product.metadata);
                 const glyph = cosmeticGlyph(product.metadata, product.product_type);
+                const typeLabel = cosmeticTypeLabel(product.product_type);
                 return (
                   <article className="store-product" data-product-type={product.product_type} key={product.product_id}>
                     <div className="store-product-art" style={accentStyle}>
-                      <span className="store-frame-preview" style={accentStyle}>{glyph}</span>
-                      <span className="store-badge-chip">{cosmeticTypeLabel(product.product_type)}</span>
+                      {product.product_type === 'profile_frame' ? (
+                        <>
+                          <span className="store-frame-preview" style={accentStyle} aria-hidden="true">{glyph}</span>
+                          <span className="store-badge-chip">{typeLabel}</span>
+                        </>
+                      ) : product.product_type === 'profile_theme' ? (
+                        <>
+                          <div
+                            className="profile-theme-card"
+                            style={{
+                              ...accentStyle,
+                              width: '100%',
+                              padding: '10px 14px',
+                              borderRadius: '12px',
+                              border: '1px solid var(--dx-line)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '8px',
+                            }}
+                            aria-hidden="true"
+                          >
+                            <span style={{ fontSize: '.88rem', fontWeight: 600 }}>{glyph} Bảng màu chủ đề</span>
+                            <span
+                              style={{
+                                width: '22px',
+                                height: '22px',
+                                borderRadius: '50%',
+                                background: 'var(--dx-cosmetic-accent, var(--primary))',
+                                border: '2px solid var(--surface)',
+                                flexShrink: 0,
+                              }}
+                            />
+                          </div>
+                          <span className="store-badge-chip">{typeLabel}</span>
+                        </>
+                      ) : (
+                        <span className="store-badge-chip" style={accentStyle}>
+                          <span aria-hidden="true">{glyph}</span> {typeLabel}
+                        </span>
+                      )}
                     </div>
                     <div className="store-product-copy">
                       <div className="store-product-meta">
-                        {isOwned && <span className="store-owned-tag">Đã sở hữu</span>}
-                        {!isOwned && inCart && <span className="store-owned-tag">Trong giỏ</span>}
+                        {isEquipped ? (
+                          <span className="store-owned-tag">Đang trang bị</span>
+                        ) : isOwned ? (
+                          <span className="store-owned-tag">Đã sở hữu</span>
+                        ) : null}
                       </div>
                       <h3>{product.title}</h3>
                       <p>{product.description}</p>
@@ -218,23 +274,12 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
                 <span>Tạm tính</span>
                 <strong>{total.toLocaleString('vi-VN')} Coin</strong>
               </div>
-              <form action={checkoutStoreCart} className="store-checkout">
-                <input type="hidden" name="idempotency_key" value={randomUUID()} />
-                <label>
-                  Mã khuyến mãi (nếu có)
-                  <input name="promo_code" maxLength={24} placeholder="Ví dụ: PEAR10" />
-                </label>
-                <StoreFriendPicker friends={friends} listId="dx-store-friends" />
-                {friends.length > 0 && (
-                  <datalist id="dx-store-friends">
-                    {friends.map((f) => (
-                      <option key={f.user_id} value={f.user_id} label={f.display_name} />
-                    ))}
-                  </datalist>
-                )}
-                <SubmitButton pendingText="Đang thanh toán…">Thanh toán bằng Coin</SubmitButton>
-                <small>Quà tặng chỉ gửi được cho bạn bè đã chấp nhận kết bạn. Giao dịch vật phẩm số không hỗ trợ hoàn tiền tự động.</small>
-              </form>
+              <StoreCheckoutForm
+                cartProductIds={cart.map((item) => item.product_id)}
+                friends={friends}
+                listId="dx-store-friends"
+                status={status}
+              />
             </>
           )}
           <div className="store-policy">

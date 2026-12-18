@@ -1,16 +1,19 @@
 'use client';
 
 import {MemoryArt,motifName} from './memory-art';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import type { ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { applyTicTacToeMove, chooseComputerMove, createMemoryPairsDeck, getTicTacToeWinner, type GameMark } from '../lib/game-engine';
 import { createTicTacToeRoom, joinTicTacToeRoom, loadTicTacToeRoom, submitTicTacToeMove } from '../app/games/actions';
 
+type GameMove = { move_no: number; mark: 'X' | 'O'; cell: number; player_id: string; created_at: string };
 type Room = {
   id: string; room_code: string; game_key: string; mode: 'solo' | 'multiplayer'; status: 'waiting' | 'active' | 'finished' | 'abandoned';
   player_x: string; player_o: string | null; board: GameMark[]; current_turn: 'X' | 'O'; winner: 'X' | 'O' | 'draw' | null; version: number;
+  moves?: GameMove[];
 };
+type ConnectionState = 'connected' | 'reconnecting' | 'auth_expired' | 'not_found';
 type Leader = { rank_position: number; user_id: string; display_name: string; xp: number; coins: number; games_played: number; wins: number; draws: number; losses: number; win_rate: number };
 type Leaderboards = { overall: Leader[]; ticTacToe: Leader[]; gomoku: Leader[] };
 type OpenRoom = { id: string; room_code: string; game_key: string; created_at: string };
@@ -38,6 +41,7 @@ function formatGameHistoryStatus(item: History): string {
   if (item.status === 'finished') return item.winner === 'draw' ? 'Hòa' : 'Đã kết thúc';
   if (item.status === 'waiting') return 'Đang chờ';
   if (item.status === 'active') return 'Đang đấu';
+  if (item.status === 'abandoned') return 'Đã hủy / Bỏ dở';
   return 'Đã kết thúc';
 }
 
@@ -46,11 +50,16 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const submittingRef = useRef(false);
+  const copyTimeoutRef = useRef<number | null>(null);
   const [room, setRoom] = useState<Room | null>(null);
   const [localBoard, setLocalBoard] = useState<GameMark[] | null>(null);
   const [localResult, setLocalResult] = useState<string>('');
+  const [localLastMove, setLocalLastMove] = useState<number | null>(null);
   const [roomCode, setRoomCode] = useState('');
   const [notice, setNotice] = useState('');
+  const [pollError, setPollError] = useState('');
+  const [connectionState, setConnectionState] = useState<ConnectionState>('connected');
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [memoryDeck, setMemoryDeck] = useState<string[]>([]);
   const [memoryOpen, setMemoryOpen] = useState<number[]>([]);
@@ -71,7 +80,28 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
   const canTicTacToeMultiplayer = ticTacToeConfig?.multiplayer_enabled === true;
   const canMemoryPairsSolo = memoryPairsConfig?.solo_enabled === true;
   const roomBoard = room?.board ?? [];
-  const roomResult = room?.winner === 'draw' ? 'Ván đấu hòa.' : room?.winner ? (room.winner === 'X' && (room.mode === 'solo' || room.player_x === userId) || room.winner === 'O' && room.player_o === userId ? 'Bạn đã chiến thắng!' : 'Ván đấu đã kết thúc.') : '';
+  const myRoomSide = room ? (room.mode === 'solo' || room.player_x === userId ? 'X' : 'O') : null;
+  const roomResult = !room
+    ? ''
+    : room.status === 'abandoned'
+      ? 'Phòng đã kết thúc hoặc bị hủy.'
+      : room.winner === 'draw'
+        ? 'Ván đấu hòa.'
+        : room.winner
+          ? room.winner === myRoomSide
+            ? 'Bạn đã thắng!'
+            : room.mode === 'solo'
+              ? 'Máy đã chiến thắng.'
+              : 'Đối thủ đã chiến thắng.'
+          : '';
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (activeGame === 'tic-tac-toe' && !hasTicTacToe && canMemoryPairsSolo) {
@@ -99,31 +129,67 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
   }, [room?.status, router]);
 
   useEffect(() => {
-    if (!room || room.status === 'finished' || room.status === 'abandoned') return;
+    if (!room || room.mode === 'solo' || room.status === 'finished' || room.status === 'abandoned') return;
+    let cancelled = false;
     const timer = window.setInterval(() => {
-      void loadTicTacToeRoom(room.id).then((result) => {
-        if (result.ok) setRoom((current: Room | null) => !current || result.room.version >= current.version ? result.room as Room : current);
-      });
+      void loadTicTacToeRoom(room.id)
+        .then((result) => {
+          if (cancelled) return;
+          if (result.ok) {
+            setConnectionState('connected');
+            setPollError('');
+            setRoom((current: Room | null) =>
+              !current || result.room.version >= current.version ? (result.room as Room) : current,
+            );
+          } else if (result.error === 'auth') {
+            setConnectionState('auth_expired');
+            setPollError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+          } else if (result.error === 'invalid_room' || result.error === 'load_failed') {
+            setConnectionState('not_found');
+            setPollError('Không thể tải phòng đấu. Hãy bấm Làm mới ván đấu hoặc kiểm tra lại phòng.');
+          } else {
+            setConnectionState('reconnecting');
+            setPollError('Đang thử kết nối lại với máy chủ…');
+          }
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setConnectionState('reconnecting');
+          setPollError('Mất kết nối tạm thời. Đang thử đồng bộ lại…');
+        });
     }, 5000);
-    return () => window.clearInterval(timer);
-  }, [room?.id, room?.status]);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [room?.id, room?.mode, room?.status]);
 
   function startGuestGame() {
     if (!canTicTacToeSolo) { setNotice('Chế độ chơi đơn hiện đang tạm đóng.'); return; }
     setActiveGame('tic-tac-toe');
-    setRoom(null); setLocalBoard(Array(9).fill(null)); setLocalResult(''); setNotice('Bạn đang chơi chế độ khách. Kết quả không được tính XP hoặc Đông Xuyên Coin.');
+    setRoom(null); setLocalBoard(Array(9).fill(null)); setLocalResult(''); setLocalLastMove(null);
+    setConnectionState('connected'); setPollError('');
+    setNotice('Bạn đang chơi chế độ khách. Kết quả không được tính XP hoặc Đông Xuyên Coin.');
   }
 
   function startSolo() {
     if (!canTicTacToeSolo) { setNotice('Chế độ chơi đơn hiện đang tạm đóng.'); return; }
     setActiveGame('tic-tac-toe');
     if (!userId) { startGuestGame(); return; }
+    if (submittingRef.current || pending) return;
+    submittingRef.current = true;
     setNotice('');
+    setConnectionState('connected');
+    setPollError('');
     startTransition(async () => {
-      const result = await createTicTacToeRoom('solo');
-      if (!result.ok) { setNotice('Không thể tạo ván chơi. Hãy đăng nhập lại hoặc thử sau.'); return; }
-      setRoom(result.room as Room); setLocalBoard(null); setLocalResult('');
-      router.refresh();
+      try {
+        const result = await createTicTacToeRoom('solo');
+        if (!result.ok) { setNotice('Không thể tạo ván chơi. Hãy đăng nhập lại hoặc thử sau.'); return; }
+        setRoom(result.room as Room); setLocalBoard(null); setLocalResult(''); setLocalLastMove(null);
+        router.refresh();
+      } finally {
+        submittingRef.current = false;
+      }
     });
   }
 
@@ -131,35 +197,91 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
     if (!canTicTacToeMultiplayer) { setNotice('Chế độ nhiều người hiện đang tạm đóng.'); return; }
     setActiveGame('tic-tac-toe');
     if (!userId) { setNotice('Đăng nhập và xác thực email để tạo phòng nhiều người.'); return; }
+    if (submittingRef.current || pending) return;
+    submittingRef.current = true;
     setNotice('');
+    setConnectionState('connected');
+    setPollError('');
     startTransition(async () => {
-      const result = await createTicTacToeRoom('multiplayer', visibility);
-      if (!result.ok) { setNotice('Không thể tạo phòng. Vui lòng thử lại.'); return; }
-      setRoom(result.room as Room); setLocalBoard(null); setLocalResult('');
-      router.refresh();
+      try {
+        const result = await createTicTacToeRoom('multiplayer', visibility);
+        if (!result.ok) { setNotice('Không thể tạo phòng. Vui lòng thử lại.'); return; }
+        setRoom(result.room as Room); setLocalBoard(null); setLocalResult(''); setLocalLastMove(null);
+        router.refresh();
+      } finally {
+        submittingRef.current = false;
+      }
     });
   }
 
   function joinByCode(code = roomCode) {
     if (!userId) { setNotice('Bạn cần đăng nhập để tham gia phòng.'); return; }
+    if (submittingRef.current || pending) return;
+    submittingRef.current = true;
     setNotice('');
+    setConnectionState('connected');
+    setPollError('');
     startTransition(async () => {
-      const result = await joinTicTacToeRoom(code);
-      if (!result.ok) { setNotice(result.error === 'invalid_code' ? 'Mã phòng phải gồm 12 ký tự A–F hoặc 0–9.' : 'Không thể tham gia phòng. Mã có thể sai, phòng đã đầy hoặc đã bắt đầu.'); return; }
-      setActiveGame('tic-tac-toe');
-      setRoom(result.room as Room); setLocalBoard(null); setLocalResult(''); setRoomCode('');
-      router.refresh();
+      try {
+        const result = await joinTicTacToeRoom(code);
+        if (!result.ok) { setNotice(result.error === 'invalid_code' ? 'Mã phòng phải gồm 12 ký tự A–F hoặc 0–9.' : 'Không thể tham gia phòng. Mã có thể sai, phòng đã đầy hoặc đã bắt đầu.'); return; }
+        setActiveGame('tic-tac-toe');
+        setRoom(result.room as Room); setLocalBoard(null); setLocalResult(''); setLocalLastMove(null); setRoomCode('');
+        router.refresh();
+      } finally {
+        submittingRef.current = false;
+      }
     });
   }
 
   function resumeRoom(roomId: string) {
-    if (!userId) return;
+    if (!userId || submittingRef.current || pending) return;
+    submittingRef.current = true;
     setNotice('');
+    setConnectionState('connected');
+    setPollError('');
     startTransition(async () => {
-      const result = await loadTicTacToeRoom(roomId);
-      if (!result.ok) { setNotice('Không thể mở lại phòng này.'); return; }
-      setActiveGame('tic-tac-toe');
-      setRoom(result.room as Room); setLocalBoard(null); setLocalResult('');
+      try {
+        const result = await loadTicTacToeRoom(roomId);
+        if (!result.ok) {
+          setNotice('Không thể mở lại phòng này.');
+          if (result.error === 'auth') setConnectionState('auth_expired');
+          return;
+        }
+        setActiveGame('tic-tac-toe');
+        setRoom(result.room as Room); setLocalBoard(null); setLocalResult(''); setLocalLastMove(null);
+      } finally {
+        submittingRef.current = false;
+      }
+    });
+  }
+
+  function refreshRoom(roomId: string) {
+    if (submittingRef.current || pending) return;
+    submittingRef.current = true;
+    startTransition(async () => {
+      try {
+        const result = await loadTicTacToeRoom(roomId);
+        if (result.ok) {
+          setConnectionState('connected');
+          setPollError('');
+          setRoom(result.room as Room);
+        } else if (result.error === 'auth') {
+          setConnectionState('auth_expired');
+          setPollError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+        } else if (result.error === 'invalid_room' || result.error === 'load_failed') {
+          setConnectionState('not_found');
+          setPollError('Không tìm thấy phòng hoặc không thể làm mới lúc này.');
+        } else {
+          setConnectionState('reconnecting');
+          setPollError('Đang thử kết nối lại với máy chủ…');
+        }
+      } catch {
+        setConnectionState('reconnecting');
+        setPollError('Không thể kết nối đến máy chủ. Vui lòng thử lại.');
+      } finally {
+        submittingRef.current = false;
+      }
     });
   }
 
@@ -167,8 +289,12 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
     if (!room) return;
     try {
       await navigator.clipboard.writeText(`Mời bạn chơi Cờ XO Đông Xuyên! Mã phòng: ${room.room_code}`);
+      if (copyTimeoutRef.current !== null) window.clearTimeout(copyTimeoutRef.current);
       setCopiedInvite(true);
-      window.setTimeout(() => setCopiedInvite(false), 1800);
+      copyTimeoutRef.current = window.setTimeout(() => {
+        setCopiedInvite(false);
+        copyTimeoutRef.current = null;
+      }, 1800);
     } catch {
       setNotice('Trình duyệt không cho phép sao chép tự động. Hãy chọn và sao chép mã phòng.');
     }
@@ -176,37 +302,72 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
 
   function makeMove(cell: number) {
     if (room) {
-      if (room.status !== 'active' || room.current_turn !== (room.player_x === userId ? 'X' : 'O')) return;
+      if (
+        pending ||
+        submittingRef.current ||
+        room.status !== 'active' ||
+        room.current_turn !== (room.player_x === userId ? 'X' : 'O') ||
+        room.board[cell] !== null
+      ) {
+        return;
+      }
+      submittingRef.current = true;
       startTransition(async () => {
-        const result = await submitTicTacToeMove(room.id, cell, room.version);
-        if (!result.ok) {
-          setNotice(result.error === 'stale' ? 'Trạng thái ván đã thay đổi. Đang tải lại dữ liệu.' : 'Nước đi không hợp lệ hoặc chưa đến lượt bạn.');
-          const refreshed = await loadTicTacToeRoom(room.id);
-          if (refreshed.ok) setRoom(refreshed.room as Room);
-          return;
+        try {
+          const result = await submitTicTacToeMove(room.id, cell, room.version);
+          if (!result.ok) {
+            setNotice(result.error === 'stale' ? 'Trạng thái ván đã thay đổi. Đang tải lại dữ liệu.' : 'Nước đi không hợp lệ hoặc chưa đến lượt bạn.');
+            const refreshed = await loadTicTacToeRoom(room.id);
+            if (refreshed.ok) {
+              setRoom(refreshed.room as Room);
+              setConnectionState('connected');
+              setPollError('');
+            } else if (refreshed.error === 'auth') {
+              setConnectionState('auth_expired');
+              setPollError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+            }
+            return;
+          }
+          setRoom(result.room as Room);
+          setNotice('');
+          setConnectionState('connected');
+          setPollError('');
+        } finally {
+          submittingRef.current = false;
         }
-        setRoom(result.room as Room); setNotice('');
       });
       return;
     }
-    if (!localBoard || localResult || localBoard[cell] !== null) return;
+    if (pending || submittingRef.current || !localBoard || localResult || localBoard[cell] !== null) return;
     try {
       const afterHuman = applyTicTacToeMove(localBoard, cell, 'X');
       const humanWinner = getTicTacToeWinner(afterHuman);
-      if (humanWinner) { setLocalBoard(afterHuman); setLocalResult(humanWinner === 'X' ? 'Bạn đã chiến thắng!' : 'Ván đấu hòa.'); return; }
+      if (humanWinner) {
+        setLocalBoard(afterHuman);
+        setLocalLastMove(cell);
+        setLocalResult(humanWinner === 'X' ? 'Bạn đã thắng!' : 'Ván đấu hòa.');
+        return;
+      }
       const aiCell = chooseComputerMove(afterHuman);
-      if (aiCell === null) { setLocalBoard(afterHuman); setLocalResult('Ván đấu hòa.'); return; }
+      if (aiCell === null) {
+        setLocalBoard(afterHuman);
+        setLocalLastMove(cell);
+        setLocalResult('Ván đấu hòa.');
+        return;
+      }
       const afterComputer = applyTicTacToeMove(afterHuman, aiCell, 'O');
       const winner = getTicTacToeWinner(afterComputer);
       setLocalBoard(afterComputer);
-      if (winner) setLocalResult(winner === 'O' ? 'Máy đã chiến thắng. Hãy thử lại nhé!' : 'Ván đấu hòa.');
+      setLocalLastMove(aiCell);
+      if (winner) setLocalResult(winner === 'O' ? 'Máy đã chiến thắng.' : 'Ván đấu hòa.');
     } catch { setNotice('Không thể thực hiện nước đi này.'); }
   }
 
   function startMemory() {
     if (!canMemoryPairsSolo) { setNotice('Trò chơi luyện trí nhớ hiện đang tạm đóng.'); return; }
     setActiveGame('memory-pairs'); setMemoryDeck(createMemoryPairsDeck()); setMemoryOpen([]); setMemoryMatched([]); setMemoryMoves(0); setMemoryStarted(true); setMemoryLocked(false);
-    setRoom(null); setLocalBoard(null); setLocalResult(''); setNotice('Trò chơi luyện trí nhớ không sử dụng XP hoặc tiền ảo.');
+    setRoom(null); setLocalBoard(null); setLocalResult(''); setLocalLastMove(null); setConnectionState('connected'); setPollError('');
+    setNotice('Trò chơi luyện trí nhớ không sử dụng XP hoặc tiền ảo.');
   }
 
   function flipMemory(index: number) {
@@ -217,20 +378,53 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
 
   const boardForDisplay = room ? roomBoard : localBoard;
   const winningCells = getTicTacToeWinningCells(boardForDisplay);
+  const lastMoveCell = room
+    ? (room.moves && room.moves.length > 0 ? room.moves[room.moves.length - 1].cell : null)
+    : localLastMove;
   const myMark = room ? (room.player_x === userId ? '×' : '○') : localBoard ? '×' : null;
-  const turnText = room ? (room.status === 'waiting' ? 'Đang chờ người chơi thứ hai.' : room.status === 'finished' ? roomResult : room.current_turn === (room.player_x === userId ? 'X' : 'O') ? 'Đến lượt bạn.' : 'Đang chờ đối thủ.') : localResult || (localBoard ? 'Bạn đi trước (×). Máy là ○.' : 'Chọn cách chơi để bắt đầu.');
+  const turnText = room
+    ? room.status === 'waiting'
+      ? 'Đang chờ người chơi thứ hai.'
+      : room.status === 'abandoned'
+        ? 'Phòng đã kết thúc hoặc bị hủy.'
+        : room.status === 'finished'
+          ? roomResult
+          : room.current_turn === (room.player_x === userId ? 'X' : 'O')
+            ? 'Đến lượt bạn.'
+            : 'Đang chờ đối thủ.'
+    : localResult || (localBoard ? 'Bạn đi trước (×). Máy là ○.' : 'Chọn cách chơi để bắt đầu.');
+
+  const turnTone = room
+    ? room.status === 'abandoned'
+      ? 'is-error'
+      : room.status === 'finished'
+        ? room.winner === 'draw'
+          ? 'is-info'
+          : room.winner === myRoomSide
+            ? 'is-ok'
+            : 'is-error'
+        : room.status === 'active' && room.current_turn === (room.player_x === userId ? 'X' : 'O')
+          ? 'is-ok'
+          : 'is-info'
+    : localResult
+      ? localResult === 'Bạn đã thắng!'
+        ? 'is-ok'
+        : localResult === 'Ván đấu hòa.'
+          ? 'is-info'
+          : 'is-error'
+      : 'is-info';
 
   return <>
     <section className="game-heading">
-      <p className="eyebrow">东川 · GAME CENTER</p>
+      <p className="eyebrow">东川 · TRUNG TÂM TRÒ CHƠI</p>
       <h1>Trung tâm trò chơi</h1>
       <p>Chơi cùng bạn bè, thử thách trí nhớ và tích lũy thành tích trong Đông Xuyên.</p>
       {!userId && <p className="game-guest-note">Khách vãng lai có thể xem trò chơi và chơi các chế độ đơn đang được mở. Đăng nhập để lưu thành tích và tham gia phòng nhiều người.</p>}
     </section>
 
     <section className="game-stats">
-      <article><span className="game-stat-icon">✿</span><small>Kinh nghiệm XP</small><strong>{wallet?.xp ?? (userId ? '—' : 'Khách')}</strong></article>
-      <article><span className="game-stat-icon">◈</span><small>Đông Xuyên Coin</small><strong>{wallet?.coins ?? (userId ? '—' : '—')}</strong></article>
+      <article><span className="game-stat-icon">✿</span><small>Kinh nghiệm XP</small><strong>{wallet ? wallet.xp.toLocaleString('vi-VN') : (userId ? '—' : 'Khách')}</strong></article>
+      <article><span className="game-stat-icon">◈</span><small>Đông Xuyên Coin</small><strong>{wallet ? wallet.coins.toLocaleString('vi-VN') : (userId ? '—' : 'Khách')}</strong></article>
       <article><span className="game-stat-icon">♟</span><small>Trò chơi</small><strong>{catalog.length.toString().padStart(2, '0')}</strong></article>
     </section>
 
@@ -257,13 +451,23 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
           <div className="section-heading">
             <div>
               <h2>Bàn cờ Đông Xuyên</h2>
-              <p>{turnText}{myMark ? ` · Bạn cầm ${myMark}` : ''}</p>
+              <p className={`dx-status-banner ${turnTone}`} role="status" style={{ margin: '8px 0 0' }}>
+                <span>{turnText}{myMark ? ` · Bạn cầm ${myMark}` : ''}</span>
+              </p>
             </div>
             {room && <div className="game-room-meta">
               <span className="game-room-code">Mã phòng: {room.room_code}</span>
               {room.mode === 'multiplayer' && <button type="button" className="button-subtle" onClick={copyInvite}>{copiedInvite ? 'Đã sao chép lời mời' : 'Sao chép lời mời'}</button>}
             </div>}
           </div>
+          {pollError && (
+            <p
+              className={`dx-status-banner ${connectionState === 'auth_expired' || connectionState === 'not_found' ? 'is-error' : 'is-info'}`}
+              role="status"
+            >
+              {pollError}
+            </p>
+          )}
           {notice && <p className="game-notice dx-status-banner is-info" role="status">{notice}</p>}
           {!room && !localBoard && <div className="game-start-options">
             {canTicTacToeSolo && <button type="button" onClick={startSolo} disabled={pending}>Chơi với máy</button>}
@@ -277,16 +481,16 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
             <strong>{room.room_code}</strong>
             <div className="game-board-actions">
               <button type="button" className="button-subtle" onClick={copyInvite}>{copiedInvite ? 'Đã sao chép lời mời' : 'Sao chép lời mời'}</button>
-              <button type="button" className="button-subtle" onClick={() => { startTransition(async () => { const r = await loadTicTacToeRoom(room.id); if (r.ok) setRoom(r.room as Room); }); }}>Kiểm tra người chơi</button>
+              <button type="button" className="button-subtle" onClick={() => refreshRoom(room.id)} disabled={pending}>Kiểm tra người chơi</button>
             </div>
           </div>}
           {boardForDisplay && <div className="game-board-wrap">
             <div className="tic-board" role="group" aria-label="Bàn cờ XO 3 nhân 3">
-              {boardForDisplay.map((mark: GameMark, index: number) => <button key={index} type="button" className={`tic-cell ${mark ? `mark-${mark.toLowerCase()}` : ''} ${winningCells.has(index) ? 'is-winning-cell' : ''}`.trim()} aria-label={`Ô ${index + 1}${mark ? `, ${mark}` : ', trống'}`} disabled={!!mark || !!room && (room.status !== 'active' || room.current_turn !== (room.player_x === userId ? 'X' : 'O')) || !!localResult || pending} onClick={() => makeMove(index)}>{mark === 'X' ? '×' : mark === 'O' ? '○' : ''}</button>)}
+              {boardForDisplay.map((mark: GameMark, index: number) => <button key={index} type="button" className={`tic-cell ${mark ? `mark-${mark.toLowerCase()}` : ''} ${lastMoveCell === index ? 'is-last-move' : ''} ${winningCells.has(index) ? 'is-winning-cell' : ''}`.trim()} aria-label={`Ô ${index + 1}${mark ? `, ${mark}` : ', trống'}`} disabled={!!mark || !!room && (room.status !== 'active' || room.current_turn !== (room.player_x === userId ? 'X' : 'O')) || !!localResult || pending} onClick={() => makeMove(index)}>{mark === 'X' ? '×' : mark === 'O' ? '○' : ''}</button>)}
             </div>
             <div className="game-board-actions">
-              {room && <button type="button" className="button-subtle" onClick={() => startTransition(async () => { const r = await loadTicTacToeRoom(room.id); if (r.ok) setRoom(r.room as Room); })} disabled={pending}>Làm mới ván đấu</button>}
-              <button type="button" className="button-subtle" onClick={() => { setRoom(null); setLocalBoard(null); setLocalResult(''); setNotice(''); }}>Đóng bàn cờ</button>
+              {room && <button type="button" className="button-subtle" onClick={() => refreshRoom(room.id)} disabled={pending}>Làm mới ván đấu</button>}
+              <button type="button" className="button-subtle" onClick={() => { setRoom(null); setLocalBoard(null); setLocalResult(''); setLocalLastMove(null); setNotice(''); setConnectionState('connected'); setPollError(''); }}>Đóng bàn cờ</button>
               {canTicTacToeSolo && <button type="button" onClick={startSolo} disabled={pending}>Ván mới</button>}
             </div>
           </div>}

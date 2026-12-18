@@ -57,6 +57,8 @@
 .chat-row .message-tools button,.chat-row .message-tools summary{border:0;background:transparent;color:var(--primary);padding:5px 0;min-height:34px;line-height:24px}
 .chat-row .message-tools details[open]{order:3;width:100%}
 .chat-row .message-tools details form{flex-wrap:wrap}
+.chat-row .message-tools .community-form,.message-tools .community-form{display:grid;align-items:stretch;gap:8px;margin-top:6px}
+.chat-row .message-tools .community-form button{justify-self:start;padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--primary)}
 .chat-row .message-tools textarea{width:100%;min-width:0;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px}
 .chat-quote,.reply-preview{font-size:.84rem;overflow-wrap:anywhere;text-align:left;border:0;border-left:3px solid var(--primary);padding:8px 10px;margin-top:8px;background:color-mix(in srgb,var(--primary) 6%,var(--surface));border-radius:4px 10px 10px 4px}
 .chat-quote{display:block;max-width:100%;min-height:36px;white-space:normal}
@@ -72,6 +74,7 @@
 @media(max-width:850px){
   .chat-shell{grid-template-columns:minmax(0,1fr)}
   .chat-shell .chat-members{order:0;max-height:250px;overflow:auto}
+  .dx-member-drawer[data-drawer="auto"]>:not(summary){display:none}
   .chat-shell .chat-members .chat-member{display:flex;margin:0}
   .chat-main .message-list{padding:14px 8px}
   .chat-row{gap:6px}
@@ -121,3 +124,6 @@
 .owner-transfer summary{cursor:pointer;padding-block:6px}
 .owner-transfer input[type=checkbox]{width:auto;min-height:0;accent-color:var(--accent)}
 .chat-members .member-filter button,.owner-transfer button{white-space:normal;min-height:40px}
+.chat-send-error{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chat-send-error button{min-height:36px;padding:4px 12px}
+.chat-members-empty{margin:10px 0 4px;font-size:.86rem}

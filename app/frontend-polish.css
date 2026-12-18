@@ -34,7 +34,7 @@
 .dx-login-art h2{font:500 clamp(1.7rem,3vw,2.5rem) var(--font-display);margin:0}
 .dx-login-art p{color:var(--muted)}
 .dx-login-art a{color:var(--primary)}
-.dx-login .auth-panel{width:100%;align-self:center;margin:0 auto}
+.dx-login .auth-panel{width:100%;align-self:center;margin:0 auto;overflow-wrap:anywhere}
 .dx-login .auth-form button{min-height:48px}
 .dx-auth-tabs-wrap{display:grid;gap:0}
 .dx-auth-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px;margin-bottom:20px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg)}
@@ -65,5 +65,5 @@
 .dx-workspace :is(input,textarea,select):focus-visible{outline-offset:2px}
 .dx-workspace a{text-underline-offset:3px}
 @media(max-width:1100px) and (min-width:701px){.dx-theme-button{position:relative;min-height:48px;padding:8px 6px}.dx-theme-button span:last-child{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}.dx-theme-button:is(:hover,:focus-visible) span:first-child{transform:translateY(-6px)}.dx-theme-button:is(:hover,:focus-visible) span:last-child{left:2px;right:2px;bottom:4px;width:auto;height:auto;clip-path:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.64rem;line-height:1.15;text-align:center;color:var(--primary);font-weight:600}}
-@media(max-width:700px){.dx-theme-button{position:static;order:2;flex:0 0 auto;margin:0;min-height:var(--control-min);padding:6px 12px}.dx-rail-brand{min-height:44px;padding-right:0}.dx-login{grid-template-columns:1fr;gap:16px}.dx-login-art{padding:20px}.dx-login-art img{width:75px}.dx-login-art h2{font-size:1.35rem}.dx-login-art p{margin:5px 0}.dx-theme-grid{gap:7px}.dx-theme-fields{grid-template-columns:1fr}.dx-state{min-height:50dvh}}
+@media(max-width:700px){.dx-theme-button{position:static;order:2;flex:0 0 auto;margin:0;min-height:var(--control-min);padding:6px 12px}.dx-rail-brand{min-height:44px;padding-right:0}.dx-login{grid-template-columns:1fr;gap:16px}.dx-login input,.dx-login textarea,.dx-login select{font-size:16px}.dx-login :is([role=status],[role=alert]){overflow-wrap:anywhere}.dx-login-art{padding:20px}.dx-login-art img{width:75px}.dx-login-art h2{font-size:1.35rem}.dx-login-art p{margin:5px 0}.dx-theme-grid{gap:7px}.dx-theme-fields{grid-template-columns:1fr}.dx-state{min-height:50dvh}}
 @media(prefers-reduced-motion:reduce){.dx-loading-track span{animation:none;width:100%}.dx-password-toggle:active{transform:translateY(-50%)}button:active,.dx-primary-cta:active,.dx-primary-cta:hover{transform:none}}

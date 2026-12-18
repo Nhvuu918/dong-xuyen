@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { authClient } from '../../../lib/auth';
 import { SubNav } from '../../../components/sub-nav';
@@ -43,16 +44,19 @@ export default async function StoreWalletPage({ searchParams }: { searchParams: 
     client.rpc('dx_list_friends'),
   ]);
 
-  const friends: FriendOption[] = (Array.isArray(friendsRes.data) ? friendsRes.data : []).map((f: any) => ({
-    user_id: f.user_id,
-    display_name: f.display_name,
-  }));
+  const friends: FriendOption[] = !friendsRes.error && Array.isArray(friendsRes.data)
+    ? friendsRes.data.map((f: any) => ({
+        user_id: f.user_id,
+        display_name: f.display_name,
+      }))
+    : [];
   const friendNames = new Map(friends.map((f) => [f.user_id, f.display_name]));
-  const coins = wallet.data?.[0]?.coins ?? 0;
+  const walletRow = !wallet.error && Array.isArray(wallet.data) ? wallet.data[0] : null;
+  const coins = walletRow ? Number(walletRow.coins) : null;
   const { status, to } = await searchParams;
   const initialRecipient = isCommunityUuid(to) ? to : '';
-  const ledgerRows = Array.isArray(ledger.data) ? ledger.data : [];
-  const transferRows = Array.isArray(transfers.data) ? transfers.data : [];
+  const ledgerRows = !ledger.error && Array.isArray(ledger.data) ? ledger.data : [];
+  const transferRows = !transfers.error && Array.isArray(transfers.data) ? transfers.data : [];
 
   const notices: Record<string, string> = {
     key_conflict: 'Mã chuyển Coin đã được dùng với thông tin khác. Hãy kiểm tra lịch sử ví.',
@@ -74,11 +78,15 @@ export default async function StoreWalletPage({ searchParams }: { searchParams: 
         ]}
       />
       <section className="panel">
-        <p className="eyebrow">东川 · COIN WALLET</p>
+        <p className="eyebrow">东川 · VÍ ĐÔNG XUYÊN</p>
         <h1>Ví Đông Xuyên</h1>
         <div className="wallet-balance">
           <small>Số dư hiện tại</small>
-          <strong>{Number(coins).toLocaleString('vi-VN')} Coin</strong>
+          {wallet.error ? (
+            <p role="alert" className="dx-status-banner is-error">Không tải được số dư ví Coin. Vui lòng thử lại sau.</p>
+          ) : (
+            <strong>{coins !== null ? `${coins.toLocaleString('vi-VN')} Coin` : '0 Coin'}</strong>
+          )}
           <span>Coin là điểm thưởng nội bộ, không có giá trị quy đổi thành tiền thật.</span>
         </div>
         {status && notices[status] && (
@@ -108,7 +116,7 @@ export default async function StoreWalletPage({ searchParams }: { searchParams: 
                     {Number(row.delta_coins) > 0 ? '+' : ''}
                     {Number(row.delta_coins).toLocaleString('vi-VN')} Coin
                   </strong>
-                  <small>Số dư: {Number(row.balance_after_coins).toLocaleString('vi-VN')}</small>
+                  <small>Số dư: {Number(row.balance_after_coins).toLocaleString('vi-VN')} Coin</small>
                 </div>
               ))}
             </div>
@@ -117,9 +125,14 @@ export default async function StoreWalletPage({ searchParams }: { searchParams: 
         <aside className="panel">
           <h2>Tặng Coin cho bạn bè</h2>
           <p className="muted">Chỉ chuyển cho bạn bè đã chấp nhận kết bạn. Tối đa 100 Coin/lần, 300 Coin/ngày.</p>
+          {friendsRes.error && (
+            <p role="status" className="dx-status-banner is-error">Không tải được danh sách bạn bè để chọn nhanh.</p>
+          )}
           <CoinTransferForm result={status ?? ''} friends={friends} initialRecipient={initialRecipient} />
           <h3>Giao dịch gần đây</h3>
-          {transferRows.length === 0 ? (
+          {transfers.error ? (
+            <p role="alert" className="dx-status-banner is-error">Không tải được giao dịch chuyển Coin gần đây.</p>
+          ) : transferRows.length === 0 ? (
             <p className="muted">Chưa có giao dịch tặng hoặc nhận Coin gần đây.</p>
           ) : (
             transferRows.map((t: any) => (
@@ -127,9 +140,9 @@ export default async function StoreWalletPage({ searchParams }: { searchParams: 
                 <div>
                   <strong>{t.direction === 'sent' ? 'Đã gửi' : 'Đã nhận'}</strong>
                   <small>
-                    <a href={'/members/' + t.other_user_id}>
-                      {friendNames.get(t.other_user_id) ?? t.other_user_id}
-                    </a>
+                    <Link href={`/members/${t.other_user_id}`}>
+                      {friendNames.get(t.other_user_id) ?? 'Thành viên Đông Xuyên'}
+                    </Link>
                   </small>
                 </div>
                 <strong>{Number(t.amount_coins).toLocaleString('vi-VN')} Coin</strong>

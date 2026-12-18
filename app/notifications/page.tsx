@@ -177,25 +177,28 @@ export default async function NotificationsPage({
       ? value
       : null;
   };
-  const from = validDate(params.from);
-  const to = validDate(params.to);
-  const invalidDateInput = Boolean((params.from && !from) || (params.to && !to));
+  const rawFrom = typeof params.from === 'string' ? params.from : '';
+  const rawTo = typeof params.to === 'string' ? params.to : '';
+  const from = validDate(rawFrom);
+  const to = validDate(rawTo);
+  const invalidDateInput = Boolean((rawFrom && !from) || (rawTo && !to));
   const rangeDays =
     from && to ? (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000 : 0;
   const hasValidRange = !(from && to && (to < from || rangeDays > 366));
+  const isInvalidDateRange = invalidDateInput || !hasValidRange;
   const filterFrom = hasValidRange ? from : null;
   const filterTo = hasValidRange ? to : null;
-  const [result] = await Promise.all([
-    client.rpc('dx_notification_center_search', {
-      p_category: category,
-      p_unread_only: unreadOnly,
-      p_from: filterFrom,
-      p_to: filterTo,
-      p_limit: 50,
-      p_before_created_at: hasCursor ? cursorAt : null,
-      p_before_id: hasCursor ? cursorId : null,
-    }),
-  ]);
+  const result = isInvalidDateRange
+    ? { data: null, error: null }
+    : await client.rpc('dx_notification_center_search', {
+        p_category: category,
+        p_unread_only: unreadOnly,
+        p_from: filterFrom,
+        p_to: filterTo,
+        p_limit: 50,
+        p_before_created_at: hasCursor ? cursorAt : null,
+        p_before_id: hasCursor ? cursorId : null,
+      });
   const data =
     result.data && typeof result.data === 'object'
       ? (result.data as { items?: NotificationItem[]; unread_count?: number; has_more?: boolean })
@@ -225,7 +228,7 @@ export default async function NotificationsPage({
 
   return (
     <main>
-      <CommunitySync userId={user.id} />
+      <CommunitySync userId={user.id} label="Đồng bộ thông báo" />
       <SubNav
         label="Điều hướng thông báo"
         items={[
@@ -246,7 +249,7 @@ export default async function NotificationsPage({
           </Link>
         </div>
         <div className="notification-count">
-          <strong>{unread.toLocaleString('vi-VN')}</strong>
+          <strong>{isInvalidDateRange ? '—' : unread.toLocaleString('vi-VN')}</strong>
           <span>chưa đọc</span>
         </div>
       </section>
@@ -285,11 +288,11 @@ export default async function NotificationsPage({
           </label>
           <label>
             Từ ngày
-            <input type="date" name="from" defaultValue={filterFrom ?? ''} />
+            <input type="date" name="from" defaultValue={from ?? rawFrom} />
           </label>
           <label>
             Đến ngày
-            <input type="date" name="to" defaultValue={filterTo ?? ''} />
+            <input type="date" name="to" defaultValue={to ?? rawTo} />
           </label>
           <label className="notification-unread-filter">
             <input type="checkbox" name="unread" value="1" defaultChecked={unreadOnly} /> Chỉ chưa đọc
@@ -301,13 +304,13 @@ export default async function NotificationsPage({
             Đặt lại
           </Link>
         </form>
-        {(!hasValidRange || invalidDateInput) && (
+        {isInvalidDateRange && (
           <p role="alert" className="dx-status-banner is-error">
             Khoảng ngày không hợp lệ. Hãy nhập ngày hợp lệ và bảo đảm ngày kết thúc bằng hoặc sau
-            ngày bắt đầu.
+            ngày bắt đầu (tối đa 366 ngày).
           </p>
         )}
-        {result.error ? (
+        {isInvalidDateRange ? null : result.error ? (
           <p role="alert" className="dx-status-banner is-error">
             Không tải được thông báo. Vui lòng tải lại trang sau ít phút.
           </p>

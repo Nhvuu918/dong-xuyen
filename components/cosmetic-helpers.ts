@@ -35,6 +35,10 @@ export function cosmeticTypeLabel(productType: string | null | undefined): strin
    return 'Chủ đề hồ sơ';
   case 'badge':
    return 'Huy hiệu';
+  case 'sticker_pack':
+   return 'Bộ sticker';
+  case 'gift':
+   return 'Quà tặng số';
   default:
    return 'Vật phẩm';
  }

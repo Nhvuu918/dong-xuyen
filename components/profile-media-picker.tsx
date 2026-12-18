@@ -43,7 +43,8 @@ export default function ProfileMediaPicker({
         credentials: 'same-origin',
       });
       if (!response.ok) {
-        setStatus(uploadFeedback((await response.json()).error));
+        const payload = (await response.json().catch(() => ({}))) as { error?: string };
+        setStatus(uploadFeedback(payload?.error));
         return;
       }
       const uploaded = (await response.json()) as { path: string; publicUrl: string };
@@ -77,7 +78,10 @@ export default function ProfileMediaPicker({
               height={96}
               loading="lazy"
               decoding="async"
-              onError={() => setAvatarUrl('')}
+              onError={() => {
+                setAvatarUrl('');
+                setStatus('Không thể tải ảnh đại diện hiện tại. Bạn có thể chọn ảnh mới hoặc thử lại sau.');
+              }}
             />
           ) : (
             <span className="profile-placeholder" aria-hidden="true">
@@ -122,7 +126,10 @@ export default function ProfileMediaPicker({
               height={140}
               loading="lazy"
               decoding="async"
-              onError={() => setCoverUrl('')}
+              onError={() => {
+                setCoverUrl('');
+                setStatus('Không thể tải ảnh bìa hiện tại. Bạn có thể chọn ảnh mới hoặc thử lại sau.');
+              }}
             />
           ) : (
             <span className="cover-placeholder">Ảnh bìa Đông Xuyên</span>

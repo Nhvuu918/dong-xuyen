@@ -8,6 +8,8 @@ type SubmitButtonProps = {
  pendingText?: string;
  className?: string;
  disabled?: boolean;
+ name?: string;
+ value?: string;
  title?: string;
  'aria-label'?: string;
 };
@@ -20,6 +22,8 @@ export function SubmitButton({
  pendingText,
  className,
  disabled = false,
+ name,
+ value,
  title,
  'aria-label': ariaLabel,
 }: SubmitButtonProps) {
@@ -29,6 +33,8 @@ export function SubmitButton({
  return (
   <button
    type="submit"
+   name={name}
+   value={value}
    className={className}
    disabled={isDisabled}
    aria-busy={pending || undefined}
