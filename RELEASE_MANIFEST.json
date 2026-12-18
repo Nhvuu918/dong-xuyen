@@ -4,17 +4,19 @@
   "runtime_version": "3.0.0-alpha.60",
   "migration_level": 47,
   "base_archive": "Dong_Xuyen_60.1.zip",
-  "scope": "Qualify admin seat in store seller list and test both Admin seats",
+  "scope": "Integrate Frontend 61A/61B and Backend 61, verify migration 047 and session revocation",
   "migration": "supabase/migrations/202612170047_store_admin_sellers_list.sql",
   "rollback": "supabase/rollback/202612170047_store_admin_sellers_list.rollback.sql",
   "production_ready": false,
-  "verification": "QA_ITERATION_61.md",
+  "verification": "QA_ITERATION_61C.md",
   "counts": {
-    "files_excluding_checksum": 375,
+    "files_excluding_checksum": 507,
     "migrations": 47,
     "sql_acceptance_files": 27,
     "node_tests_source_verified": 271,
     "node_tests_total": 278
   },
-  "checkpoint": "61_backend"
+  "checkpoint": "61C_A",
+  "integration_commit": "39854e9c49ff5be30f050391f801e770ce0b098c",
+  "tested_backend_commit": "6c7ee1e038ebbb067f5f880e6ce7c22e7df0363f"
 }

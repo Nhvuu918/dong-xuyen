@@ -1,3 +1,22 @@
+# Đông Xuyên • 东川 — 61C, giai đoạn A · 3.0.0-alpha.60 · 047
+
+**Chờ Technical Lead nghiệm thu [PR #1](https://github.com/Nhvuu918/dong-xuyen/pull/1) từ `backend/61` vào `main`.** Chưa triển khai. Giai đoạn B trên `backend/62` chỉ bắt đầu sau khi duyệt baseline. Codex phụ trách Backend, Antigravity giữ Frontend.
+
+| Mốc | Commit |
+| --- | --- |
+| Gốc chung 60.1 | `7942242845f30611ce900a77e036195d74383a26` |
+| Backend 61, bản sửa 42702 | `67e8e1257110251bf2dc97cda8c6cd35a7abafc7` |
+| Frontend 61B trong PR #2 | `a3198f753aadfc6d8b1de9a74ecd2020976d4c68` |
+| Main sau PR #2 | `036570c79e862fa7fa364de9817a253bc7b24021` |
+| Merge main vào backend/61, giữ cả hai cha | `39854e9c49ff5be30f050391f801e770ce0b098c` |
+| Bản tích hợp kèm kiểm thử SQL 61C | `6c7ee1e038ebbb067f5f880e6ce7c22e7df0363f` |
+
+Không thay đổi TSX, UI, API, RPC hay migration trong 61C. Từ 046 chỉ cần 047, giữ một bản 041. Hai bài kiểm tra phát hành yêu cầu `store_admin_seller_access`. Kiểm thử phiên phân biệt phiên đúng mốc thu hồi với đăng nhập mới và từ chối phiên Admin đã bị xóa.
+
+Xem [QA 61C](QA_ITERATION_61C.md) để đối chiếu 20 module, hợp đồng Frontend, phân công, bằng chứng và rollback. **Chặn phát hành** do hai tuyến thông báo trả 200 khi thiếu Auth, chưa có staging xác thực với hai phiên và chưa kiểm chứng bootstrap hai Admin trên đích. Không dùng kết quả DB cô lập để bật Production.
+
+## Lịch sử trước tích hợp
+
 # Đông Xuyên • 东川 — Backend 61 · 3.0.0-alpha.60 · 047
 
 Nhánh backend/61 kế thừa 60.1 tại 7942242. Bản gốc có ba nhánh đã đồng bộ. Thay đổi này chỉ dành cho backend/61, chưa hợp nhất và chưa triển khai.
