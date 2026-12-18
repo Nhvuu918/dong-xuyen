@@ -42,22 +42,35 @@ async function checkRevocation([a, b], member) {
   const dm = await rpc(a, 'dx_start_direct', { p_other_user: member });
   const received = [new Set(), new Set()];
   const notices = new Set();
-  const live = [false, false];
+  const live = [false, false, false];
   await Promise.all([a, b].map(async (client, index) => {
-    const channel = client.channel('qa-' + randomUUID()).on('postgres_changes', {
-      event: 'INSERT', schema: 'public', table: 'dx_messages', filter: 'conversation_id=eq.' + dm,
-    }, ({ new: row }) => received[index].add(row.id));
-    if (index === 1) channel.on('postgres_changes', {
-      event: 'INSERT', schema: 'public', table: 'dx_notifications', filter: 'user_id=eq.' + member,
-    }, ({ new: row }) => notices.add(row.payload?.message_id));
-    channel.subscribe(status => { live[index] = status === 'SUBSCRIBED'; });
-    await eventually(() => live[index]);
+    // The SDK may defer its first token update until after the join acknowledgement.
+    await client.realtime.setAuth();
+    const subscribe = (slot, table, filter, receive) => {
+      client.channel('qa-' + randomUUID())
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table, filter }, receive)
+        .subscribe(status => {
+          live[slot] = status === 'SUBSCRIBED';
+          console.log('Realtime channel', slot, status);
+        });
+    };
+    subscribe(index, 'dx_messages', 'conversation_id=eq.' + dm, ({ new: row }) => received[index].add(row.id));
+    if (index === 1) subscribe(2, 'dx_notifications', 'user_id=eq.' + member, ({ new: row }) => {
+      notices.add(row.payload?.message_id);
+    });
   }));
+  await eventually(() => live.every(Boolean));
+  console.log('PASS all Realtime subscriptions connected');
   const send = () => rpc(a, 'dx_send_message_idempotent', {
     p_conversation_id: dm, p_body: 'QA ' + randomUUID(), p_reply_to: null, p_client_message_id: randomUUID(),
   });
   const before = await send();
-  await eventually(() => received.every(set => set.has(before)) && notices.has(before));
+  try {
+    await eventually(() => received.every(set => set.has(before)) && notices.has(before));
+  } finally {
+    console.log('Pre-revocation events (sender, recipient, notification)',
+      received[0].has(before), received[1].has(before), notices.has(before));
+  }
   console.log('PASS Realtime DM to both clients and notification to recipient');
   assert.equal(await rpc(a, 'dx_admin_moderate', {
     p_member: member, p_revision: 0, p_action: 'revoke', p_reason: 'QA isolated session', p_report: null,
