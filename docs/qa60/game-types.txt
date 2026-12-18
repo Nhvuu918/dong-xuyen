@@ -1,0 +1,4 @@
+
+> dong-xuyen@3.0.0-alpha.59 typecheck
+> tsc --noEmit
+

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "default": {
+    "palette": "pear",
+    "mode": "system",
+    "font": "be"
+  },
+  "palettes": [
+    "pear",
+    "ink",
+    "rose",
+    "tea",
+    "lavender",
+    "mono"
+  ],
+  "modes": [
+    "light",
+    "dark",
+    "system"
+  ],
+  "fonts": {
+    "be": "Be Vietnam Pro",
+    "inter": "Inter",
+    "sans": "Noto Sans",
+    "serif": "Noto Serif",
+    "lora": "Lora",
+    "literata": "Literata"
+  }
+}

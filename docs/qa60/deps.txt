@@ -1,0 +1,5 @@
+
+> dong-xuyen@3.0.0-alpha.59 verify:dependencies
+> node scripts/check-dependencies.mjs
+
+Dependency gate: PASS (11 declared packages checked).

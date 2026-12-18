@@ -1,0 +1,14 @@
+'use client';
+import {useEffect,useState,useRef} from 'react';
+import config from '../lib/appearance.json';
+import type {Content} from '../lib/content-schema';
+const key='dong-xuyen.appearance.v1';
+const themes=[['Lê Hoa','梨花','#F8F7F2','#243F3A'],['Thanh Mặc','青墨','#F3F5F8','#30465E'],['Hồng Yên','红烟','#FFF5F5','#793F50'],['Trà Noãn','茶暖','#FAF3E7','#694B2D'],['Tử Vân','紫云','#F7F4FC','#594575'],['Bạch Mặc','白墨','#F5F5F5','#333333']];
+export default function AppearancePanel({defaults}:{defaults:Content['appearance']}){
+ const initial={palette:defaults.defaultPalette,mode:defaults.defaultMode,font:defaults.defaultFont};
+ const [pref,setPref]=useState(initial); const dialog=useRef<HTMLDialogElement>(null);
+ function read(){try{const p=JSON.parse(localStorage.getItem(key)||'null');if(p&&config.palettes.includes(p.palette)&&config.modes.includes(p.mode)&&Object.hasOwn(config.fonts,p.font))return p;}catch{}return initial;}
+ useEffect(()=>{setPref(read());},[defaults.defaultPalette,defaults.defaultMode,defaults.defaultFont]);
+ function apply(p:typeof initial){setPref(p);try{localStorage.setItem(key,JSON.stringify(p));}catch{}const root=document.documentElement;root.dataset.palette=p.palette;root.dataset.font=p.font;root.dataset.theme=p.mode==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p.mode;}
+ return <><button type="button" className="dx-theme-button" aria-label="Tùy chỉnh diện mạo" onClick={()=>{setPref(read());dialog.current?.showModal();}}><span aria-hidden="true">◐</span><span>Diện mạo</span></button><dialog ref={dialog} className="dx-theme-dialog" aria-labelledby="dx-theme-title"><div className="dx-theme-head"><div><p className="dx-kicker">梨花 · PERSONAL SPACE</p><h2 id="dx-theme-title">Diện mạo của bạn</h2></div><button type="button" aria-label="Đóng" onClick={()=>dialog.current?.close()}>×</button></div><p>Chọn phong cách riêng cho thiết bị này.</p><div className="dx-theme-grid">{config.palettes.map((id,i)=><button type="button" key={id} aria-pressed={pref.palette===id} onClick={()=>apply({...pref,palette:id})}><span className="dx-theme-swatch" style={{background:themes[i][2],color:themes[i][3]}} aria-hidden="true">{themes[i][1]} ✿</span><span>{themes[i][0]}</span></button>)}</div><div className="dx-theme-fields"><label>Kiểu chữ<select value={pref.font} onChange={e=>apply({...pref,font:e.target.value})}>{Object.entries(config.fonts).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><label>Chế độ<select value={pref.mode} onChange={e=>apply({...pref,mode:e.target.value})}><option value="system">Theo thiết bị</option><option value="light">Sáng</option><option value="dark">Tối</option></select></label></div><button type="button" onClick={()=>apply(initial)}>Khôi phục mặc định</button></dialog></>;
+}

@@ -1,0 +1,31 @@
+Ordered migrations applied
+3.0.0-alpha.59 [ [ 'admin_slots', false ] ]
+ok actor_matrix.sql
+ok cms_drafts_access.sql
+ok community_access.sql
+ok game_center_access.sql
+ok gomoku_achievements_access.sql
+ok game_block_locking.sql
+ok media_library_access.sql
+ok store_commerce_access.sql
+ok profile_badge_equipment.sql
+ok notifications_center.sql
+ok notification_preferences.sql
+ok admin_audit_access.sql
+ok coin_economy_integrity.sql
+ok game_completion_serialization.sql
+ok game_leaderboard.sql
+ok member_moderation.sql
+ok group_transfer.sql
+ok profile_wall.sql
+ok wall_notifications.sql
+ok wall_media_and_deep_links.sql
+ok wall_moderation.sql
+ok social_graph_controls.sql
+ok friend_notification_hardening.sql
+ok quality_gate.sql
+ok platform_release_gate.sql
+ok realtime_publication_access.sql
+ok release_candidate.sql
+rollback ok
+046 reapply ok

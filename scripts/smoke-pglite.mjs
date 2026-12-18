@@ -1,0 +1,32 @@
+import {SQL_ACCEPTANCE_FILES} from './run-sql-acceptance.mjs';
+import {PGlite} from '@electric-sql/pglite'
+import fs from 'node:fs'
+// Optional isolated SQL smoke test. No remote connection or credentials.
+// Install @electric-sql/pglite@0.6.3 separately and run from project root.
+const db=new PGlite()
+await db.exec(`create role authenticated; create role anon; create role service_role;
+create schema auth; create schema storage;
+grant usage on schema auth,storage to authenticated,anon;
+create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,banned_until timestamptz,raw_user_meta_data jsonb,created_at timestamptz default now());
+create table auth.sessions(id uuid primary key,user_id uuid,created_at timestamptz default now(),not_after timestamptz);
+create function auth.jwt() returns jsonb language sql stable as $$select nullif(current_setting('request.jwt.claims',true),'')::jsonb$$;
+create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
+create table storage.objects(id uuid primary key,bucket_id text,name text,owner uuid,owner_id text,metadata jsonb);
+create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+create function storage.foldername(text) returns text[] language sql as $$select string_to_array($1,'/')$$;
+create publication supabase_realtime;`)
+async function run(f){let sql=fs.readFileSync('supabase/'+f,'utf8').replace(/^\\set.*$/gm,'');try{await db.exec(sql)}catch(e){process.exitCode=1;console.log(f,e.message,e.detail,e.where,sql.slice(+e.position-50,+e.position+80));await db.exec('rollback');return false}return true}
+for(let f of fs.readdirSync('supabase/migrations').sort())if(!await run('migrations/'+f))process.exit(1)
+console.log('Ordered migrations applied')
+let status=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s;console.log(status.version,Object.entries(status.checks).filter(x=>!x[1]))
+if(status.version!=='3.0.0-alpha.59'||status.migration_level!==46||Object.entries(status.checks).some(([name,ok])=>!ok&&name!=='admin_slots')) throw Error('Readiness failed before seat assignment')
+for(let f of SQL_ACCEPTANCE_FILES)if(await run('tests/'+f))console.log('ok',f)
+for(let f of fs.readdirSync('supabase/rollback').filter(x=>x.includes('0046')))if(await run('rollback/'+f))console.log('rollback ok')
+// 045 has a broken readiness call. Compare definitions before reapplying 046.
+const old = (await db.query("select pg_get_functiondef('public.dx_platform_release_status()'::regprocedure) as body")).rows[0].body
+if(!old.includes('3.0.0-alpha.58') || !old.includes('to_jsonb(45)')) throw Error('Rollback identity mismatch')
+if(!await run('migrations/202612170046_wall_release_gate.sql')) process.exit(1)
+const reapplied=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
+if(JSON.stringify(status)!==JSON.stringify(reapplied)) throw Error('Reapply mismatch')
+console.log('046 reapply ok')
+await db.close()

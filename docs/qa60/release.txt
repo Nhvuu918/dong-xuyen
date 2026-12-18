@@ -1,0 +1,3 @@
+Release source verification: PASS
+Migrations inspected: 46
+SECURITY DEFINER functions inspected: 238

@@ -1,0 +1,181 @@
+'use server';
+
+import { authClient } from '../../lib/auth';
+import { isCommunityUuid } from '../../lib/community-security';
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+
+async function activeClient() {
+  const client = await authClient(true);
+  const { data: { user }, error } = await client.auth.getUser();
+  if (error || !user?.email_confirmed_at) redirect('/login');
+  const session = await client.rpc('dx_session_active');
+  if (session.error || session.data !== true) redirect('/login?status=session');
+  return { client, user };
+}
+
+export async function addStoreItem(form: FormData) {
+  const productId = String(form.get('product_id') ?? '');
+  if (!isCommunityUuid(productId)) redirect('/store?status=invalid');
+  const { client } = await activeClient();
+  const { error } = await client.rpc('dx_store_cart_add', { p_product_id: productId });
+  revalidatePath('/store');
+  redirect(error ? '/store?status=add_failed' : '/store?status=added');
+}
+
+export async function removeStoreItem(form: FormData) {
+  const productId = String(form.get('product_id') ?? '');
+  if (!isCommunityUuid(productId)) redirect('/store?status=invalid');
+  const { client } = await activeClient();
+  const { data, error } = await client.rpc('dx_store_cart_remove', { p_product_id: productId });
+  revalidatePath('/store');
+  redirect(error || data !== true ? '/store?status=remove_failed' : '/store?status=removed');
+}
+
+export async function checkoutStoreCart(form: FormData) {
+  const idempotencyKey = String(form.get('idempotency_key') ?? '');
+  const recipientRaw = String(form.get('recipient_id') ?? '').trim();
+  const promoRaw = String(form.get('promo_code') ?? '').trim();
+  if (!isCommunityUuid(idempotencyKey) || (recipientRaw && !isCommunityUuid(recipientRaw)) || promoRaw.length > 24) redirect('/store?status=invalid');
+  const { client } = await activeClient();
+  const { data, error } = await client.rpc('dx_store_checkout', {
+    p_idempotency_key: idempotencyKey,
+    p_recipient_id: recipientRaw || null,
+    p_promo_code: promoRaw || null,
+  });
+  revalidatePath('/store'); revalidatePath('/store/wallet'); revalidatePath('/store/orders');
+  if (error?.message === 'checkout key conflict') redirect('/store?status=key_conflict');
+  if (error || !data?.order_id) redirect(`/store?status=${error?.message?.includes('insufficient coins') ? 'insufficient' : 'checkout_failed'}`);
+  redirect(`/store/orders?status=paid&order=${data.order_id}`);
+}
+
+export async function equipStoreItem(form: FormData) {
+  const productId = String(form.get('product_id') ?? '');
+  if (!isCommunityUuid(productId)) redirect('/store/orders?status=invalid');
+  const { client, user } = await activeClient();
+  const { error } = await client.rpc('dx_store_equip_item', { p_product_id: productId });
+  revalidatePath('/store/orders'); revalidatePath('/account'); revalidatePath('/members/' + user.id);
+  redirect(error ? '/store/orders?status=equip_failed' : '/store/orders?status=equipped');
+}
+
+export async function unequipStoreItem(form: FormData) {
+  const productType = String(form.get('product_type') ?? '');
+  if (!['profile_frame','profile_theme','badge'].includes(productType)) redirect('/store/orders?status=invalid');
+  const { client, user } = await activeClient();
+  const { error, data } = await client.rpc('dx_store_unequip_item', { p_product_type: productType });
+  revalidatePath('/store/orders'); revalidatePath('/account'); revalidatePath('/members/' + user.id);
+  redirect(error || data !== true ? '/store/orders?status=unequip_failed' : '/store/orders?status=unequipped');
+}
+
+export async function sendStoreCoins(form: FormData) {
+  const recipient = String(form.get('recipient_id') ?? '');
+  const amount = Number(form.get('amount'));
+  const note = String(form.get('note') ?? '').trim();
+  const key = String(form.get('idempotency_key') ?? '');
+  if (!isCommunityUuid(recipient) || !isCommunityUuid(key) || !Number.isInteger(amount) || amount < 1 || amount > 100 || note.length > 120) redirect('/store/wallet?status=invalid');
+  const { client } = await activeClient();
+  const { error } = await client.rpc('dx_store_coin_transfer', { p_recipient: recipient, p_amount: amount, p_note: note, p_idempotency_key: key });
+  revalidatePath('/store/wallet');
+  if (error?.message === 'transfer key conflict') redirect('/store/wallet?status=key_conflict');
+  redirect(error ? `/store/wallet?status=${error.message.includes('insufficient') ? 'insufficient' : 'transfer_failed'}` : '/store/wallet?status=sent');
+}
+
+export async function applySeller(form: FormData) {
+  const name = String(form.get('store_name') ?? '').trim();
+  const description = String(form.get('description') ?? '').trim();
+  if (name.length < 2 || name.length > 60 || description.length > 500) redirect('/store/seller?status=invalid');
+  const { client } = await activeClient();
+  const { error } = await client.rpc('dx_store_seller_apply', { p_store_name: name, p_description: description });
+  revalidatePath('/store/seller');
+  redirect(error ? '/store/seller?status=apply_failed' : '/store/seller?status=applied');
+}
+
+export async function saveSellerProduct(form: FormData) {
+  const productRaw = String(form.get('product_id') ?? '').trim();
+  const productId = productRaw || null;
+  const category = String(form.get('category_slug') ?? '');
+  const title = String(form.get('title') ?? '').trim();
+  const description = String(form.get('description') ?? '').trim();
+  const type = String(form.get('product_type') ?? '');
+  const price = Number(form.get('price_coins'));
+  const giftable = String(form.get('giftable') ?? '') === 'true';
+  if ((productId && !isCommunityUuid(productId)) || !['profile_frame','profile_theme','sticker_pack','badge','gift'].includes(type) || !Number.isInteger(price) || price < 1 || price > 100000) redirect('/store/seller?status=invalid');
+  const { client } = await activeClient();
+  const { error } = await client.rpc('dx_store_seller_product_save', {
+    p_product_id: productId, p_category_slug: category, p_title: title, p_description: description,
+    p_type: type, p_price: price, p_giftable: giftable, p_metadata: {},
+  });
+  revalidatePath('/store/seller');
+  redirect(error ? '/store/seller?status=product_failed' : '/store/seller?status=product_pending');
+}
+
+export async function reviewSeller(form: FormData) {
+  const userId = String(form.get('user_id') ?? '');
+  const status = String(form.get('status') ?? '');
+  if (!isCommunityUuid(userId) || !['approved','rejected','suspended'].includes(status)) redirect('/studio/store?status=invalid');
+  const { client } = await activeClient();
+  const { data: admin } = await client.rpc('dx_is_admin');
+  if (admin !== true) redirect('/account');
+  const { error } = await client.rpc('dx_store_admin_seller_review', { p_user_id: userId, p_status: status });
+  revalidatePath('/studio/store'); revalidatePath('/store/seller');
+  redirect(error ? '/studio/store?status=review_failed' : '/studio/store?status=reviewed');
+}
+
+export async function reviewStoreProduct(form: FormData) {
+  const productId = String(form.get('product_id') ?? '');
+  const approve = String(form.get('approve') ?? '') === 'true';
+  if (!isCommunityUuid(productId)) redirect('/studio/store?status=invalid');
+  const { client } = await activeClient();
+  const { data: admin } = await client.rpc('dx_is_admin');
+  if (admin !== true) redirect('/account');
+  const { error } = await client.rpc('dx_store_admin_product_review', { p_product_id: productId, p_approve: approve });
+  revalidatePath('/studio/store'); revalidatePath('/store');
+  redirect(error ? '/studio/store?status=review_failed' : '/studio/store?status=reviewed');
+}
+
+export async function savePlatformProduct(form: FormData) {
+  const category = String(form.get('category_slug') ?? '');
+  const slug = String(form.get('slug') ?? '').trim();
+  const title = String(form.get('title') ?? '').trim();
+  const description = String(form.get('description') ?? '').trim();
+  const type = String(form.get('product_type') ?? '');
+  const price = Number(form.get('price_coins'));
+  const giftable = String(form.get('giftable') ?? '') === 'true';
+  const enabled = String(form.get('enabled') ?? '') === 'true';
+  if (!/^[a-z0-9-]{3,90}$/.test(slug) || !['profile_frame','profile_theme','sticker_pack','badge','gift'].includes(type) || !Number.isInteger(price) || price < 1 || price > 100000) redirect('/studio/store?status=invalid');
+  const { client } = await activeClient();
+  const { data: admin } = await client.rpc('dx_is_admin');
+  if (admin !== true) redirect('/account');
+  const { error } = await client.rpc('dx_store_admin_product_save', {
+    p_product_id: null, p_category_slug: category, p_slug: slug, p_title: title, p_description: description,
+    p_type: type, p_price: price, p_giftable: giftable, p_enabled: enabled,
+  });
+  revalidatePath('/studio/store'); revalidatePath('/store');
+  redirect(error ? '/studio/store?status=product_save_failed' : '/studio/store?status=product_saved');
+}
+
+export async function saveStorePromotion(form: FormData) {
+  const code = String(form.get('code') ?? '').trim().toUpperCase();
+  const bps = Number(form.get('discount_bps'));
+  const maxDiscount = Number(form.get('max_discount_coins'));
+  const starts = String(form.get('starts_at') ?? '');
+  const ends = String(form.get('ends_at') ?? '');
+  const maxUsesRaw = String(form.get('max_redemptions') ?? '').trim();
+  const maxUses = maxUsesRaw ? Number(maxUsesRaw) : null;
+  const perUser = Number(form.get('per_user_limit'));
+  const enabled = String(form.get('enabled') ?? '') === 'true';
+  if (!/^[A-Z0-9-]{3,24}$/.test(code) || !Number.isInteger(bps) || !Number.isInteger(maxDiscount) || !Number.isInteger(perUser) || (maxUses !== null && !Number.isInteger(maxUses))) redirect('/studio/store?status=invalid');
+  const parseVietnamLocal = (value: string) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) ? new Date(`${value}:00+07:00`) : new Date(Number.NaN);
+  const startsDate = parseVietnamLocal(starts); const endsDate = parseVietnamLocal(ends);
+  if (Number.isNaN(startsDate.getTime()) || Number.isNaN(endsDate.getTime()) || endsDate <= startsDate) redirect('/studio/store?status=invalid');
+  const { client } = await activeClient();
+  const { data: admin } = await client.rpc('dx_is_admin');
+  if (admin !== true) redirect('/account');
+  const { error } = await client.rpc('dx_store_admin_promotion_save', {
+    p_code: code, p_discount_bps: bps, p_max_discount: maxDiscount,
+    p_starts: startsDate.toISOString(), p_ends: endsDate.toISOString(),
+    p_max_redemptions: maxUses, p_per_user: perUser, p_enabled: enabled,
+  });
+  revalidatePath('/studio/store');
+  redirect(error ? '/studio/store?status=promotion_failed' : '/studio/store?status=promotion_saved');
+}

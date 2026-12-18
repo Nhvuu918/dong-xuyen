@@ -1,0 +1,297 @@
+-- Rollback restores old report visibility and access to recalled rows.
+begin;
+alter policy dx_messages_member_read on public.dx_messages
+  using (dx_private.dx_is_conversation_member(conversation_id));
+alter table public.dx_messages replica identity full;
+create or replace function public.dx_admin_list_community_reports(p_limit integer default 50)
+returns table(id uuid,reporter_id uuid,target_type text,target_id uuid,reason text,details text,status text,created_at timestamptz)
+language plpgsql stable security definer set search_path='' as $$
+begin
+  if auth.uid() is null or not dx_private.dx_actor_active() or not exists(select 1 from dx_private.admin_slots a where a.user_id=auth.uid()) then
+    raise exception 'forbidden' using errcode='42501';
+  end if;
+  return query select r.id,r.reporter_id,r.target_type,r.target_id,r.reason,r.details,r.status,r.created_at
+  from public.dx_community_reports r order by case r.status when 'open' then 0 when 'reviewing' then 1 else 2 end,r.created_at desc
+  limit greatest(1,least(coalesce(p_limit,50),200));
+end $$;
+
+
+
+create or replace function public.dx_platform_release_status()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_required_tables text[] := array[
+    'public.site_public_content',
+    'public.dx_profiles',
+    'public.dx_conversations',
+    'public.dx_conversation_members',
+    'public.dx_messages',
+    'public.dx_friendships',
+    'public.dx_notifications',
+    'public.dx_user_presence',
+    'public.dx_community_reports',
+    'public.dx_game_catalog',
+    'public.dx_game_rooms',
+    'public.dx_game_join_attempts',
+    'public.dx_game_moves',
+    'public.dx_game_wallets',
+    'public.dx_game_reward_daily',
+    'public.dx_game_rewards',
+    'public.dx_gomoku_rooms',
+    'public.dx_gomoku_join_attempts',
+    'public.dx_gomoku_moves',
+    'public.dx_gomoku_rewards',
+    'public.dx_game_user_stats',
+    'public.dx_game_achievements',
+    'public.dx_game_user_achievements',
+    'public.dx_game_quests',
+    'public.dx_game_user_quests',
+    'public.dx_game_meta_rewards',
+    'public.dx_coin_ledger',
+    'public.dx_store_categories',
+    'public.dx_store_seller_profiles',
+    'public.dx_store_products',
+    'public.dx_store_cart_items',
+    'public.dx_store_promotions',
+    'public.dx_store_orders',
+    'public.dx_store_order_items',
+    'public.dx_store_entitlements',
+    'public.dx_store_promotion_redemptions',
+    'public.dx_store_coin_transfers',
+    'public.dx_map_places',
+    'public.dx_map_events',
+    'public.dx_map_event_rsvps',
+    'public.dx_map_checkins',
+    'public.dx_map_checkin_rate_limits',
+    'public.dx_map_reward_daily'
+  ];
+  v_rls_tables text[] := array[
+    'public.site_public_content',
+    'public.dx_profiles',
+    'public.dx_conversations',
+    'public.dx_conversation_members',
+    'public.dx_messages',
+    'public.dx_friendships',
+    'public.dx_notifications',
+    'public.dx_user_presence',
+    'public.dx_community_reports',
+    'public.dx_game_catalog',
+    'public.dx_game_rooms',
+    'public.dx_game_join_attempts',
+    'public.dx_game_moves',
+    'public.dx_game_wallets',
+    'public.dx_game_reward_daily',
+    'public.dx_game_rewards',
+    'public.dx_gomoku_rooms',
+    'public.dx_gomoku_join_attempts',
+    'public.dx_gomoku_moves',
+    'public.dx_gomoku_rewards',
+    'public.dx_game_user_stats',
+    'public.dx_game_achievements',
+    'public.dx_game_user_achievements',
+    'public.dx_game_quests',
+    'public.dx_game_user_quests',
+    'public.dx_game_meta_rewards',
+    'public.dx_coin_ledger',
+    'public.dx_store_categories',
+    'public.dx_store_seller_profiles',
+    'public.dx_store_products',
+    'public.dx_store_cart_items',
+    'public.dx_store_promotions',
+    'public.dx_store_orders',
+    'public.dx_store_order_items',
+    'public.dx_store_entitlements',
+    'public.dx_store_promotion_redemptions',
+    'public.dx_store_coin_transfers',
+    'public.dx_map_places',
+    'public.dx_map_events',
+    'public.dx_map_event_rsvps',
+    'public.dx_map_checkins',
+    'public.dx_map_checkin_rate_limits',
+    'public.dx_map_reward_daily',
+    'dx_private.cms_drafts',
+    'dx_private.media_assets'
+  ];
+  v_private_tables text[] := array[
+    'dx_private.admin_slots',
+    'dx_private.cms_revisions',
+    'dx_private.cms_drafts',
+    'dx_private.media_assets',
+    'dx_private.member_media_upload_events',
+    'dx_private.user_blocks'
+  ];
+  v_required_functions text[] := array[
+    'public.dx_session_active()',
+    'public.dx_is_admin()',
+    'public.dx_publish_home(jsonb,bigint)',
+    'public.dx_save_home_draft(jsonb,bigint)',
+    'public.dx_register_media_asset(text,text,text,bigint,text,text)',
+    'public.dx_send_message(uuid,text,uuid)',
+    'public.dx_create_group(text,text,uuid[])',
+    'public.dx_game_play_move(uuid,integer,integer)',
+    'public.dx_gomoku_play_move(uuid,integer,integer)',
+    'public.dx_store_checkout(uuid,uuid,text)',
+    'public.dx_store_coin_transfer(uuid,integer,text,uuid)',
+    'public.dx_map_event_rsvp(uuid,boolean)',
+    'public.dx_map_checkin(uuid,double precision,double precision,uuid)',
+    'public.dx_platform_release_status()'
+  ];
+  v_missing_tables integer;
+  v_unprotected_tables integer;
+  v_missing_functions integer;
+  v_tables_ok boolean;
+  v_rls_ok boolean;
+  v_private_access_ok boolean;
+  v_private_helpers_ok boolean;
+  v_functions_ok boolean;
+  v_storage_ok boolean;
+  v_admin_slots_ok boolean;
+  v_auth_triggers_ok boolean;
+  v_ledger_triggers_ok boolean;
+  v_security_definer_path_ok boolean;
+  v_realtime_publication_ok boolean;
+  v_unsafe_security_definers integer;
+begin
+  select pg_catalog.count(*) into v_missing_tables
+  from pg_catalog.unnest(v_required_tables) as required(relation_name)
+  where pg_catalog.to_regclass(required.relation_name) is null;
+
+  select pg_catalog.count(*) into v_unprotected_tables
+  from pg_catalog.unnest(v_rls_tables) as required(relation_name)
+  left join pg_catalog.pg_class c on c.oid = pg_catalog.to_regclass(required.relation_name)
+  where c.oid is null or c.relrowsecurity is not true or c.relforcerowsecurity is not true;
+
+  select pg_catalog.count(*) into v_missing_functions
+  from pg_catalog.unnest(v_required_functions) as required(signature)
+  where pg_catalog.to_regprocedure(required.signature) is null;
+
+  select pg_catalog.count(*) into v_unsafe_security_definers
+  from pg_catalog.pg_proc p
+  join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+  where n.nspname in ('public','dx_private')
+    and p.prosecdef
+    and not (coalesce(p.proconfig, array[]::text[]) @> array['search_path=""']::text[]);
+
+  v_security_definer_path_ok := v_unsafe_security_definers = 0;
+  v_tables_ok := v_missing_tables = 0;
+  v_rls_ok := v_unprotected_tables = 0;
+  v_functions_ok := v_missing_functions = 0;
+
+  -- The application subscribes to message and notification row changes.
+  -- A missing publication/table silently degrades chat updates while the app appears ready.
+  select
+    exists(select 1 from pg_catalog.pg_publication p where p.pubname='supabase_realtime')
+    and (
+      select pg_catalog.count(*) = 2
+      from pg_catalog.pg_publication_tables pt
+      where pt.pubname='supabase_realtime'
+        and pt.schemaname='public'
+        and pt.tablename in ('dx_messages','dx_notifications')
+    )
+  into v_realtime_publication_ok;
+
+  -- Authenticated users need schema USAGE to invoke the narrowly-scoped helpers
+  -- referenced by RLS policies. That does not grant access to private tables.
+  select
+    pg_catalog.has_schema_privilege('authenticated','dx_private','USAGE')
+    and not pg_catalog.has_schema_privilege('anon','dx_private','USAGE')
+    and not exists (
+      select 1
+      from pg_catalog.unnest(v_private_tables) as required(relation_name)
+      where pg_catalog.has_table_privilege('anon',required.relation_name,'SELECT,INSERT,UPDATE,DELETE')
+         or pg_catalog.has_table_privilege('authenticated',required.relation_name,'SELECT,INSERT,UPDATE,DELETE')
+    )
+  into v_private_access_ok;
+
+  -- Only the three helpers needed by RLS may be executed by authenticated users.
+  -- Anonymous users must not execute any of them.
+  select
+    pg_catalog.has_function_privilege('authenticated','dx_private.dx_actor_active()','EXECUTE')
+    and pg_catalog.has_function_privilege('authenticated','dx_private.dx_is_conversation_member(uuid)','EXECUTE')
+    and pg_catalog.has_function_privilege('authenticated','dx_private.dx_can_view_presence(uuid)','EXECUTE')
+    and not pg_catalog.has_function_privilege('anon','dx_private.dx_actor_active()','EXECUTE')
+    and not pg_catalog.has_function_privilege('anon','dx_private.dx_is_conversation_member(uuid)','EXECUTE')
+    and not pg_catalog.has_function_privilege('anon','dx_private.dx_can_view_presence(uuid)','EXECUTE')
+    and not exists (
+      select 1
+      from pg_catalog.pg_proc p
+      join pg_catalog.pg_namespace n on n.oid=p.pronamespace
+      where n.nspname='dx_private'
+        and p.oid not in (
+          pg_catalog.to_regprocedure('dx_private.dx_actor_active()'),
+          pg_catalog.to_regprocedure('dx_private.dx_is_conversation_member(uuid)'),
+          pg_catalog.to_regprocedure('dx_private.dx_can_view_presence(uuid)')
+        )
+        and (
+          pg_catalog.has_function_privilege('anon',p.oid,'EXECUTE')
+          or pg_catalog.has_function_privilege('authenticated',p.oid,'EXECUTE')
+        )
+    )
+  into v_private_helpers_ok;
+
+  select
+    pg_catalog.count(*) = 2
+    and pg_catalog.bool_and(
+      (b.id='dx-site-media' and b.public is true and b.file_size_limit=8388608
+        and b.allowed_mime_types @> array['image/jpeg','image/png','image/webp']::text[])
+      or
+      (b.id='dx-member-media' and b.public is true and b.file_size_limit=5242880
+        and b.allowed_mime_types @> array['image/jpeg','image/png','image/webp']::text[])
+    )
+  into v_storage_ok
+  from storage.buckets b
+  where b.id in ('dx-site-media','dx-member-media');
+
+  select pg_catalog.count(*) = 2 into v_admin_slots_ok
+  from dx_private.admin_slots a
+  where dx_private.dx_user_is_active(a.user_id);
+
+  select pg_catalog.count(*) = 2 into v_auth_triggers_ok
+  from pg_catalog.pg_trigger t
+  join pg_catalog.pg_class c on c.oid=t.tgrelid
+  join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+  where n.nspname='auth' and c.relname='users' and not t.tgisinternal and t.tgenabled<>'D'
+    and t.tgname in ('dx_verified_member_after_insert','dx_verified_member_after_confirm');
+
+  select pg_catalog.count(*) = 2 into v_ledger_triggers_ok
+  from pg_catalog.pg_trigger t
+  join pg_catalog.pg_class c on c.oid=t.tgrelid
+  join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+  where n.nspname='public' and not t.tgisinternal and t.tgenabled<>'D'
+    and ((c.relname='dx_game_wallets' and t.tgname='dx_wallet_ledger_insert_update')
+      or (c.relname='dx_game_rewards' and t.tgname='dx_game_reward_completion_trigger'));
+
+  return pg_catalog.jsonb_build_object(
+    'version','3.0.0-alpha.27',
+    'migration_level',18,
+    'ready',v_tables_ok and v_rls_ok and v_private_access_ok and v_functions_ok and v_storage_ok
+      and v_admin_slots_ok and v_auth_triggers_ok and v_ledger_triggers_ok
+      and v_private_helpers_ok and v_security_definer_path_ok and v_realtime_publication_ok,
+    'checks',pg_catalog.jsonb_build_object(
+      'required_tables',v_tables_ok,
+      'forced_rls',v_rls_ok,
+      'private_schema_isolated',v_private_access_ok,
+      'private_schema_helpers',v_private_helpers_ok,
+      'core_functions',v_functions_ok,
+      'storage_buckets',v_storage_ok,
+      'admin_slots',v_admin_slots_ok,
+      'member_provisioning_triggers',v_auth_triggers_ok,
+      'economy_ledger_triggers',v_ledger_triggers_ok,
+      'security_definer_search_path',v_security_definer_path_ok,
+      'realtime_publication',v_realtime_publication_ok
+    )
+  );
+end;
+$$;
+
+revoke all on function public.dx_platform_release_status() from public,anon,authenticated;
+grant execute on function public.dx_platform_release_status() to anon,authenticated;
+comment on function public.dx_platform_release_status() is
+  'Returns aggregate release readiness across all shipped modules, including privileged-function search_path hardening, without exposing user data, table names, credentials or raw errors.';
+
+commit;

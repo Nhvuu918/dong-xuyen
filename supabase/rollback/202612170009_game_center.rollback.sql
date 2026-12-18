@@ -1,0 +1,26 @@
+-- DESTRUCTIVE: disposable V3 test projects only. Removes all Game Center data.
+begin;
+drop function if exists public.dx_game_admin_set_enabled(text,boolean);
+drop function if exists public.dx_game_admin_update_config(text,boolean,boolean,boolean,integer,integer);
+drop function if exists public.dx_game_admin_catalog_list();
+drop function if exists public.dx_game_history(integer);
+drop function if exists public.dx_game_room_list();
+drop function if exists public.dx_game_leaderboard(integer);
+drop function if exists public.dx_game_play_move(uuid,integer,integer);
+drop function if exists public.dx_game_room_get(uuid);
+drop function if exists public.dx_game_join_by_code(text);
+drop function if exists public.dx_game_create_room(text,text,text);
+drop function if exists public.dx_game_wallet_get();
+drop function if exists public.dx_game_catalog_list();
+drop function if exists dx_private.dx_award_game_reward(uuid,uuid,integer,integer,text);
+drop function if exists dx_private.dx_ttt_ai_cell(jsonb);
+drop function if exists dx_private.dx_ttt_find_winning_cell(jsonb,text);
+drop function if exists dx_private.dx_ttt_winner(jsonb);
+drop table if exists public.dx_game_rewards;
+drop table if exists public.dx_game_join_attempts;
+drop table if exists public.dx_game_reward_daily;
+drop table if exists public.dx_game_wallets;
+drop table if exists public.dx_game_moves;
+drop table if exists public.dx_game_rooms;
+drop table if exists public.dx_game_catalog;
+commit;

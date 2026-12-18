@@ -1,0 +1,1 @@
+export default function NotFound(){return <main className="dx-state"><img src="/pear-blossom.svg" alt=""/><p className="dx-kicker">404 · 东川</p><h1>Không tìm thấy trang</h1><p>Đường dẫn có thể đã thay đổi hoặc không còn tồn tại.</p><a className="dx-primary-cta" href="/">Về trang chủ</a></main>}

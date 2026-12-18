@@ -1,0 +1,6 @@
+
+> dong-xuyen@3.0.0-alpha.59 preflight
+> node --experimental-strip-types scripts/preflight.mjs --strict
+
+Deployment preflight: PASS
+Release: 3.0.0-alpha.59; migrations: 46; strict: true; runtime: false

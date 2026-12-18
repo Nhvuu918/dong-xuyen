@@ -1,0 +1,12 @@
+390 PASS [
+  'Quả lê', 'Sao',
+  'Trăng',  'Hoa lê',
+  'Sông',   'Mây',
+  'Núi',    'Trúc'
+] 16 cards, 8 pairs, completed, reset
+1440 PASS [
+  'Mây',    'Núi',
+  'Hoa lê', 'Trăng',
+  'Quả lê', 'Trúc',
+  'Sông',   'Sao'
+] 16 cards, 8 pairs, completed, reset

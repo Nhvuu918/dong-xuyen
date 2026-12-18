@@ -1,0 +1,56 @@
+
+> dong-xuyen@3.0.0-alpha.59 build
+> next build
+
+   ▲ Next.js 15.5.31
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 20.8s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/3) ...
+ ✓ Generating static pages (3/3)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ƒ /                                    2.92 kB         106 kB
+├ ƒ /_not-found                            173 B         103 kB
+├ ƒ /account                             1.59 kB         104 kB
+├ ƒ /api/health                            173 B         103 kB
+├ ƒ /api/profile/media                     173 B         103 kB
+├ ƒ /api/ready                             173 B         103 kB
+├ ƒ /api/studio/media                      173 B         103 kB
+├ ƒ /auth/callback                         173 B         103 kB
+├ ƒ /auth/update-password                  173 B         103 kB
+├ ƒ /community                           1.85 kB         151 kB
+├ ƒ /community/[id]                      9.31 kB         159 kB
+├ ƒ /forgot-password                       173 B         103 kB
+├ ƒ /games                               8.72 kB         111 kB
+├ ƒ /login                                 173 B         103 kB
+├ ƒ /map                                 2.12 kB         105 kB
+├ ƒ /map/[slug]                          2.71 kB         105 kB
+├ ƒ /members/[id]                        1.95 kB         151 kB
+├ ƒ /notifications                       1.71 kB         151 kB
+├ ƒ /notifications/settings                173 B         103 kB
+├ ƒ /store                                 173 B         103 kB
+├ ƒ /store/orders                          173 B         103 kB
+├ ƒ /store/seller                          173 B         103 kB
+├ ƒ /store/wallet                        1.47 kB         104 kB
+├ ƒ /studio                              3.32 kB         106 kB
+├ ƒ /studio/audit                          173 B         103 kB
+├ ƒ /studio/community                      173 B         103 kB
+├ ƒ /studio/games                          173 B         103 kB
+├ ƒ /studio/map                            173 B         103 kB
+├ ƒ /studio/media                        1.99 kB         105 kB
+├ ƒ /studio/members                        173 B         103 kB
+├ ƒ /studio/notifications                  173 B         103 kB
+└ ƒ /studio/store                          173 B         103 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/255-7494a9ede854e6b1.js       46.6 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)          1.93 kB
+
+
+ƒ  (Dynamic)  server-rendered on demand
+

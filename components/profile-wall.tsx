@@ -1,0 +1,122 @@
+import {authClient} from '../lib/auth';
+import {audiences,feelings,wallId,wallUrl} from '../lib/wall';
+import {reportWallContent,writeWall} from '../app/members/actions';
+import WallButton from './wall-button';
+import WallMediaInput from './wall-media-input';
+
+type Post={post_id:string;body:string;media_path:string|null;audience:keyof typeof audiences;revision:number;created_at:string;
+  reactions:Record<string,number>;mine:string|null;comments:number};
+type Reply={comment_id:string;author_id:string;display_name:string;body:string;created_at:string};
+export type WallQuery={before?:string;thread?:string;older?:string;status?:string};
+const date=new Intl.DateTimeFormat('vi-VN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
+function Audience({initial='self'}:{initial?:string}){
+  return <select name="value" aria-label="Ai có thể xem bài này" defaultValue={initial}>
+    {Object.entries(audiences).map(([id,text])=><option key={id} value={id}>{text}</option>)}
+  </select>;
+}
+export default async function ProfileWall({owner,viewer,query,name}:{owner:string;viewer:string;query:WallQuery;name:string}){
+  const own=owner===viewer;
+  const client=await authClient();
+  const before=wallId(query.before),thread=wallId(query.thread),older=wallId(query.older);
+  const feed=await client.rpc('dx_wall_feed',{p_owner:owner,p_before:before});
+  const posts:Post[]=feed.data??[];
+  const visible=posts.slice(0,10);
+  const inVisible=Boolean(thread && visible.some(p=>p.post_id===thread));
+  const focusedRes=thread && !inVisible
+    ?await client.rpc('dx_wall_post',{p_post:thread}):null;
+  const focusedPost:Post|null=Array.isArray(focusedRes?.data)&&focusedRes.data[0]?focusedRes.data[0]:null;
+  const renderedPosts=focusedPost?[focusedPost,...visible]:visible;
+  const result=thread && (inVisible || focusedPost)
+    ?await client.rpc('dx_wall_thread',{p_post:thread,p_before:older}):null;
+  const replies:Reply[]=result?.data??[];
+  const action=writeWall.bind(null,owner,before);
+  return <section className="wall" id="wall" aria-label="Tường nhà">
+    <header><span aria-hidden="true">梨花</span><h2>{own?'Tường nhà của tôi':'Tường nhà'}</h2></header>
+    {query.status==='invalid' && <p role="alert">Nội dung hoặc tệp ảnh chưa hợp lệ. Hãy nhập văn bản hoặc đính kèm ảnh hợp lệ.</p>}
+    {query.status==='failed' && <p role="alert">Không thể lưu. Hãy kiểm tra lại nội dung và quyền truy cập.</p>}
+    {query.status==='stale' && <p role="alert">Bài viết đã thay đổi ở phiên khác. Hãy xem lại trước khi sửa.</p>}
+    {query.status==='reported' && <p role="status">Đã gửi báo cáo nội dung tới quản trị viên.</p>}
+    {query.status==='report_failed' && <p role="alert">Không thể gửi báo cáo. Vui lòng thử lại.</p>}
+    {thread && !inVisible && !focusedPost && !feed.error && <p role="status" className="muted">Bài viết được liên kết không còn khả dụng hoặc đã bị ẩn.</p>}
+    {focusedPost && <p className="wall-focus-banner"><span>Đang mở bài viết được liên kết</span><a href={wallUrl(owner,null)}>Xem bài mới nhất</a></p>}
+    {own && <form className="panel wall-compose" action={action.bind(null,'publish',null,null)}>
+      <textarea name="body" rows={3} maxLength={3000} placeholder="Hôm nay bạn muốn lưu lại điều gì?" aria-label="Bài viết mới"/>
+      <WallMediaInput/>
+      <div className="wall-tools"><Audience/><WallButton label="Đăng bài"/></div>
+    </form>}
+    {feed.error?<p role="alert">Chưa tải được tường nhà.</p>:!renderedPosts.length && <p className="muted">{before?'Đã hết bài viết.':'Chưa có bài viết nào để hiển thị.'}</p>}
+    {renderedPosts.map(p=>{
+      const id=p.post_id, open=thread===id;
+      const write=(kind:string)=>action.bind(null,kind,id,p.revision);
+      const reportPost=reportWallContent.bind(null,owner,before,id,null);
+      const commentCount=Number(p.comments??0);
+      const mediaUrl=p.media_path?client.storage.from('dx-member-media').getPublicUrl(p.media_path).data.publicUrl:null;
+      return <article className="panel wall-entry" id={'post-'+id} key={id}>
+        <header><strong>{name}</strong><small>{date.format(new Date(p.created_at))} · {audiences[p.audience]}{p.revision>1?' · Đã sửa':''}</small></header>
+        {p.body && <p className="wall-body">{p.body}</p>}
+        {mediaUrl && <figure className="wall-media"><img src={mediaUrl} alt={'Ảnh trong bài viết của '+name} loading="lazy"/></figure>}
+        {own && <details><summary>Chỉnh sửa bài viết</summary>
+          <form action={write('edit')} key={p.revision+'-'+(p.media_path??'')}>
+            {thread && <input type="hidden" name="thread" value={thread}/>}
+            {thread && older && <input type="hidden" name="older" value={older}/>}
+            <textarea rows={4} aria-label="Sửa nội dung" name="body" maxLength={3000} defaultValue={p.body}/>
+            <WallMediaInput initialPath={p.media_path} initialUrl={mediaUrl} label="Ảnh bài viết"/>
+            <div className="wall-tools"><Audience initial={p.audience}/><WallButton label="Lưu thay đổi"/></div>
+          </form>
+          <form className="wall-remove" action={write('delete')}>
+            {thread && <input type="hidden" name="thread" value={thread}/>}
+            {thread && older && <input type="hidden" name="older" value={older}/>}
+            <label><input type="checkbox" required/> Xác nhận ẩn bài và mọi bình luận</label><WallButton label="Xóa bài"/>
+          </form>
+        </details>}
+        {!own && <details className="wall-report"><summary>Báo cáo bài viết</summary>
+          <form action={reportPost}>
+            {thread && <input type="hidden" name="thread" value={thread}/>}
+            {thread && older && <input type="hidden" name="older" value={older}/>}
+            <label>Lý do<select name="reason"><option>Spam</option><option>Quấy rối</option><option>Nội dung không phù hợp</option><option>Giả mạo</option><option>Khác</option></select></label>
+            <label>Chi tiết<textarea name="details" rows={2} maxLength={1000} placeholder="Mô tả thêm (không bắt buộc)"/></label>
+            <WallButton label="Gửi báo cáo"/>
+          </form>
+        </details>}
+        <div className="wall-tools wall-responses">
+          <form action={write('react')} className="wall-tools">
+            {thread && <input type="hidden" name="thread" value={thread}/>}
+            {thread && older && <input type="hidden" name="older" value={older}/>}
+            {Object.entries(feelings).map(([key,label])=><WallButton key={key} value={p.mine===key?'clear':key} selected={p.mine===key} label={label+' '+(p.reactions[key]??0)}/>)}
+          </form>
+          <a href={wallUrl(owner,before,open?null:id)} aria-expanded={open}>{open?'Thu gọn':commentCount+' bình luận'}</a>
+        </div>
+        {open && <div className="wall-thread">
+          <form action={write('comment')}>
+            <input type="hidden" name="thread" value={id}/>
+            <textarea aria-label="Viết bình luận" name="body" maxLength={800} rows={2} required placeholder="Viết bình luận…"/>
+            <WallButton label="Gửi bình luận"/>
+          </form>
+          {result?.error && <p role="alert">Không tải được bình luận.</p>}
+          {replies.slice(0,20).map(c=><div className="wall-reply" key={c.comment_id}>
+            <a href={'/members/'+c.author_id}>{c.display_name}</a> <small>{date.format(new Date(c.created_at))}</small>
+            <p className="wall-body">{c.body}</p>
+            {(own||viewer===c.author_id) && <details><summary>Gỡ bình luận</summary><form action={write('remove_comment')}>
+              <input type="hidden" name="thread" value={id}/>
+              {older && <input type="hidden" name="older" value={older}/>}
+              <input type="hidden" name="comment" value={c.comment_id}/><WallButton label="Xác nhận gỡ"/>
+            </form></details>}
+            {viewer!==c.author_id && <details className="wall-report"><summary>Báo cáo bình luận</summary>
+              <form action={reportWallContent.bind(null,owner,before,id,c.comment_id)}>
+                <input type="hidden" name="thread" value={id}/>
+                {older && <input type="hidden" name="older" value={older}/>}
+                <label>Lý do<select name="reason"><option>Spam</option><option>Quấy rối</option><option>Nội dung không phù hợp</option><option>Giả mạo</option><option>Khác</option></select></label>
+                <label>Chi tiết<textarea name="details" rows={2} maxLength={1000}/></label>
+                <WallButton label="Gửi báo cáo"/>
+              </form>
+            </details>}
+          </div>)}
+          {older && <a href={wallUrl(owner,before,id)}>Bình luận mới nhất</a>}
+          {replies.length>20 && <a href={wallUrl(owner,before,id,replies[19].comment_id)}>Bình luận cũ hơn ↓</a>}
+        </div>}
+      </article>;
+    })}
+    <nav className="wall-tools">{before && <a href={wallUrl(owner,null)}>Mới nhất ↑</a>}
+      {posts.length>10 && <a href={wallUrl(owner,posts[9].post_id)}>Bài cũ hơn ↓</a>}</nav>
+  </section>;
+}

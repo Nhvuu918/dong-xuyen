@@ -1,0 +1,67 @@
+# Iteration 60 · 3.0.0-alpha.59
+
+DB mới áp dụng 001–046 theo thứ tự. DB của 59 chỉ cần 046 sau khi đối chiếu lịch sử và bản sao lưu. Nếu 041 không khớp 202612170041_wall_notifications_and_hardening.sql, dừng nâng cấp và đối chiếu schema. Không chạy thêm 041 của FE.
+
+Sau 046 kiểm tra public.dx_platform_release_status(), xác nhận version, migration_level, từng check và 27 SQL. Không bỏ qua admin_slots ở staging. Rollback 046 khôi phục chính xác định nghĩa 045, kể cả lỗi kiểm tra chữ ký sáu tham số. Không chuyển lưu lượng về 045 khi readiness lỗi. Ưu tiên áp dụng lại 046 hoặc khôi phục bản sao đã xác minh.
+
+# Iteration 59 · 3.0.0-alpha.58
+
+Fresh V3 databases apply 001–045 in order. From release 58 apply only `supabase/migrations/202612170045_friend_notifications_and_session_hardening.sql` before switching apps. Check `friend_notification_hardening` in `dx_platform_release_status` and run the staging SQL acceptance suite (`27` files).
+
+`supabase/rollback/202612170045_friend_notifications_and_session_hardening.rollback.sql` restores Iteration 58 `dx_send_friend_request` and `dx_respond_friend_request` while preserving existing friendships and notification rows.
+
+## Earlier releases
+
+# Iteration 58 · 3.0.0-alpha.57
+
+Fresh V3 databases apply 001–044 in order. From release 57 apply only `supabase/migrations/202612170044_social_graph_controls.sql` before switching apps. Check `social_graph_controls` in `dx_platform_release_status` and run the staging SQL acceptance suite (`26` files).
+
+`supabase/rollback/202612170044_social_graph_controls.rollback.sql` removes the three new social-graph RPCs while preserving existing friendships and block rows.
+
+# Iteration 57 · 3.0.0-alpha.56
+
+Fresh V3 databases apply 001–043 in order. From release 56 apply only `supabase/migrations/202612170043_wall_moderation_and_reports.sql` before switching apps. Check `wall_moderation` in `dx_platform_release_status` and run the staging SQL acceptance suite (`25` files).
+
+`supabase/rollback/202612170043_wall_moderation_and_reports.rollback.sql` refuses rollback if any wall reports exist. Preserve existing moderation records and use a forward fix in that situation.
+
+# Iteration 56 · 3.0.0-alpha.55
+
+Fresh V3 databases apply 001–042 in order. From release 55 apply only `supabase/migrations/202612170042_wall_media_and_deep_links.sql` before switching apps. Check `wall_media_and_deep_links` in `dx_platform_release_status` and run the staging SQL acceptance suite (`24` files).
+
+`supabase/rollback/202612170042_wall_media_and_deep_links.rollback.sql` refuses rollback if any wall posts carry `media_path` or empty captions. Preserve existing data and use a forward fix in that situation.
+
+# Iteration 55 · 3.0.0-alpha.54
+
+Fresh V3 databases apply 001–041 in order. From release 54 apply only `supabase/migrations/202612170041_wall_notifications_and_hardening.sql` before switching apps. Check `wall_notifications` in `dx_platform_release_status` and run the staging SQL acceptance suite (`23` files).
+
+`supabase/rollback/202612170041_wall_notifications_and_hardening.rollback.sql` restores Iteration 54 RPCs and drops the `wall_activity` preference column while preserving existing notification history.
+
+# Iteration 54 · 3.0.0-alpha.53
+
+Fresh V3 databases apply 001–040 in order. From release 53 apply only supabase/migrations/202612170040_profile_wall.sql before switching apps. Check profile_wall in dx_platform_release_status and run the staging suite.
+
+The script supabase/rollback/202612170040_profile_wall.rollback.sql refuses rollback if posts exist, including hidden posts. Preserve existing data and use a forward fix in that situation.
+
+# Iteration 53 · 3.0.0-alpha.52
+
+Apply 001 through 039 in order on fresh V3 databases. From 52 apply only supabase/migrations/202612170039_group_transfer.sql before deploying the app. Verify group_transfer in dx_platform_release_status and run the staging acceptance suite.
+
+For rollback switch back to the previous app and run supabase/rollback/202612170039_group_transfer.rollback.sql. This removes the transfer RPC and restores the old role function. Completed transfers are retained.
+
+## Earlier migration notes
+
+# Iteration 52 · 3.0.0-alpha.51
+
+Fresh V3 databases apply 001 through 038 in order. From Iteration 51 apply only `supabase/migrations/202612170038_member_moderation.sql` before switching the app. Keep the two existing Admin seats. Confirm the release status, then test with disposable accounts on staging.
+
+Rollback via `supabase/rollback/202612170038_member_moderation.rollback.sql` is permitted only before any member control records exist. Once decisions exist, use a forward fix to preserve restrictions. Never clear the controls table to bypass the guard.
+
+## Prior instructions for 037 and seat assignment
+
+# Migration order — Iteration 51
+
+Apply all ordered migrations `202612170001` through `202612170037` on a fresh V3 database. Migration `202612170037_admin_audit_and_bootstrap.sql` creates the audit ledger, installs 11 metadata-only capture triggers, protects the ledger against UPDATE/DELETE/TRUNCATE, adds the authenticated Admin reader, and advances release identity to `3.0.0-alpha.50` / level 37.
+
+After both intended Admin accounts register and confirm email, run `supabase/bootstrap/assign_two_admins.sql` as the database operator after replacing the two email placeholders. This bootstrap is not a migration and must not be exposed as an application RPC.
+
+Rollback: `supabase/rollback/202612170037_admin_audit_and_bootstrap.rollback.sql`. Export audit history before rollback if retention is required. The rollback does not change Admin seat assignments.

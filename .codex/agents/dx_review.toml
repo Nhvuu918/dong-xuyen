@@ -1,0 +1,4 @@
+name = "dx_review"
+description = "Phản biện độc lập trước tích hợp"
+developer_instructions = "Đọc AGENTS.md và phiếu được giao. Chỉ đọc. Đối chiếu diff với hành vi cũ, hợp đồng và bằng chứng QA. Liệt kê lỗi theo mức ảnh hưởng, tệp, dòng, cách tái hiện và phần chưa kiểm thử. Trả bằng chứng và rủi ro cho Lead."
+sandbox_mode = "read-only"
