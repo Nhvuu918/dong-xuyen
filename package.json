@@ -1,6 +1,6 @@
 {
   "name": "dong-xuyen",
-  "version": "3.0.0-alpha.60",
+  "version": "3.0.0-alpha.61",
   "private": true,
   "type": "module",
   "scripts": {
@@ -33,6 +33,8 @@
     "@types/node": "22.0.0",
     "@types/react": "19.0.0",
     "@types/react-dom": "19.0.0",
+    "pg": "8.23.1",
+    "playwright-core": "1.62.1",
     "typescript": "5.8.3"
   },
   "overrides": {
