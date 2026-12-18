@@ -30,6 +30,7 @@ begin
     and pg_catalog.has_schema_privilege('supabase_auth_admin','public','USAGE')
     and pg_catalog.has_function_privilege('supabase_auth_admin',hook,'EXECUTE')
     and not pg_catalog.has_function_privilege('authenticated',hook,'EXECUTE')
+    and not pg_catalog.has_function_privilege('service_role',hook,'EXECUTE')
     and not pg_catalog.has_function_privilege('anon',hook,'EXECUTE');
   s := pg_catalog.jsonb_set(s,'{version}',pg_catalog.to_jsonb('3.0.0-alpha.61'::text));
   s := pg_catalog.jsonb_set(s,'{migration_level}',pg_catalog.to_jsonb(48));

@@ -2,7 +2,9 @@
 begin;
 do $$
 begin
-  if has_function_privilege('anon','public.dx_before_user_created(jsonb)','EXECUTE')
+  if not has_schema_privilege('supabase_auth_admin','public','USAGE')
+    or not has_function_privilege('supabase_auth_admin','public.dx_before_user_created(jsonb)','EXECUTE')
+    or has_function_privilege('anon','public.dx_before_user_created(jsonb)','EXECUTE')
     or has_function_privilege('authenticated','public.dx_before_user_created(jsonb)','EXECUTE')
     or has_function_privilege('service_role','public.dx_before_user_created(jsonb)','EXECUTE')
     or (select prosecdef from pg_catalog.pg_proc
@@ -10,7 +12,7 @@ begin
     raise exception 'registration hook must run only as the Auth invoker';
   end if;
 end $$;
-set local role supabase_auth_admin;
+-- The migration owner cannot SET ROLE to the managed Auth role on Supabase.
 do $$
 declare
   address text;
