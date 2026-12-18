@@ -18,6 +18,7 @@
     "scan:syntax": "node scripts/scan-ts-syntax.mjs",
     "acceptance": "node scripts/acceptance.mjs",
     "verify:dependencies": "node scripts/check-dependencies.mjs",
+    "test:browser:staging": "node scripts/browser-staging.mjs",
     "test:isolated": "node scripts/test-isolated.mjs",
     "test:source": "node scripts/run-source-tests.mjs"
   },
