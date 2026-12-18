@@ -58,8 +58,22 @@ begin
  if public.dx_session_active() then raise exception 'old session revived'; end if;
 end $$;
 reset role;
-update auth.sessions set created_at=clock_timestamp() where id=current_setting('dx.test_session_c')::uuid;
+-- A session exactly at the revocation cutoff is still invalid.
+update auth.sessions s set created_at=c.revoked_before
+from dx_private.member_controls c
+where s.id=current_setting('dx.test_session_c')::uuid and c.user_id=s.user_id;
 set local role authenticated;
+do $$ begin
+ if public.dx_session_active() is distinct from false then raise exception 'cutoff session accepted'; end if;
+end $$;
+reset role;
+-- PGlite can return the same millisecond for unlock and the next sign-in.
+select pg_sleep(0.002);
+select set_config('dx.test_session_c',gen_random_uuid()::text,true);
+insert into auth.sessions(id,user_id,created_at,not_after)
+values(current_setting('dx.test_session_c')::uuid,current_setting('dx.test_user_c')::uuid,clock_timestamp(),now()+interval '1 hour');
+set local role authenticated;
+select set_config('request.jwt.claims',jsonb_build_object('sub',current_setting('dx.test_user_c'),'session_id',current_setting('dx.test_session_c'),'role','authenticated')::text,true);
 do $$ begin
  if public.dx_session_active() is not true then raise exception 'fresh session denied'; end if;
  begin perform public.dx_admin_members('',null,null,false); raise exception 'member accessed moderation'; exception when insufficient_privilege then null; end;

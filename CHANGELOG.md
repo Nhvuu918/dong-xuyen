@@ -1,3 +1,7 @@
+# Đông Xuyên • 东川 — Backend 61 · 3.0.0-alpha.60 · 047
+
+Sửa lỗi PostgreSQL 42702 trong RPC dx_store_admin_sellers_list bằng cách định danh cột seat.user_id. Giữ nguyên dữ liệu, thứ tự danh sách và quyền của cả hai Admin. Bổ sung kiểm thử với hồ sơ người bán chờ duyệt trong giao dịch tự hoàn tác.
+
 # Iteration 60 · 3.0.0-alpha.59
 
 Xem CHECKPOINT.md cho phạm vi hợp nhất và QA_ITERATION_60.md cho kiểm thử.

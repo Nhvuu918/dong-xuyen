@@ -21,11 +21,17 @@ insert into dx_private.admin_slots(slot,user_id) values
 (1,current_setting('dx.test_user_a')::uuid),(2,current_setting('dx.test_user_b')::uuid)
 on conflict(slot) do update set user_id=excluded.user_id;
 
+insert into public.dx_store_seller_profiles(user_id,store_name)
+values (current_setting('dx.test_user_c')::uuid,'QA Store');
+
 set local role authenticated;
 select set_config('request.jwt.claims',jsonb_build_object('sub',current_setting('dx.test_user_a'),'session_id',current_setting('dx.test_session_a'),'role','authenticated')::text,true);
 do $$ begin
  if public.dx_session_active() is distinct from true then raise exception 'valid session denied'; end if;
  if (select count(*) from public.dx_profiles) <> current_setting('dx.test_profile_count_before')::integer+3 then raise exception 'active-member profile visibility incorrect'; end if;
+ if not exists(select 1 from public.dx_store_admin_sellers_list() s
+   where s.user_id=current_setting('dx.test_user_c')::uuid and s.store_name='QA Store' and s.status='pending')
+ then raise exception 'Admin 1 cannot list pending seller'; end if;
  perform public.dx_save_profile('Updated A','quote');
  begin update public.dx_profiles set display_name='bad'; raise exception 'direct update allowed'; exception when insufficient_privilege then null; end;
 end $$;
@@ -33,6 +39,10 @@ select set_config('request.jwt.claims',jsonb_build_object('sub',current_setting(
 do $$ begin
  if public.dx_session_active() is distinct from false then raise exception 'foreign session accepted'; end if;
  if exists(select 1 from public.dx_profiles) then raise exception 'foreign session reads profile'; end if;
+ begin
+   perform 1 from public.dx_store_admin_sellers_list();
+   raise exception 'invalid session listed sellers';
+ exception when insufficient_privilege then null; end;
  begin perform public.dx_save_profile('bad',''); raise exception 'foreign session writes'; exception when insufficient_privilege then null; end;
 end $$;
 select set_config('request.jwt.claims',jsonb_build_object('sub',current_setting('dx.test_user_c'),'session_id',current_setting('dx.test_session_c'),'role','authenticated')::text,true);
@@ -43,6 +53,10 @@ set local role authenticated;
 select set_config('request.jwt.claims',jsonb_build_object('sub',current_setting('dx.test_user_c'),'session_id',current_setting('dx.test_session_c'),'role','authenticated')::text,true);
 do $$ begin
  if public.dx_session_active() is distinct from true then raise exception 'member session denied'; end if;
+ begin
+   perform 1 from public.dx_store_admin_sellers_list();
+   raise exception 'member listed sellers';
+ exception when insufficient_privilege then null; end;
  begin perform public.dx_publish_home('{}',null); raise exception 'member published'; exception when insufficient_privilege then null; end;
 end $$;
 reset role;
@@ -58,6 +72,9 @@ select set_config('dx.test_payload','{"name":"Test","han":"东川","slogan":"Tes
 select set_config('dx.test_revision',public.dx_publish_home(current_setting('dx.test_payload')::jsonb,(select revision from public.site_public_content where id='home'))::text,true);
 select set_config('request.jwt.claims',jsonb_build_object('sub',current_setting('dx.test_user_b'),'session_id',current_setting('dx.test_session_b'),'role','authenticated')::text,true);
 do $$ begin
+ if not exists(select 1 from public.dx_store_admin_sellers_list() s
+   where s.user_id=current_setting('dx.test_user_c')::uuid and s.store_name='QA Store' and s.status='pending')
+ then raise exception 'Admin 2 cannot list pending seller'; end if;
  perform public.dx_publish_home(current_setting('dx.test_payload')::jsonb,current_setting('dx.test_revision')::bigint);
  begin perform public.dx_publish_home(current_setting('dx.test_payload')::jsonb,current_setting('dx.test_revision')::bigint); raise exception 'stale revision accepted'; exception when serialization_failure then null; end;
 end $$;
@@ -65,11 +82,21 @@ reset role;
 delete from auth.sessions where id=current_setting('dx.test_session_a')::uuid;
 set local role authenticated;
 select set_config('request.jwt.claims',jsonb_build_object('sub',current_setting('dx.test_user_a'),'session_id',current_setting('dx.test_session_a'),'role','authenticated')::text,true);
-do $$ begin if public.dx_session_active() is distinct from false then raise exception 'deleted session accepted'; end if; end $$;
+do $$ begin
+ if public.dx_session_active() is distinct from false then raise exception 'deleted session accepted'; end if;
+ begin
+   perform 1 from public.dx_store_admin_sellers_list();
+   raise exception 'revoked Admin session listed sellers';
+ exception when insufficient_privilege then null; end;
+end $$;
 reset role;
 set local role anon;
 do $$ begin
  perform count(*) from public.site_public_content;
+ begin
+   perform 1 from public.dx_store_admin_sellers_list();
+   raise exception 'anon listed sellers';
+ exception when insufficient_privilege then null; end;
  begin perform public.dx_session_active(); raise exception 'anon session RPC allowed'; exception when insufficient_privilege then null; end;
 end $$;
 rollback;

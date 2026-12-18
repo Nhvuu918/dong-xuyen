@@ -82,8 +82,8 @@ begin
   end if;
 
   select public.dx_platform_release_status() into v_status;
-  if v_status->>'version' is distinct from '3.0.0-alpha.59'
-    or v_status->>'migration_level' is distinct from '46'
+  if v_status->>'version' is distinct from '3.0.0-alpha.60'
+    or v_status->>'migration_level' is distinct from '47'
     or v_status->'checks'->>'notification_preferences' is distinct from 'true'
     or v_status->'checks'->>'notification_filters' is distinct from 'true'
     or v_status->'checks'->>'admin_broadcast' is distinct from 'true' then

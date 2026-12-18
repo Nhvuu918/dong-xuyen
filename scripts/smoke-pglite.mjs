@@ -19,14 +19,22 @@ async function run(f){let sql=fs.readFileSync('supabase/'+f,'utf8').replace(/^\\
 for(let f of fs.readdirSync('supabase/migrations').sort())if(!await run('migrations/'+f))process.exit(1)
 console.log('Ordered migrations applied')
 let status=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s;console.log(status.version,Object.entries(status.checks).filter(x=>!x[1]))
-if(status.version!=='3.0.0-alpha.59'||status.migration_level!==46||Object.entries(status.checks).some(([name,ok])=>!ok&&name!=='admin_slots')) throw Error('Readiness failed before seat assignment')
+if(status.version!=='3.0.0-alpha.60'||status.migration_level!==47||status.checks.store_admin_seller_access!==true||Object.entries(status.checks).some(([name,ok])=>!ok&&name!=='admin_slots')) throw Error('Readiness failed before seat assignment')
 for(let f of SQL_ACCEPTANCE_FILES)if(await run('tests/'+f))console.log('ok',f)
+if(!await run('rollback/202612170047_store_admin_sellers_list.rollback.sql')) process.exit(1)
+const previous=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
+if(previous.version!=='3.0.0-alpha.59'||previous.migration_level!==46||'store_admin_seller_access' in previous.checks) throw Error('047 rollback mismatch')
+console.log('047 rollback ok')
 for(let f of fs.readdirSync('supabase/rollback').filter(x=>x.includes('0046')))if(await run('rollback/'+f))console.log('rollback ok')
 // 045 has a broken readiness call. Compare definitions before reapplying 046.
 const old = (await db.query("select pg_get_functiondef('public.dx_platform_release_status()'::regprocedure) as body")).rows[0].body
 if(!old.includes('3.0.0-alpha.58') || !old.includes('to_jsonb(45)')) throw Error('Rollback identity mismatch')
 if(!await run('migrations/202612170046_wall_release_gate.sql')) process.exit(1)
 const reapplied=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
-if(JSON.stringify(status)!==JSON.stringify(reapplied)) throw Error('Reapply mismatch')
+if(JSON.stringify(previous)!==JSON.stringify(reapplied)) throw Error('Reapply mismatch')
 console.log('046 reapply ok')
+if(!await run('migrations/202612170047_store_admin_sellers_list.sql')) process.exit(1)
+const current=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
+if(JSON.stringify(status)!==JSON.stringify(current)||!await run('tests/actor_matrix.sql')) throw Error('047 reapply mismatch')
+console.log('047 reapply and actor matrix ok')
 await db.close()

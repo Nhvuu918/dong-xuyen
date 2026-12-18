@@ -35,9 +35,9 @@ test('Iteration 22 has a reversible release-contract migration and SQL acceptanc
   assert.match(rollback, /commit;\s*$/i);
   assert.match(migration, /'version','3\.0\.0-alpha\.24'/);
   assert.match(migration, /'migration_level',15/);
-  assert.match(sqlTest, /3\.0\.0-alpha\.59/);
+  assert.match(sqlTest, /3\.0\.0-alpha\.60/);
   assert.match(sqlTest, /security_definer_search_path/);
-  assert.match(sqlTest, /migration_level.*46/);
+  assert.match(sqlTest, /migration_level.*47/);
   assert.match(sqlTest, /rollback;/i);
 });
 
@@ -238,10 +238,10 @@ test('current release identity and staging SQL target gate remain consistent', a
   const migrationFiles = (await (await import('node:fs/promises')).readdir(new URL('../supabase/migrations/', import.meta.url)))
     .filter((name) => name.endsWith('.sql'));
   const workflow = await read('../.github/workflows/staging-acceptance.yml');
-  assert.match(release, /RELEASE_ITERATION = 60/);
-  assert.equal(pkg.version, '3.0.0-alpha.59');
-  assert.match(release, /RELEASE_MIGRATION_LEVEL = 46/);
-  assert.equal(migrationFiles.length, 46);
+  assert.match(release, /RELEASE_ITERATION = 61/);
+  assert.equal(pkg.version, '3.0.0-alpha.60');
+  assert.match(release, /RELEASE_MIGRATION_LEVEL = 47/);
+  assert.equal(migrationFiles.length, 47);
   assert.match(workflow, /node scripts\/verify-staging-target\.mjs/);
   assert.equal(pkg.scripts['verify:staging-target'], 'node scripts/verify-staging-target.mjs');
 });

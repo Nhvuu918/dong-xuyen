@@ -77,8 +77,8 @@ begin
   if public.dx_get_friendship_state(b)<>'none' then raise exception 'expected none after unblock'; end if;
 
   select public.dx_platform_release_status() into v_status;
-  if v_status->>'version' is distinct from '3.0.0-alpha.59'
-    or v_status->>'migration_level' is distinct from '46'
+  if v_status->>'version' is distinct from '3.0.0-alpha.60'
+    or v_status->>'migration_level' is distinct from '47'
     or v_status->'checks'->>'social_graph_controls' is distinct from 'true' then
     raise exception 'social graph controls release readiness contract failed';
   end if;

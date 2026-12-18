@@ -34,8 +34,8 @@ begin
     raise exception 'Coin transfer RPC grants are invalid';
   end if;
   select public.dx_platform_release_status() into v_status;
-  if v_status->>'version' is distinct from '3.0.0-alpha.59'
-    or v_status->>'migration_level' is distinct from '46'
+  if v_status->>'version' is distinct from '3.0.0-alpha.60'
+    or v_status->>'migration_level' is distinct from '47'
     or v_status->'checks'->>'coin_transfer_block_locking' is distinct from 'true'
     or v_status->'checks'->>'coin_ledger_append_only' is distinct from 'true'
     or v_status->'checks'->>'game_completion_serialization' is distinct from 'true' then
