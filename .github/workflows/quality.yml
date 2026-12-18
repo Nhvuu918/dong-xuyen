@@ -31,6 +31,15 @@ jobs:
             echo "Running $sql"
             psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$sql"
           done
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm ci
+      - name: Test transactions against disposable local Supabase
+        run: npm run test:isolated -- --disposable
+        timeout-minutes: 8
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
       - if: always()
         run: supabase stop || true
 
