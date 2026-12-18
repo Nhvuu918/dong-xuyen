@@ -1,6 +1,7 @@
 // Runs only on GitHub-hosted runners after a local Supabase reset.
 // This suite commits data. Never accept a database URL or credentials from the caller.
 import { execFileSync } from 'node:child_process';
+import { testIsolatedAuth } from '../tests/integration/isolated-auth.mjs';
 import { Client } from 'pg';
 import { testGameEconomy } from '../tests/integration/game-economy.mjs';
 
@@ -34,10 +35,12 @@ try {
   stage = 'game and economy transactions';
   await testGameEconomy(connect);
   console.log('PASS concurrent Coin, checkout, ledger, XO, Caro and leaderboard');
+  stage = 'Supabase Auth, browser and Realtime';
+  await testIsolatedAuth(connect, settings.API_URL, settings.ANON_KEY);
 } catch (error) {
   // Omit connection, request, account and provider details from public logs.
   const code = /^[A-Z0-9_]{3,30}$/.test(error?.code) ? error.code : 'failed';
-  const line = error?.stack?.match(/(?:test-isolated|game-economy)\.mjs:\d+/)?.[0] ?? '';
+  const line = error?.stack?.match(/(?:test-isolated|game-economy|isolated-auth|browser-accounts)\.mjs:\d+/)?.[0] ?? '';
   console.error('Isolated test failed at', stage, code, line);
   process.exitCode = 1;
 }

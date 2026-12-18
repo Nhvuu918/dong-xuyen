@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
+import { createClient } from '@supabase/supabase-js';
+import { testAccounts } from './browser-accounts.mjs';
+
+async function eventually(check) {
+  const until = Date.now() + 15000;
+  while (!(await check())) {
+    assert.ok(Date.now() < until);
+    await delay(150);
+  }
+}
+
+async function confirmInMailpit(email) {
+  const mail = async path => {
+    const response = await fetch('http://127.0.0.1:54324/api/v1/' + path, { redirect: 'error', signal: AbortSignal.timeout(5000) });
+    assert.ok(response.ok);
+    return response.json();
+  };
+  let message;
+  await eventually(async () => {
+    message = (await mail('messages')).messages.find(item => item.To.some(to => to.Address === email));
+    return message;
+  });
+  const { HTML } = await mail('message/' + encodeURIComponent(message.ID));
+  const link = new URL(HTML.match(/href="([^"]+\/auth\/v1\/verify\?[^"]+)"/)[1].replaceAll('&amp;', '&'));
+  assert.ok(['http://127.0.0.1:54321', 'http://localhost:54321'].includes(link.origin));
+  assert.equal(link.pathname, '/auth/v1/verify');
+  const response = await fetch(link, { redirect: 'manual', signal: AbortSignal.timeout(5000) });
+  assert.ok([302, 303].includes(response.status));
+  assert.ok(!response.headers.get('location')?.includes('error='));
+}
+
+async function rpc(client, name, args) {
+  const { data, error } = await client.rpc(name, args);
+  if (error) throw error;
+  return data;
+}
+
+async function checkRevocation([a, b], member) {
+  const dm = await rpc(a, 'dx_start_direct', { p_other_user: member });
+  const received = [new Set(), new Set()];
+  const notices = new Set();
+  const live = [false, false];
+  await Promise.all([a, b].map(async (client, index) => {
+    const channel = client.channel('qa-' + randomUUID()).on('postgres_changes', {
+      event: 'INSERT', schema: 'public', table: 'dx_messages', filter: 'conversation_id=eq.' + dm,
+    }, ({ new: row }) => received[index].add(row.id));
+    if (index === 1) channel.on('postgres_changes', {
+      event: 'INSERT', schema: 'public', table: 'dx_notifications', filter: 'user_id=eq.' + member,
+    }, ({ new: row }) => notices.add(row.payload?.message_id));
+    channel.subscribe(status => { live[index] = status === 'SUBSCRIBED'; });
+    await eventually(() => live[index]);
+  }));
+  const send = () => rpc(a, 'dx_send_message_idempotent', {
+    p_conversation_id: dm, p_body: 'QA ' + randomUUID(), p_reply_to: null, p_client_message_id: randomUUID(),
+  });
+  const before = await send();
+  await eventually(() => received.every(set => set.has(before)) && notices.has(before));
+  console.log('PASS Realtime DM to both clients and notification to recipient');
+  assert.equal(await rpc(a, 'dx_admin_moderate', {
+    p_member: member, p_revision: 0, p_action: 'revoke', p_reason: 'QA isolated session', p_report: null,
+  }), 1);
+  assert.equal(await rpc(b, 'dx_session_active'), false);
+  const after = await send();
+  await eventually(() => received[0].has(after));
+  await delay(2000);
+  assert.ok(live.every(Boolean));
+  assert.ok(!received[1].has(after) && !notices.has(after));
+  console.log('PASS no new DM or notification on revoked subscription with positive DM control');
+}
+
+// Only called by test-isolated after checking the fresh loopback stack. Mail stays in Mailpit.
+export async function testIsolatedAuth(connect, api, anon) {
+  assert.equal(api, 'http://127.0.0.1:54321');
+  const accounts = [0, 1].map(() => ({ email: 'dx' + randomUUID().replaceAll('-', '') + '@gmail.com',
+    password: randomUUID() + 'Aa1!' }));
+  const clients = accounts.map(() => createClient(api, anon, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  }));
+  const ids = [];
+  try {
+    const rejected = await clients[0].auth.signUp({ email: 'dx' + randomUUID() + '@example.org', password: randomUUID() });
+    assert.equal(rejected.error?.status, 403);
+    assert.match(rejected.error.message, /Registration requires a Gmail address/);
+    console.log('PASS provider refused non-Gmail registration');
+    for (const [i, credentials] of accounts.entries()) {
+      const { data, error } = await clients[i].auth.signUp(credentials);
+      if (error) throw error;
+      assert.ok(data.user?.id && !data.session && !data.user.email_confirmed_at);
+      const pending = await clients[i].auth.signInWithPassword(credentials);
+      assert.equal(pending.error?.code, 'email_not_confirmed');
+      await confirmInMailpit(credentials.email);
+      const login = await clients[i].auth.signInWithPassword(credentials);
+      assert.equal(login.data.user?.id, data.user.id);
+      assert.equal(await rpc(clients[i], 'dx_session_active'), true);
+      ids.push(data.user.id);
+      console.log('PASS Gmail signup, unconfirmed denial, Mailpit verification and login for account', i + 1);
+    }
+    const db = await connect();
+    try {
+      await db.query('insert into dx_private.admin_slots(slot,user_id) values (1,$1)', [ids[0]]);
+    } finally {
+      await db.end();
+    }
+    await testAccounts({ api, anon, accounts, afterLogin: () => checkRevocation(clients, ids[1]) });
+  } finally {
+    await Promise.allSettled(clients.map(client => client.removeAllChannels()));
+  }
+}
