@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextRequest, NextResponse } from 'next/server';
 import { readSupabasePublicConfig } from './lib/runtime-config';
-import { isNotificationPath, loginRedirectStatus, notificationAccess } from './lib/notification-auth';
+import { isNotificationPath, loginRedirectStatus, notificationAccess, notificationFetch } from './lib/notification-auth';
 
 function unavailable() {
   return new NextResponse('Dịch vụ tài khoản tạm thời chưa sẵn sàng. Vui lòng thử lại sau.', {
@@ -22,7 +22,9 @@ export async function middleware(request: NextRequest) {
     }
   } else {
     try {
+      const deadline = notifications ? AbortSignal.timeout(8000) : undefined;
       const client = createServerClient(config.url, config.anonKey, {
+        ...(deadline && { global: { fetch: notificationFetch(deadline) } }),
         cookies: {
           getAll: () => request.cookies.getAll(),
           setAll(values) {
@@ -31,8 +33,8 @@ export async function middleware(request: NextRequest) {
           },
         },
       });
-      if (notifications) {
-        const access = await notificationAccess(client, () => updates.some(({ options }) => options.maxAge === 0));
+      if (deadline) {
+        const access = await notificationAccess(client, () => updates.some(({ options }) => options.maxAge === 0), deadline);
         if (access === 'unavailable') response = unavailable();
         else if (access !== 'active') response = NextResponse.redirect(new URL(access, request.url), loginRedirectStatus(request.method));
       } else {

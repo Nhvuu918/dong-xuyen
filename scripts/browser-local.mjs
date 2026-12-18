@@ -10,7 +10,7 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     for (const route of ['/', '/login', '/games', '/map', '/store', ...gated]) {
-      const response = await page.goto('http://localhost:3124' + route, { waitUntil: 'networkidle' });
+      const response = await page.goto('http://127.0.0.1:3124' + route, { waitUntil: 'load', timeout: 60000 });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       console.log(width, route, response.status(), new URL(page.url()).pathname, overflow, await page.title());
       assert.equal(new URL(page.url()).pathname, route);
@@ -25,8 +25,9 @@ try {
       if (route === '/') {
         await page.screenshot({ path: '/tmp/dx-home' + width + '.png' });
         await page.getByRole('button', { name: 'Diện mạo' }).click();
-        await page.getByRole('group', { name: 'Bảng màu' }).getByRole('button', { name: 'Thanh Mặc' }).click();
-        await page.reload({ waitUntil: 'networkidle' });
+        await page.getByRole('combobox', { name: 'Tông màu' }).selectOption({ label: 'Thanh Mặc' });
+        await page.waitForFunction(() => document.documentElement.dataset.palette === 'ink');
+        await page.reload({ waitUntil: 'load', timeout: 60000 });
         assert.equal(await page.locator('html').getAttribute('data-palette'), 'ink');
         console.log('Palette persisted');
       }
