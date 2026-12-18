@@ -2,14 +2,13 @@ import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { readSupabasePublicConfig } from './runtime-config';
-import { authFetch } from './session-access';
 
-export async function authClient(writable = false, deadline?: AbortSignal) {
+export async function authClient(writable = false, transport?: typeof fetch) {
   const config = readSupabasePublicConfig(process.env, process.env.NODE_ENV === 'production');
   if (!config) throw new Error('Auth configuration missing or invalid');
   const jar = await cookies();
   return createServerClient(config.url, config.anonKey, {
-    ...(deadline && { global: { fetch: authFetch(deadline) } }),
+    ...(transport && { global: { fetch: transport } }),
     cookies: {
       getAll: () => jar.getAll(),
       setAll(values) {

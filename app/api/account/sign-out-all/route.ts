@@ -1,6 +1,7 @@
 import { parseAppOrigin } from '../../../../lib/app-origin';
 import { authClient } from '../../../../lib/auth';
-import { sessionAccess } from '../../../../lib/session-access';
+import { globalSignOut } from '../../../../lib/global-sign-out';
+import { authFetch, sessionAccess } from '../../../../lib/session-access';
 
 export const runtime = 'nodejs';
 
@@ -18,12 +19,12 @@ export async function POST(request: Request) {
   }
   try {
     const deadline = AbortSignal.timeout(8000);
-    const client = await authClient(true, deadline);
+    const logout = globalSignOut(authFetch(deadline));
+    const client = await authClient(true, logout.fetch);
     const access = await sessionAccess(client, () => false, deadline);
     if (access === 'unavailable') return unavailable();
     if (access !== 'active') return Response.json({ error: 'unauthorized' }, { status: 401, headers });
-    const { error } = await client.auth.signOut({ scope: 'global' });
-    if (error || deadline.aborted) return unavailable();
+    if (!await logout.run(client) || deadline.aborted) return unavailable();
     return new Response(null, { status: 204, headers });
   } catch {
     return unavailable();

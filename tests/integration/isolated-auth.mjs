@@ -69,6 +69,7 @@ async function checkRevocation([a, b], member) {
   assert.ok(live.every(Boolean));
   assert.ok(!received[1].has(after) && !notices.has(after));
   console.log('PASS no new DM or notification on revoked subscription with positive DM control');
+  return after;
 }
 
 // Only called by test-isolated after checking the fresh loopback stack. Mail stays in Mailpit.
@@ -107,10 +108,13 @@ export async function testIsolatedAuth(connect, api, anon) {
     await testAccounts({
       api, anon, accounts,
       afterLogin: async () => {
-        await checkRevocation(clients, ids[1]);
+        const messageId = await checkRevocation(clients, ids[1]);
         await clients[1].removeAllChannels();
         const again = await clients[1].auth.signInWithPassword(accounts[1]);
         assert.equal(again.data.user?.id, ids[1]);
+        const feed = await rpc(clients[1], 'dx_notification_center_search', { p_category: 'messages' });
+        assert.ok(feed.items.some(row => row.payload.message_id === messageId));
+        console.log('PASS new session can read the notification withheld from the revoked session');
         assert.equal(await rpc(clients[1], 'dx_session_active'), true);
       },
       afterSignOut: async () => {
