@@ -1,0 +1,41 @@
+# Đông Xuyên • 东川 — Codex Takeover Handoff (Iteration 62B)
+
+Tài liệu ngắn dành cho phiên Codex mới tiếp quản Backend (không có lịch sử hội thoại cũ). Toàn bộ hợp đồng chi tiết và danh sách 17 mục Backend được ghi tại [`FRONTEND_BACKEND_INTEGRATION_62.md`](./FRONTEND_BACKEND_INTEGRATION_62.md).
+
+## 1. Trạng thái Repository & Nhánh
+
+- **Repository:** `https://github.com/Nhvuu918/dong-xuyen`
+- **Main SHA hiện tại:** `c37f05b` (`Merge pull request #1 from Nhvuu918/backend/61`)
+- **PR #1 status:** `MERGED` (`2026-12-18T14:17:41Z`, [`pull/1`](https://github.com/Nhvuu918/dong-xuyen/pull/1)) — đã hợp nhất `origin/backend/61` (`9413860`) và migration `047`.
+- **CI `main` status:** `success` (`Platform quality gates`, [`runs/50313648216`](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50313648216))
+- **Backend branch gần nhất:** `origin/backend/61` (`9413860`)
+- **Frontend branch:** `frontend/62-wip` (tách từ `036570c`; 0 xung đột tệp với `036570c..c37f05b`, commit nền 62A `d8069fd`, 62B `82858ad` + commit bàn giao này)
+- **Frontend Draft PR:** [`pull/3`](https://github.com/Nhvuu918/dong-xuyen/pull/3) (`frontend/62-wip` -> `main`, giữ ở trạng thái `Draft` chờ Integration QA)
+
+## 2. Tài liệu cần đọc theo thứ tự
+
+1. [`AGENTS.md`](./AGENTS.md) — quy tắc phối hợp Backend (`Codex`) / Frontend (`Antigravity`) / Lead.
+2. [`CHECKPOINT.md`](./CHECKPOINT.md), [`MIGRATION_ORDER.md`](./MIGRATION_ORDER.md), [`QA_ITERATION_61C.md`](./QA_ITERATION_61C.md) — nền Backend & migration `047`.
+3. [`FRONTEND_CHECKPOINT_62.md`](./FRONTEND_CHECKPOINT_62.md) & [`FRONTEND_CHECKPOINT_62B.md`](./FRONTEND_CHECKPOINT_62B.md) — trạng thái Frontend, kiểm thử `286/286`, `next build` 32 route, bằng chứng tại [`docs/qa/frontend-62/`](./docs/qa/frontend-62/).
+4. [`FRONTEND_BACKEND_INTEGRATION_62.md`](./FRONTEND_BACKEND_INTEGRATION_62.md) — hợp đồng RPC/Action/FormData/Realtime (mục 3), 17 vấn đề Backend P0–P3 (mục 4), và kịch bản E2E tích hợp (mục 5).
+
+## 3. Tóm tắt trọng tâm kỹ thuật cho Codex
+
+- **Migration `047`, PR #1 & Database lint:** PR #1 đã merge lên `main` (`c37f05b`). Khi rà soát/tích hợp tiếp, giữ nguyên `001–047` theo `MIGRATION_ORDER.md`, chạy database lint và SQL acceptance trên môi trường Supabase staging cô lập.
+- **Coin Transfer & Store Checkout `idempotency_key`:** Frontend (`components/coin-transfer-form.tsx`, `components/store-checkout-form.tsx`) lưu `{ key, fingerprint }` trong `sessionStorage`, xoay key khi payload/giỏ hàng thay đổi và dọn key đồng bộ sau khi submit hoặc gặp `paid` / `key_conflict`. Backend cần bảo đảm tính lũy đẳng theo `idempotency_key` ở `dx_store_coin_transfer` và `dx_store_checkout`.
+- **Chat & Realtime Synchronization:** Frontend giữ nguyên `dx_messages` (`conversation_id=eq.<id>`), `dx_send_message_idempotent`, `dx_chat_history`, `dx_read_through`. Cần Codex rà soát `markReadThrough` (`activeClient()` + `dx_session_active()` + tăng đơn điệu trong DB), `editMessage` redirect khi nội dung rỗng và `reportCommunityItem` `return_to` ([chi tiết mục 4](./FRONTEND_BACKEND_INTEGRATION_62.md#4-danh-sách-lỗi--thiếu-sót-backend-đề-xuất-codex-xử-lý)).
+- **Notifications:** Bổ sung `/notifications/:path*` vào `middleware.ts` `matcher` (trả `503` khi thiếu Supabase như `/account` và `/community`), giữ filter/pagination query khi `notifications/actions.ts` redirect lỗi, giữ đồng bộ `dx_notifications` realtime và `campaign_key` `8..100` ký tự.
+- **OC Wall & Profile Cosmetics:** `dx_get_member_profile` hiện mới kiểm tra `dx_store_entitlements.status = 'active'` cho `badge`; cần bổ sung kiểm tra tương tự cho `profile_frame` và `profile_theme`. Xem thêm thiếu sót `avatar_path`/`other_user_id` ở `dx_wall_thread`, `dx_list_conversations`, `dx_list_friend_requests`, `dx_list_blocked_users`.
+- **Games & Sơn Hà Đồ:** Giữ nguyên luật server-authoritative XO/Gomoku và bán kính GPS check-in; xem đề xuất P2/P3 về `player_x`/`player_o`/`outcome` trong lịch sử đấu và `dx_map_countries_list`.
+- **Studio Authorization:** `app/studio/members/page.tsx` cần kiểm tra đủ `email_confirmed_at` + `dx_session_active()` đồng bộ với các trang Studio khác; `app/studio/store/page.tsx` cần redirect `/login?status=session` khi phiên hết hạn.
+- **Routes đang `BLOCKED` (thiếu Supabase staging):** `/community/*`, `/members/[id]`, `/account`, `/notifications/*`, `/store/wallet`, `/store/orders`, `/store/seller`, `/studio/*`, `/auth/update-password`.
+
+## 4. Ưu tiên & Điều kiện tích hợp (Codex thực hiện trước tiên)
+
+1. **P0 (Bảo mật & Middleware):** Sửa `middleware.ts` (`/notifications/:path*`), `app/studio/members/page.tsx` (`email_confirmed_at` + `dx_session_active`), `markReadThrough` (`activeClient` + monotonic DB check), `dx_get_member_profile` entitlement check cho `profile_frame` & `profile_theme`.
+2. **P1 (Hành vi Action & Tìm kiếm):** Sửa redirect lỗi ở `editMessage`, `reportCommunityItem`, `app/notifications/actions.ts`, `app/studio/store/page.tsx`; đồng bộ độ dài `campaign_key`; phân biệt `pending_outgoing`/`pending_incoming` ở `dx_search_members`.
+3. **P2/P3 (Trường hiển thị RPC):** Bổ sung các trường còn thiếu ở `dx_store_seller_products_list` (`giftable`, `category_slug`), `dx_store_coin_transfer_history` (`other_display_name`), `dx_game_history`/`dx_gomoku_history`, và `avatar_path`.
+4. **Cổng tích hợp trước khi bỏ Draft PR #3:**
+   - Rebase/sync nhánh `frontend/62` lên `origin/main` (`c37f05b` hoặc mới hơn) — hiện tại `0` xung đột tệp.
+   - Chạy SQL lint + SQL acceptance tới migration `047` trên Supabase staging.
+   - Chạy đủ `npm ci`, `npm run typecheck`, `npm test`, `npm run verify:release:strict`, `npm run build` và kịch bản E2E hai phiên trình duyệt tại mục 5 của [`FRONTEND_BACKEND_INTEGRATION_62.md`](./FRONTEND_BACKEND_INTEGRATION_62.md).
