@@ -82,7 +82,13 @@ reset role;
 delete from auth.sessions where id=current_setting('dx.test_session_a')::uuid;
 set local role authenticated;
 select set_config('request.jwt.claims',jsonb_build_object('sub',current_setting('dx.test_user_a'),'session_id',current_setting('dx.test_session_a'),'role','authenticated')::text,true);
-do $$ begin if public.dx_session_active() is distinct from false then raise exception 'deleted session accepted'; end if; end $$;
+do $$ begin
+ if public.dx_session_active() is distinct from false then raise exception 'deleted session accepted'; end if;
+ begin
+   perform 1 from public.dx_store_admin_sellers_list();
+   raise exception 'revoked Admin session listed sellers';
+ exception when insufficient_privilege then null; end;
+end $$;
 reset role;
 set local role anon;
 do $$ begin

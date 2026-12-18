@@ -55,10 +55,10 @@ begin
   end if;
   v_status := public.dx_platform_release_status();
   v_checks := v_status->'checks';
-  if v_status->>'version' <> '3.0.0-alpha.60' or (v_status->>'migration_level')::integer <> 47 then
+  if v_status->>'version' is distinct from '3.0.0-alpha.60' or v_status->'migration_level' is distinct from '47'::jsonb then
     raise exception 'release identity mismatch';
   end if;
-  if jsonb_typeof(v_status->'ready') <> 'boolean' or jsonb_typeof(v_checks) <> 'object' then
+  if jsonb_typeof(v_status->'ready') is distinct from 'boolean' or jsonb_typeof(v_checks) is distinct from 'object' then
     raise exception 'invalid readiness response';
   end if;
   if v_checks->'required_tables' is distinct from 'true'::jsonb
@@ -87,7 +87,8 @@ begin
     or v_checks->'wall_media_and_deep_links' is distinct from 'true'::jsonb
     or v_checks->'wall_moderation' is distinct from 'true'::jsonb
     or v_checks->'social_graph_controls' is distinct from 'true'::jsonb
-    or v_checks->'friend_notification_hardening' is distinct from 'true'::jsonb then
+    or v_checks->'friend_notification_hardening' is distinct from 'true'::jsonb
+    or v_checks->'store_admin_seller_access' is distinct from 'true'::jsonb then
     raise exception 'one or more required platform checks failed';
   end if;
   -- Fresh CI databases intentionally have no Admin seats yet; this is a deployment bootstrap gate.
