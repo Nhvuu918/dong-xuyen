@@ -54,8 +54,8 @@ begin
   end if;
 
   select public.dx_platform_release_status() into v_status;
-  if v_status->>'version' is distinct from '3.0.0-alpha.59'
-    or v_status->>'migration_level' is distinct from '46'
+  if v_status->>'version' is distinct from '3.0.0-alpha.60'
+    or v_status->>'migration_level' is distinct from '47'
     or v_status->'checks'->>'friend_notification_hardening' is distinct from 'true' then
     raise exception 'friend notification hardening readiness contract failed';
   end if;

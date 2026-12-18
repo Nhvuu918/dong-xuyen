@@ -1,3 +1,11 @@
+# Đông Xuyên • 东川 — Backend 61 · 3.0.0-alpha.60 · 047
+
+Nhánh backend/61 kế thừa 60.1 tại 7942242. Bản gốc có ba nhánh đã đồng bộ. Thay đổi này chỉ dành cho backend/61, chưa hợp nhất và chưa triển khai.
+
+Sửa lỗi PostgreSQL 42702 trong RPC dx_store_admin_sellers_list bằng cách định danh cột seat.user_id. Giữ nguyên dữ liệu, thứ tự danh sách và quyền của cả hai Admin. Bổ sung kiểm thử với hồ sơ người bán chờ duyệt trong giao dịch tự hoàn tác.
+
+Xem QA_ITERATION_61.md để tái hiện lỗi trên 046 và kiểm tra bản sửa. Kiểm tra kết quả Platform quality gates theo commit của nhánh trên GitHub Actions trước khi hợp nhất. Chưa chạy E2E với tài khoản thật hoặc Supabase staging. Chưa cấp ghế Admin trong môi trường thật.
+
 # Đông Xuyên • 东川 — Iteration 60
 3.0.0-alpha.59 · 046 · tích hợp cục bộ, chưa triển khai.
 

@@ -55,7 +55,7 @@ begin
   end if;
   v_status := public.dx_platform_release_status();
   v_checks := v_status->'checks';
-  if v_status->>'version' <> '3.0.0-alpha.59' or (v_status->>'migration_level')::integer <> 46 then
+  if v_status->>'version' <> '3.0.0-alpha.60' or (v_status->>'migration_level')::integer <> 47 then
     raise exception 'release identity mismatch';
   end if;
   if jsonb_typeof(v_status->'ready') <> 'boolean' or jsonb_typeof(v_checks) <> 'object' then

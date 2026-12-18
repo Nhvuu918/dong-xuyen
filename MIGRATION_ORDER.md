@@ -1,3 +1,9 @@
+# Đông Xuyên • 东川 — Backend 61 · 3.0.0-alpha.60 · 047
+
+DB mới chạy 001–047 theo thứ tự. Từ 60.1 đã áp dụng 046, đối chiếu migration và bản sao lưu trước khi chạy riêng 202612170047_store_admin_sellers_list.sql. Không sửa lịch sử 011. Ứng dụng và DB phải cùng phiên bản alpha.60, mức 47.
+
+Kiểm tra dx_platform_release_status(), store_admin_seller_access và 27 tệp SQL trên DB thử cô lập. Kiểm tra này có dùng tài khoản giả trong giao dịch. Rollback 047 khôi phục 046 và lỗi truy vấn 42702, nên chỉ dùng khi cần quay lại bản ứng dụng tương ứng. Không chạy cả hai biến thể 041.
+
 # Iteration 60 · 3.0.0-alpha.59
 
 DB mới áp dụng 001–046 theo thứ tự. DB của 59 chỉ cần 046 sau khi đối chiếu lịch sử và bản sao lưu. Nếu 041 không khớp 202612170041_wall_notifications_and_hardening.sql, dừng nâng cấp và đối chiếu schema. Không chạy thêm 041 của FE.

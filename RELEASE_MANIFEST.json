@@ -1,20 +1,20 @@
 {
   "product": "ĐÔNG XUYÊN • 东川",
-  "engineering_iteration": 60,
-  "runtime_version": "3.0.0-alpha.59",
-  "migration_level": 46,
-  "base_archive": "Dong_Xuyen_Project_Transfer.zip",
-  "scope": "59 + FE05, Gmail signup, wall readiness, agent workflows, illustrated memory pairs",
-  "migration": "supabase/migrations/202612170046_wall_release_gate.sql",
-  "rollback": "supabase/rollback/202612170046_wall_release_gate.rollback.sql",
+  "engineering_iteration": 61,
+  "runtime_version": "3.0.0-alpha.60",
+  "migration_level": 47,
+  "base_archive": "Dong_Xuyen_60.1.zip",
+  "scope": "Qualify admin seat in store seller list and test both Admin seats",
+  "migration": "supabase/migrations/202612170047_store_admin_sellers_list.sql",
+  "rollback": "supabase/rollback/202612170047_store_admin_sellers_list.rollback.sql",
   "production_ready": false,
-  "verification": "QA_ITERATION_60.md",
+  "verification": "QA_ITERATION_61.md",
   "counts": {
-    "files_excluding_checksum": 372,
-    "migrations": 46,
+    "files_excluding_checksum": 375,
+    "migrations": 47,
     "sql_acceptance_files": 27,
     "node_tests_source_verified": 271,
     "node_tests_total": 278
   },
-  "checkpoint": "60.1"
+  "checkpoint": "61_backend"
 }
