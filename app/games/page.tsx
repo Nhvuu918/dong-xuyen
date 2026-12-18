@@ -1,6 +1,7 @@
 import { authClient } from '../../lib/auth';
 import GameCenter from '../../components/game-center';
 import GomokuCenter from '../../components/gomoku-center';
+import { SubNav } from '../../components/sub-nav';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,8 +62,20 @@ export default async function GamesPage() {
     // Public game catalog and guest practice remain available without Auth configuration.
   }
   return <main>
-    <nav className="community-nav"><a href="/">Đông Xuyên • 东川</a><a href="/map">Bản đồ</a><a href="/community">Cộng đồng</a><a href="/store">Cửa hàng</a><a href="/notifications">Thông báo</a><a href="/account">Tài khoản</a></nav>
+    <SubNav
+      label="Điều hướng trò chơi"
+      items={[
+        { href: '/games', label: 'Trung tâm trò chơi', active: true },
+        { href: '#xo-board', label: 'Cờ XO & Hoa lê' },
+        ...(gomokuEnabled ? [{ href: '#gomoku-board', label: 'Cờ Caro 15×15' }] : []),
+        { href: '#leaderboard', label: 'Bảng xếp hạng' },
+        { href: '/store/wallet', label: 'Ví Coin' },
+      ]}
+    />
     <GameCenter userId={userId} wallet={wallet} leaderboards={leaderboards} openRooms={rooms} history={history} catalog={catalog}/>
     <GomokuCenter enabled={gomokuEnabled} userId={userId} openRooms={gomokuRooms} history={gomokuHistory} quests={quests} achievements={achievements}/>
+    <footer className="muted" style={{ marginTop: '24px' }}>
+      <a href="/notifications">Thông báo trò chơi &amp; thành tựu ↗</a>
+    </footer>
   </main>;
 }

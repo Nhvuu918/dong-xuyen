@@ -17,6 +17,30 @@ type OpenRoom = { id: string; room_code: string; game_key: string; created_at: s
 type History = { room_id: string; game_key: string; mode: string; status: string; winner: string | null; created_at: string };
 type GameCatalogItem = { game_key: string; title: string; description: string; solo_enabled: boolean; multiplayer_enabled: boolean; ranked: boolean; sort_order: number };
 
+const TIC_WIN_LINES: readonly (readonly [number, number, number])[] = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+];
+
+function getTicTacToeWinningCells(board: readonly GameMark[] | null): Set<number> {
+  if (!board || board.length !== 9) return new Set();
+  for (const [a, b, c] of TIC_WIN_LINES) {
+    const mark = board[a];
+    if ((mark === 'X' || mark === 'O') && mark === board[b] && mark === board[c]) {
+      return new Set([a, b, c]);
+    }
+  }
+  return new Set();
+}
+
+function formatGameHistoryStatus(item: History): string {
+  if (item.status === 'finished') return item.winner === 'draw' ? 'Hòa' : 'Đã kết thúc';
+  if (item.status === 'waiting') return 'Đang chờ';
+  if (item.status === 'active') return 'Đang đấu';
+  return 'Đã kết thúc';
+}
+
 export default function GameCenter({ userId, wallet, leaderboards, openRooms, history, catalog }: {
   userId: string | null; wallet: { xp: number; coins: number } | null; leaderboards: Leaderboards; openRooms: OpenRoom[]; history: History[]; catalog: GameCatalogItem[];
 }) {
@@ -27,6 +51,7 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
   const [localResult, setLocalResult] = useState<string>('');
   const [roomCode, setRoomCode] = useState('');
   const [notice, setNotice] = useState('');
+  const [copiedInvite, setCopiedInvite] = useState(false);
   const [memoryDeck, setMemoryDeck] = useState<string[]>([]);
   const [memoryOpen, setMemoryOpen] = useState<number[]>([]);
   const [memoryMatched, setMemoryMatched] = useState<number[]>([]);
@@ -98,6 +123,7 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
       const result = await createTicTacToeRoom('solo');
       if (!result.ok) { setNotice('Không thể tạo ván chơi. Hãy đăng nhập lại hoặc thử sau.'); return; }
       setRoom(result.room as Room); setLocalBoard(null); setLocalResult('');
+      router.refresh();
     });
   }
 
@@ -109,7 +135,8 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
     startTransition(async () => {
       const result = await createTicTacToeRoom('multiplayer', visibility);
       if (!result.ok) { setNotice('Không thể tạo phòng. Vui lòng thử lại.'); return; }
-      setRoom(result.room as Room); setLocalBoard(null);
+      setRoom(result.room as Room); setLocalBoard(null); setLocalResult('');
+      router.refresh();
     });
   }
 
@@ -119,8 +146,32 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
     startTransition(async () => {
       const result = await joinTicTacToeRoom(code);
       if (!result.ok) { setNotice(result.error === 'invalid_code' ? 'Mã phòng phải gồm 12 ký tự A–F hoặc 0–9.' : 'Không thể tham gia phòng. Mã có thể sai, phòng đã đầy hoặc đã bắt đầu.'); return; }
-      setRoom(result.room as Room); setLocalBoard(null); setRoomCode('');
+      setActiveGame('tic-tac-toe');
+      setRoom(result.room as Room); setLocalBoard(null); setLocalResult(''); setRoomCode('');
+      router.refresh();
     });
+  }
+
+  function resumeRoom(roomId: string) {
+    if (!userId) return;
+    setNotice('');
+    startTransition(async () => {
+      const result = await loadTicTacToeRoom(roomId);
+      if (!result.ok) { setNotice('Không thể mở lại phòng này.'); return; }
+      setActiveGame('tic-tac-toe');
+      setRoom(result.room as Room); setLocalBoard(null); setLocalResult('');
+    });
+  }
+
+  async function copyInvite() {
+    if (!room) return;
+    try {
+      await navigator.clipboard.writeText(`Mời bạn chơi Cờ XO Đông Xuyên! Mã phòng: ${room.room_code}`);
+      setCopiedInvite(true);
+      window.setTimeout(() => setCopiedInvite(false), 1800);
+    } catch {
+      setNotice('Trình duyệt không cho phép sao chép tự động. Hãy chọn và sao chép mã phòng.');
+    }
   }
 
   function makeMove(cell: number) {
@@ -165,7 +216,9 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
   }
 
   const boardForDisplay = room ? roomBoard : localBoard;
-  const turnText = room ? (room.status === 'waiting' ? 'Đang chờ người chơi thứ hai.' : room.status === 'finished' ? roomResult : room.current_turn === (room.player_x === userId ? 'X' : 'O') ? 'Đến lượt bạn.' : 'Đang chờ đối thủ.') : localResult || (localBoard ? 'Bạn đi trước (X). Máy là O.' : 'Chọn cách chơi để bắt đầu.');
+  const winningCells = getTicTacToeWinningCells(boardForDisplay);
+  const myMark = room ? (room.player_x === userId ? '×' : '○') : localBoard ? '×' : null;
+  const turnText = room ? (room.status === 'waiting' ? 'Đang chờ người chơi thứ hai.' : room.status === 'finished' ? roomResult : room.current_turn === (room.player_x === userId ? 'X' : 'O') ? 'Đến lượt bạn.' : 'Đang chờ đối thủ.') : localResult || (localBoard ? 'Bạn đi trước (×). Máy là ○.' : 'Chọn cách chơi để bắt đầu.');
 
   return <>
     <section className="game-heading">
@@ -181,7 +234,7 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
       <article><span className="game-stat-icon">♟</span><small>Trò chơi</small><strong>{catalog.length.toString().padStart(2, '0')}</strong></article>
     </section>
 
-    <div className="game-layout">
+    <div className="game-layout" id="xo-board">
       <section className="game-main-column">
         <section className="panel game-library">
           <div className="section-heading"><div><h2>Thư viện trò chơi</h2><p>Chọn một trải nghiệm để bắt đầu.</p></div></div>
@@ -201,18 +254,35 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
         </section>
 
         {hasTicTacToe && activeGame === 'tic-tac-toe' && <section className="panel game-board-panel">
-          <div className="section-heading"><div><h2>Bàn cờ Đông Xuyên</h2><p>{turnText}</p></div>{room && <span className="game-room-code">Mã phòng: {room.room_code}</span>}</div>
-          {notice && <p className="game-notice" role="status">{notice}</p>}
+          <div className="section-heading">
+            <div>
+              <h2>Bàn cờ Đông Xuyên</h2>
+              <p>{turnText}{myMark ? ` · Bạn cầm ${myMark}` : ''}</p>
+            </div>
+            {room && <div className="game-room-meta">
+              <span className="game-room-code">Mã phòng: {room.room_code}</span>
+              {room.mode === 'multiplayer' && <button type="button" className="button-subtle" onClick={copyInvite}>{copiedInvite ? 'Đã sao chép lời mời' : 'Sao chép lời mời'}</button>}
+            </div>}
+          </div>
+          {notice && <p className="game-notice dx-status-banner is-info" role="status">{notice}</p>}
           {!room && !localBoard && <div className="game-start-options">
             {canTicTacToeSolo && <button type="button" onClick={startSolo} disabled={pending}>Chơi với máy</button>}
             {canTicTacToeMultiplayer && <button type="button" className="button-subtle" onClick={() => createMultiplayer('private')} disabled={pending || !userId}>Tạo phòng riêng</button>}
             {canTicTacToeMultiplayer && <button type="button" className="button-subtle" onClick={() => createMultiplayer('public')} disabled={pending || !userId}>Tạo phòng công khai</button>}
           </div>}
           {!room && !localBoard && !userId && canTicTacToeSolo && <p className="muted">Bạn có thể chơi ngay với máy mà không cần đăng nhập.</p>}
-          {room?.status === 'waiting' && <div className="game-waiting"><h3>Phòng đã sẵn sàng</h3><p>Gửi mã phòng này cho người bạn muốn thách đấu.</p><strong>{room.room_code}</strong><button type="button" className="button-subtle" onClick={() => { startTransition(async () => { const r = await loadTicTacToeRoom(room.id); if (r.ok) setRoom(r.room as Room); }); }}>Kiểm tra người chơi</button></div>}
+          {room?.status === 'waiting' && <div className="game-waiting">
+            <h3>Phòng đã sẵn sàng</h3>
+            <p>Gửi mã phòng này cho người bạn muốn thách đấu. Bạn cầm {myMark}.</p>
+            <strong>{room.room_code}</strong>
+            <div className="game-board-actions">
+              <button type="button" className="button-subtle" onClick={copyInvite}>{copiedInvite ? 'Đã sao chép lời mời' : 'Sao chép lời mời'}</button>
+              <button type="button" className="button-subtle" onClick={() => { startTransition(async () => { const r = await loadTicTacToeRoom(room.id); if (r.ok) setRoom(r.room as Room); }); }}>Kiểm tra người chơi</button>
+            </div>
+          </div>}
           {boardForDisplay && <div className="game-board-wrap">
             <div className="tic-board" role="group" aria-label="Bàn cờ XO 3 nhân 3">
-              {boardForDisplay.map((mark: GameMark, index: number) => <button key={index} type="button" className={`tic-cell ${mark ? `mark-${mark.toLowerCase()}` : ''}`} aria-label={`Ô ${index + 1}${mark ? `, ${mark}` : ', trống'}`} disabled={!!mark || !!room && (room.status !== 'active' || room.current_turn !== (room.player_x === userId ? 'X' : 'O')) || !!localResult || pending} onClick={() => makeMove(index)}>{mark === 'X' ? '×' : mark === 'O' ? '○' : ''}</button>)}
+              {boardForDisplay.map((mark: GameMark, index: number) => <button key={index} type="button" className={`tic-cell ${mark ? `mark-${mark.toLowerCase()}` : ''} ${winningCells.has(index) ? 'is-winning-cell' : ''}`.trim()} aria-label={`Ô ${index + 1}${mark ? `, ${mark}` : ', trống'}`} disabled={!!mark || !!room && (room.status !== 'active' || room.current_turn !== (room.player_x === userId ? 'X' : 'O')) || !!localResult || pending} onClick={() => makeMove(index)}>{mark === 'X' ? '×' : mark === 'O' ? '○' : ''}</button>)}
             </div>
             <div className="game-board-actions">
               {room && <button type="button" className="button-subtle" onClick={() => startTransition(async () => { const r = await loadTicTacToeRoom(room.id); if (r.ok) setRoom(r.room as Room); })} disabled={pending}>Làm mới ván đấu</button>}
@@ -220,7 +290,7 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
               {canTicTacToeSolo && <button type="button" onClick={startSolo} disabled={pending}>Ván mới</button>}
             </div>
           </div>}
-          {userId && canTicTacToeMultiplayer && <div className="game-join-form"><label htmlFor="game-room-code">Tham gia bằng mã phòng</label><div><input id="game-room-code" value={roomCode} onChange={(e: ChangeEvent<HTMLInputElement>) => setRoomCode(e.target.value.toUpperCase().replace(/[^A-F0-9]/g, '').slice(0, 12))} placeholder="12 ký tự" maxLength={12}/><button type="button" onClick={() => joinByCode()} disabled={pending || roomCode.length !== 12}>Tham gia</button></div></div>}
+          {userId && canTicTacToeMultiplayer && <form className="game-join-form" onSubmit={(e) => { e.preventDefault(); joinByCode(); }}><label htmlFor="game-room-code">Tham gia bằng mã phòng</label><div><input id="game-room-code" value={roomCode} onChange={(e: ChangeEvent<HTMLInputElement>) => setRoomCode(e.target.value.toUpperCase().replace(/[^A-F0-9]/g, '').slice(0, 12))} placeholder="12 ký tự" maxLength={12}/><button type="submit" disabled={pending || roomCode.length !== 12}>Tham gia</button></div></form>}
         </section>}
 
         {hasMemoryPairs && canMemoryPairsSolo && activeGame === 'memory-pairs' && <section className="panel memory-panel">
@@ -234,7 +304,9 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
             return <button type="button" key={index}
               className={`memory-card ${visible ? 'revealed' : ''} ${matched ? 'matched' : ''}`}
               aria-label={visible ? `Thẻ ${index + 1}, ${motifName(symbol)}${matched ? ', đã ghép' : ''}` : `Lật thẻ ${index + 1}`}
-              disabled={!memoryStarted || visible || memoryLocked} onClick={() => flipMemory(index)}>
+              disabled={!memoryStarted}
+              aria-disabled={visible || memoryLocked || undefined}
+              onClick={() => flipMemory(index)}>
               <MemoryArt face={visible ? symbol : undefined}/>
               {visible && <small>{motifName(symbol)}</small>}
             </button>
@@ -246,7 +318,7 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
 
       <aside className="game-side-column">
         {userId && canTicTacToeMultiplayer && <section className="panel"><h2>Phòng đang chờ</h2>{openRooms.length ? openRooms.map((r) => <div className="game-room-row" key={r.id}><div><strong>Cờ XO 3×3</strong><small>Mã {r.room_code}</small></div><button type="button" onClick={() => joinByCode(r.room_code)} disabled={pending}>Tham gia</button></div>) : <p className="muted">Chưa có phòng công khai.</p>}</section>}
-        <section className="panel game-leaderboard-panel">
+        <section className="panel game-leaderboard-panel" id="leaderboard">
           <h2>Bảng xếp hạng</h2>
           {!userId ? <p className="muted">Đăng nhập để xem bảng xếp hạng thành viên.</p> : <>
             <div className="game-leaderboard-tabs" aria-label="Chọn bảng xếp hạng">
@@ -257,15 +329,25 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
             {(() => {
               const rows = leaderboards[leaderboardTab];
               if (!rows.length) return <p className="muted">Bảng xếp hạng chưa có dữ liệu.</p>;
-              return <ol className="game-leaderboard">{rows.map((person) => <li key={person.user_id}>
-                <span className="rank-number">{person.rank_position}</span>
-                <span className="leader-name"><strong>{person.display_name}</strong><small>{person.wins} thắng · {person.draws} hòa · {person.losses} thua</small></span>
+              return <ol className="game-leaderboard">{rows.map((person) => <li key={person.user_id} className={`${person.user_id === userId ? 'is-self' : ''} ${person.rank_position <= 3 ? `is-top-${person.rank_position}` : ''}`.trim()}>
+                <span className={`rank-number ${person.rank_position <= 3 ? `is-top is-top-${person.rank_position}` : ''}`.trim()}>{person.rank_position}</span>
+                <span className="leader-name">
+                  <strong><a href={`/members/${person.user_id}`}>{person.display_name}</a>{person.user_id === userId ? ' (Bạn)' : ''}</strong>
+                  <small>{person.wins} thắng · {person.draws} hòa · {person.losses} thua</small>
+                </span>
                 <strong>{leaderboardTab === 'overall' ? `${person.xp.toLocaleString('vi-VN')} XP` : `${person.wins} thắng`}<small>{leaderboardTab === 'overall' ? `${person.games_played} ván` : `${person.games_played} ván · ${Number(person.win_rate).toFixed(1)}%`}</small></strong>
               </li>)}</ol>;
             })()}
           </>}
         </section>
-        {userId && <section className="panel"><h2>Lịch sử gần đây</h2>{history.length ? <div className="game-history">{history.map((item) => <div key={item.room_id}><strong>Cờ XO 3×3</strong><small>{item.status === 'finished' ? item.winner === 'draw' ? 'Hòa' : 'Đã kết thúc' : item.status === 'waiting' ? 'Đang chờ' : 'Đang chơi'}</small></div>)}</div> : <p className="muted">Bạn chưa có ván chơi nào.</p>}</section>}
+        {userId && <section className="panel"><h2>Lịch sử gần đây</h2>{history.length ? <div className="game-history">{history.map((item) => {
+          const canResume = item.status === 'waiting' || item.status === 'active';
+          const statusLabel = formatGameHistoryStatus(item);
+          return canResume ? <button type="button" className="game-room-row game-history-resume" key={item.room_id} onClick={() => resumeRoom(item.room_id)} disabled={pending}>
+            <div><strong>Cờ XO 3×3</strong><small>{statusLabel} · Tiếp tục</small></div>
+            <span>Mở lại ↗</span>
+          </button> : <div key={item.room_id}><strong>Cờ XO 3×3</strong><small>{statusLabel}</small></div>;
+        })}</div> : <p className="muted">Bạn chưa có ván chơi nào.</p>}</section>}
         {hasTicTacToe && <section className="panel game-rules"><h2>Điểm thưởng</h2><p>Ván chơi được máy chủ xác nhận mới có thể nhận thưởng.</p><ul><li>Thắng, hòa và thua có mức thưởng theo cấu hình Admin.</li><li>Chơi với máy có hệ số thưởng riêng.</li><li>Giới hạn tối đa 10 ván có thưởng mỗi ngày, 250 XP và 80 Coin.</li></ul><small>Coin hiện là tiền ảo trong hệ thống, không có giá trị quy đổi tiền thật.</small></section>}
       </aside>
     </div>

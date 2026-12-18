@@ -56,6 +56,15 @@ export default function AppearancePanel({ defaults }: { defaults: Content['appea
     setIsDarkPreview(dark);
   }, [defaults.defaultPalette, defaults.defaultMode, defaults.defaultFont]);
 
+  useEffect(() => {
+    if (pref.mode !== 'system') return;
+    const media = matchMedia('(prefers-color-scheme: dark)');
+    const syncPreview = () => setIsDarkPreview(media.matches);
+    syncPreview();
+    media.addEventListener('change', syncPreview);
+    return () => media.removeEventListener('change', syncPreview);
+  }, [pref.mode]);
+
   function apply(p: typeof initial) {
     setPref(p);
     try {

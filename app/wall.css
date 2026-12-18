@@ -1,20 +1,22 @@
 .wall{max-width:760px;margin:32px auto;display:grid;gap:18px;overflow-wrap:anywhere}
 .wall>header{display:flex;align-items:center;gap:14px;background:url('/pear-blossom.svg') right center/110px no-repeat;padding:12px 0}
+[data-theme="dark"] .wall>header{background:linear-gradient(to right,var(--bg) 55%,color-mix(in srgb,var(--bg) 68%,transparent)),url('/pear-blossom.svg') right center/110px no-repeat}
 .wall>header h2{font:600 clamp(1.35rem,4vw,1.8rem)/1.35 var(--font-display);margin:0}
 .wall>header span{writing-mode:vertical-rl;background:var(--primary);color:var(--on-primary);font:1rem var(--font-han);padding:8px 5px;border-radius:6px}
 .wall .panel{margin:0;min-width:0;width:100%;padding:clamp(14px,4vw,28px)}
 .wall-entry{scroll-margin-top:18px}
+.wall-post.is-focused,.wall-entry.is-focused{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 22%,transparent);background:color-mix(in srgb,var(--primary) 4%,var(--surface))}
 .wall-entry>header,.wall-compose,.wall-thread,.wall-thread>form,.wall-entry details[open] form{display:grid;gap:10px}
 .wall-entry strong{font:600 1.18rem var(--font-display)}
 .wall small,.wall summary{color:var(--muted);font-size:.86rem}
-.wall summary{cursor:pointer;padding:8px 0}
+.wall summary{cursor:pointer;padding:8px 0;min-height:44px;display:inline-flex;align-items:center;gap:6px}
 .wall-body{white-space:pre-wrap;line-height:1.8;margin:18px 0}
 .wall-media{margin:12px 0 6px}
-.wall-media img{display:block;width:100%;max-height:520px;object-fit:contain;border-radius:12px;border:1px solid var(--border);background:var(--bg)}
+.wall-media img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;border-radius:12px;border:1px solid var(--border);background:var(--bg)}
 .wall-media-picker{display:grid;gap:8px}
 .wall-media-label{display:grid;gap:6px;font-size:.9rem;color:var(--muted)}
 .wall-media-preview{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.wall-media-preview img{max-width:180px;max-height:130px;object-fit:cover;border-radius:10px;border:1px solid var(--border)}
+.wall-media-preview img{width:auto;height:auto;max-width:180px;max-height:130px;object-fit:cover;border-radius:10px;border:1px solid var(--border)}
 .wall-focus-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:.9rem}
 .wall textarea,.wall select{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--text);font:inherit}
 .wall textarea{width:100%;resize:vertical;min-width:0;line-height:1.55}
@@ -27,7 +29,7 @@
 .wall-responses button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
 .wall a{color:var(--primary);text-underline-offset:4px}
 .wall-thread{padding:16px;margin-top:16px;background:var(--bg);border-radius:12px}
-.wall-thread button{justify-self:end}
+.wall-thread>form button{justify-self:end}
 .wall-reply{padding-top:12px;border-top:1px solid color-mix(in srgb,var(--border) 35%,transparent)}
 .wall-reply p{margin:6px 0}
 .wall-report{margin-top:8px}

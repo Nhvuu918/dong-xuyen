@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+
+import { useEffect, useRef, useState } from 'react';
 import { uploadFeedback } from '../lib/upload-feedback';
 
 type Props = {
@@ -8,14 +9,29 @@ type Props = {
   label?: string;
 };
 
-export default function WallMediaInput({ initialPath = null, initialUrl = null, label = 'Đính kèm ảnh (không bắt buộc)' }: Props) {
+export default function WallMediaInput({
+  initialPath = null,
+  initialUrl = null,
+  label = 'Đính kèm ảnh (không bắt buộc)',
+}: Props) {
   const [mediaPath, setMediaPath] = useState(initialPath ?? '');
   const [mediaUrl, setMediaUrl] = useState(initialUrl ?? '');
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const hiddenInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    hiddenInputRef.current?.dispatchEvent(
+      new CustomEvent('dx-wall-media-change', { bubbles: true }),
+    );
+  }, [busy, mediaPath]);
 
   async function upload(file: File) {
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size < 1 || file.size > 5 * 1024 * 1024) {
+    if (
+      !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+      file.size < 1 ||
+      file.size > 5 * 1024 * 1024
+    ) {
       setStatus('Chỉ nhận JPEG, PNG hoặc WebP tối đa 5 MB.');
       return;
     }
@@ -24,13 +40,17 @@ export default function WallMediaInput({ initialPath = null, initialUrl = null, 
     try {
       const body = new FormData();
       body.set('file', file);
-      const response = await fetch('/api/profile/media', { method: 'POST', body, credentials: 'same-origin' });
+      const response = await fetch('/api/profile/media', {
+        method: 'POST',
+        body,
+        credentials: 'same-origin',
+      });
       if (!response.ok) {
         const payload = await response.json().catch(() => ({}));
         setStatus(uploadFeedback(payload?.error));
         return;
       }
-      const uploaded = await response.json() as { path: string; publicUrl: string };
+      const uploaded = (await response.json()) as { path: string; publicUrl: string };
       setMediaPath(uploaded.path);
       setMediaUrl(uploaded.publicUrl);
       setStatus('Đã đính kèm ảnh.');
@@ -41,36 +61,58 @@ export default function WallMediaInput({ initialPath = null, initialUrl = null, 
     }
   }
 
-  return <div className="wall-media-picker">
-    <input type="hidden" name="media_path" value={mediaPath}/>
-    <label className="wall-media-label">
-      <span>{label}</span>
+  return (
+    <div className="wall-media-picker">
       <input
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        disabled={busy}
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) void upload(f);
-          e.currentTarget.value = '';
-        }}
+        ref={hiddenInputRef}
+        type="hidden"
+        name="media_path"
+        value={mediaPath}
+        data-busy={busy ? 'true' : 'false'}
       />
-    </label>
-    {mediaUrl && <div className="wall-media-preview">
-      <img src={mediaUrl} alt="Xem trước ảnh bài viết"/>
-      <button
-        type="button"
-        className="button-subtle"
-        disabled={busy}
-        onClick={() => {
-          setMediaPath('');
-          setMediaUrl('');
-          setStatus('Đã bỏ ảnh đính kèm.');
-        }}
-      >
-        Bỏ ảnh
-      </button>
-    </div>}
-    {status && <small role="status" className="muted">{status}</small>}
-  </div>;
+      <label className="wall-media-label">
+        <span>{label}</span>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          disabled={busy}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void upload(f);
+            e.currentTarget.value = '';
+          }}
+        />
+      </label>
+      {mediaUrl && (
+        <div className="wall-media-preview">
+          <img
+            src={mediaUrl}
+            alt="Xem trước ảnh bài viết"
+            width={180}
+            height={130}
+            loading="lazy"
+            decoding="async"
+            onError={() => setMediaUrl('')}
+          />
+          <button
+            type="button"
+            className="button-subtle"
+            disabled={busy}
+            onClick={() => {
+              setMediaPath('');
+              setMediaUrl('');
+              setStatus('Đã bỏ ảnh đính kèm.');
+            }}
+          >
+            Bỏ ảnh
+          </button>
+        </div>
+      )}
+      {status && (
+        <small role="status" className="muted">
+          {status}
+        </small>
+      )}
+    </div>
+  );
 }
