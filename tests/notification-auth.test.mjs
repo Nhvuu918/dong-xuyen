@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isNotificationPath, loginRedirectStatus, notificationAccess, notificationFetch } from '../lib/notification-auth.ts';
+import { isNotificationPath, loginRedirectStatus, notificationRedirect, sessionAccess, authFetch } from '../lib/session-access.ts';
 
 const verified = { email_confirmed_at: '2026-01-01T00:00:00Z' };
 
@@ -20,9 +20,9 @@ async function check({ user = verified, error = null, cleared = false, session, 
       return session;
     },
   };
-  const result = await notificationAccess(client, () => cleared, new AbortController().signal);
+  const result = await sessionAccess(client, () => cleared, new AbortController().signal);
   assert.deepEqual(calls, session || throws === 'rpc' ? ['getUser', ['dx_session_active']] : ['getUser']);
-  return result;
+  return ['active', 'unavailable'].includes(result) ? result : notificationRedirect(result);
 }
 
 test('notification guard covers list, settings and nested routes only', () => {
@@ -77,7 +77,7 @@ test('one deadline bounds a stalled Auth call or session RPC and stops further c
     const deadline = new AbortController();
     const pending = Promise.withResolvers();
     let calls = 0;
-    const result = notificationAccess({
+    const result = sessionAccess({
       auth: { getUser: () => stalled === 'auth' ? pending.promise : { data: { user: verified } } },
       rpc() { calls++; return pending.promise; },
     }, () => false, deadline.signal);
@@ -95,7 +95,7 @@ test('the provider fetch preserves request cancellation as well as the shared de
     const caller = new AbortController();
     const deadline = new AbortController();
     (cancel === 'caller' ? caller : deadline).abort();
-    await assert.rejects(notificationFetch(deadline.signal)('data:,local', { signal: caller.signal }),
+    await assert.rejects(authFetch(deadline.signal)('data:,local', { signal: caller.signal }),
       { name: 'AbortError' });
   }
 });

@@ -29,7 +29,7 @@ async function checkNotifications(page) {
 }
 
 // Bind Next to loopback and pass only the public Supabase pair. Do not inherit staging secrets.
-export async function testAccounts({ api, anon, accounts, afterLogin }) {
+export async function testAccounts({ api, anon, accounts, afterLogin, afterSignOut }) {
   assert.equal(accounts.length, 2);
   assert.notEqual(accounts[0].email.toLowerCase(), accounts[1].email.toLowerCase());
   const probe = createServer();
@@ -77,10 +77,21 @@ export async function testAccounts({ api, anon, accounts, afterLogin }) {
     }
     assert.equal(members.size, 2);
     if (afterLogin) {
+      const path = '/api/account/sign-out-all';
+      const post = (page, origin) => page.request.post(path, { headers: { Origin: origin } });
+      assert.equal((await post(pages[0], 'https://wrong.invalid')).status(), 403);
       await afterLogin();
       await checkRedirect(pages[1], '/login?status=session');
       await checkNotifications(pages[0]);
+      assert.equal((await post(pages[1], baseURL)).status(), 401);
       console.log('PASS revoked browser redirected, independent browser still active');
+      const result = await post(pages[0], baseURL);
+      assert.equal(result.status(), 204);
+      assert.match(result.headers()['cache-control'], /no-store/);
+      await checkRedirect(pages[0], '/login');
+      assert.equal((await post(pages[0], baseURL)).status(), 401);
+      await afterSignOut();
+      console.log('PASS same-origin global sign-out and session invalidation on another client');
     }
   } finally {
     if (browser) await browser.close();

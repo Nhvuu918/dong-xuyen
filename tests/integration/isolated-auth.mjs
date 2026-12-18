@@ -104,7 +104,20 @@ export async function testIsolatedAuth(connect, api, anon) {
     } finally {
       await db.end();
     }
-    await testAccounts({ api, anon, accounts, afterLogin: () => checkRevocation(clients, ids[1]) });
+    await testAccounts({
+      api, anon, accounts,
+      afterLogin: async () => {
+        await checkRevocation(clients, ids[1]);
+        await clients[1].removeAllChannels();
+        const again = await clients[1].auth.signInWithPassword(accounts[1]);
+        assert.equal(again.data.user?.id, ids[1]);
+        assert.equal(await rpc(clients[1], 'dx_session_active'), true);
+      },
+      afterSignOut: async () => {
+        assert.equal(await rpc(clients[0], 'dx_session_active'), false);
+        assert.equal(await rpc(clients[1], 'dx_session_active'), true);
+      },
+    });
   } finally {
     await Promise.allSettled(clients.map(client => client.removeAllChannels()));
   }
