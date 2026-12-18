@@ -14,7 +14,11 @@ async function checkRedirect(page, destination) {
   for (const path of paths.keys()) {
     const response = await page.request.get(path + '?filter=test', { maxRedirects: 0 });
     assert.equal(response.status(), 307);
-    assert.equal(new URL(response.headers().location, response.url()).href, new URL(destination, response.url()).href);
+    const target = new URL(response.headers().location, response.url());
+    const expected = new URL(destination, response.url());
+    // NextURL canonicalizes IPv4 loopback to localhost. Keep the exact scheme, port, path and query.
+    if (expected.hostname === '127.0.0.1' && target.hostname === 'localhost') target.hostname = expected.hostname;
+    assert.equal(target.href, expected.href);
     assert.match(response.headers()['cache-control'], /no-store/);
   }
 }

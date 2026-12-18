@@ -17,6 +17,8 @@ jobs:
         with:
           version: 3.5.0
       - run: supabase --version
+      - name: Keep unused SMTP and POP3 listeners off the CI host
+        run: sed -i '/^smtp_port = /d; /^pop3_port = /d' supabase/config.toml
       - run: supabase start -x studio,edge-runtime,logflare,vector,supavisor
       - run: supabase db reset
       - run: supabase db lint --fail-on error
