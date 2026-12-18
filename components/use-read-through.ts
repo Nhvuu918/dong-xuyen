@@ -39,14 +39,14 @@ export function useReadThrough(viewer:string,room:string,last:string|undefined,h
     const update=()=>schedule();
     // A jump can change both the scroll container and the viewport in one frame.
     // Check final geometry again after scrolling stops, including on mobile keyboards.
-    const observer=new IntersectionObserver(update);
+    const observer=new IntersectionObserver(update,{root:container});
     observer.observe(node);
     container.addEventListener('scroll',update,{passive:true});
-    window.visualViewport?.addEventListener('resize',update);
-    window.visualViewport?.addEventListener('scroll',update);
+    window.visualViewport?.addEventListener('resize',update,{passive:true});
+    window.visualViewport?.addEventListener('scroll',update,{passive:true});
     update();
-    const events=['online','offline','focus','blur','pageshow','scroll','resize'];
-    events.forEach(event=>window.addEventListener(event,update));
+    const events=['online','offline','focus','blur','pageshow','scroll','resize'] as const;
+    events.forEach(event=>window.addEventListener(event,update,event==='scroll'||event==='resize'?{passive:true}:undefined));
     document.addEventListener('visibilitychange',update);
     return ()=>{
       stopped=true;

@@ -29,7 +29,7 @@ export default async function UpdatePassword({
   return (
     <main className="dx-login">
       <section className="dx-login-art">
-        <img src="/pear-blossom.svg" alt="" />
+        <img src="/pear-blossom.svg" alt="" width={230} height={230} decoding="async" />
         <p lang="zh-Hans">东川 · 梨花</p>
         <h2>Đặt lại mật khẩu mới.</h2>
         <p>Chọn mật khẩu mạnh từ 12 đến 128 ký tự để bảo vệ tài khoản của bạn.</p>

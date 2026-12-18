@@ -4,11 +4,21 @@ import { syncLabel, createChatLink } from '../lib/chat-sync';
 import { useRouter } from 'next/navigation';
 import { communityBrowserClient } from '../lib/supabase-browser';
 
-export default function CommunitySync({ userId, conversationId }: { userId: string; conversationId?: string }) {
+export default function CommunitySync({
+  userId,
+  conversationId,
+  label,
+}: {
+  userId: string;
+  conversationId?: string;
+  label?: string;
+}) {
   const router = useRouter();
   const [status, setStatus] = useState('Đang kết nối');
   const [online,setOnline]=useState(true);
+  const syncLabelText = label ?? (conversationId ? 'Đồng bộ tin nhắn' : 'Đồng bộ cập nhật');
   useEffect(() => {
+    const client = communityBrowserClient();
     let stopped = false;
     let live = false;
     let pending: number | undefined;
@@ -27,7 +37,6 @@ export default function CommunitySync({ userId, conversationId }: { userId: stri
       refresh();
     };
     const link=createChatLink(signal=>{
-      const client=communityBrowserClient();
       const channel=client.channel('dx-sync-'+userId+'-'+(conversationId ?? 'inbox')+'-'+crypto.randomUUID());
       let active=true;
       const changed=()=>{ if(active) refresh(); };
@@ -81,7 +90,7 @@ export default function CommunitySync({ userId, conversationId }: { userId: stri
     };
   }, [conversationId, userId, router]);
   return <div className="chat-connection" ><span role="status">{status}</span>
-    <button type="button" className="sync-now" aria-label="Đồng bộ tin nhắn" title="Đồng bộ tin nhắn"
+    <button type="button" className="sync-now" aria-label={syncLabelText} title={syncLabelText}
       disabled={!online} onClick={()=>router.refresh()}>↻</button>
   </div>;
 }
