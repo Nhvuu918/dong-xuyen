@@ -38,7 +38,7 @@ export async function checkStagingReadiness({ api, anon }, release, request = fe
   });
   const status = response.ok ? await response.json() : null;
   const required = ['admin_slots', 'storage_buckets', 'realtime_publication', 'registration_hook_grants',
-    'profile_cosmetic_access', 'data_contract_access'];
+    'profile_cosmetic_access', 'data_contract_access', 'lint_security_hardening'];
   if (status?.ready !== true || status.version !== release.RELEASE_VERSION ||
       status.migration_level !== release.RELEASE_MIGRATION_LEVEL ||
       required.some(key => status.checks?.[key] !== true)) {

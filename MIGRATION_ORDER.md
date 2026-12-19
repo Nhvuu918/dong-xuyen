@@ -1,3 +1,15 @@
+# Iteration 62E–62G · 3.0.0-alpha.63 · 051
+
+Từ `050` chỉ áp dụng `supabase/migrations/202612170051_lint_and_security_hardening.sql` trên DB cô lập được duyệt (giữ nguyên `runtime_version: 3.0.0-alpha.63`, nâng `migration_level: 51`). Dọn sạch 5 cảnh báo PL/pgSQL (`public`, `dx_private`), khóa oracle trạng thái bán sản phẩm trong `dx_store_seller_product_save` (`42501`), thêm index `dx_notifications_user_feed_idx` (bỏ `dx_notifications_user_created_idx`) và `dx_friendships_user_high_status_idx`. Xác nhận `checks.lint_security_hardening = true` và đủ **32 tệp SQL** trong [runner](scripts/run-sql-acceptance.mjs).
+
+Khi quay về `050`, chạy `supabase/rollback/202612170051_lint_and_security_hardening.rollback.sql`, chạy `notify pgrst, 'reload schema'` và xác nhận `migration_level = 50` (không còn khóa `lint_security_hardening` trong `checks`). Rollback khôi phục lỗi oracle trạng thái bán sản phẩm cũ ở `/store/seller`; cần tạm ngưng chỉnh sửa seller khi kiểm thử rollback và áp dụng lại `051` trước khi mở lại.
+
+# Iteration 62C–62D · 3.0.0-alpha.63 · 050
+
+Từ `049` chỉ áp dụng `supabase/migrations/202612170050_data_contracts.sql` trên DB cô lập được duyệt. Mở rộng hợp đồng Store, chat, chiều kết bạn (`pending_incoming`/`pending_outgoing`), `avatar_path`, `outcome`, và `dx_map_countries_list`. Xác nhận `version = 3.0.0-alpha.63`, `migration_level = 50`, `checks.data_contract_access = true` và 31 tệp SQL.
+
+Khi quay về `049`, tạm dừng bản ứng dụng `alpha.63`, chạy `supabase/rollback/202612170050_data_contracts.rollback.sql`, quay lại `alpha.62`, chạy `notify pgrst, 'reload schema'` và kiểm tra `migration_level = 49`.
+
 # Backend 62B · 3.0.0-alpha.62 · 049
 
 Từ 62A đã có 048 chỉ áp dụng `202612170049_profile_cosmetic_access.sql` trên DB cô lập được duyệt. Giữ nguyên hook 048. Xác nhận mức 49, `checks.profile_cosmetic_access` và 30 tệp SQL. Không đổi hợp đồng trả về. Khung hoặc chủ đề không hợp lệ trả null cho cả title và metadata.

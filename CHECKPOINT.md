@@ -1,3 +1,25 @@
+# Iteration 62G Prep & PR #6 Integrated Baseline · 3.0.0-alpha.63 · 051
+
+Nhánh `integration/62g-release-readiness` tách từ `integration/62` sau khi merge commit [PR #6](https://github.com/Nhvuu918/dong-xuyen/pull/6) (`602b761f7c195f33fb726127f2ece8b6d180325f`). Không đổi DB schema (`51`), runtime version (`3.0.0-alpha.63`), RPC contracts hay business rules. Không merge `main`, không deploy Production, không mở Iteration 63.
+
+- **Cập nhật thực thi 62G (hạ tầng & phát hiện trực tiếp):**
+  - Đã cấu hình deployment branch policies cho GitHub Environment `staging` (`custom_branch_policies: true`) chỉ cho phép 3 nhánh: `main`, `integration/62`, `integration/62g-release-readiness`. Hiện `staging` có **0 secrets / 0 variables** (cần **9 secrets**, **0 variables** cho `staging-acceptance.yml`).
+  - **Phát hiện lệch cấu hình bảo vệ `main`:** GitHub API trả `GET /branches/main/protection` → `404 Branch not protected`, `rulesets: []`, `branches/main.protected: false`. Cần chủ dự án xác minh và bật lại Branch Protection/Ruleset trước khi merge RC.
+  - **Supabase CLI:** bản `3.7.0` có sẵn trong npx cache cục bộ nhưng **chưa đăng nhập** (`AccessTokenRequiredError`, không có token trong env/Keychain/config) → toàn bộ bước staging Supabase (`001–051`, Auth Hook `dx_before_user_created`, SMTP, 2 ghế Admin, E2E staging, drill rollback `051 → 050 → 051`) đang **`BLOCKED`**.
+  - **Hosting HTTPS miễn phí cho Next.js 15.5 (`sharp` + SSR + Server Actions):** khuyến nghị **Vercel Hobby (Free)** region Tokyo (`hnd1`) cho staging; thay thế Netlify Free / Render Free (ngủ khi idle). GitHub Pages (static) và Cloudflare Workers (không hỗ trợ native `sharp`) không phù hợp; Railway CLI đã đăng nhập nhưng hết Free Trial sẽ phát sinh phí.
+  - **Sửa cổng preflight `051`:** bổ sung `'lint_security_hardening'` vào `scripts/browser-staging.mjs` và cập nhật `tests/browser-staging.test.mjs` (`migration_level: 51`).
+  - **PR #7** (`integration/62g-release-readiness` → `integration/62`) đang mở ở trạng thái Draft; chưa tạo PR lên `main` và chưa merge `main` vì release gates hosted staging chưa đạt.
+
+- **Quản trị Git & xác minh hạ tầng GitHub:**
+  - `/opt/homebrew/bin/gh` v2.108.0 xác thực tài khoản `Nhvuu918` (HTTPS, auto-refresh, scopes `gist`, `read:org`, `repo`, `workflow`).
+  - Ancestry đã xác minh: toàn bộ nhánh (`main`, `backend/61`, `frontend/61`, `backend/62`, `frontend/62-wip`, `backend/62-hardening`, `integration/62`, `backend/62c`, `integration/62c-hardening`, `integration/62d-acceptance`, `integration/62e-security-performance`, `integration/62f-ui-ux-polish`) đã được tích hợp tuyến tính vào `integration/62` (`602b761`).
+  - [PR #6](https://github.com/Nhvuu918/dong-xuyen/pull/6) (`integration/62f-ui-ux-polish` → `integration/62`) đã PASS CI [50437211082](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50437211082) (`database-migrations` + `application-acceptance`) và được merge commit tại `602b761f7c195f33fb726127f2ece8b6d180325f` (không dùng `--admin`).
+  - PR cũ #3 (`frontend/62-wip`), #4 (`backend/62`), #5 (`backend/62-hardening`) đều là ancestor của `602b761`, giữ mở để tránh merge trùng cho đến khi RC cuối cùng lên `main`.
+  - Xác minh `.github/workflows/`: không có deploy Production tự động khi push/merge `main`. GitHub Environments hiện chỉ có `github-pages` (`staging` chưa được tạo → **Hosted staging = `BLOCKED`**).
+- **Chuẩn bị 62G:** thêm [STAGING_READINESS_62G.md](STAGING_READINESS_62G.md) (cập nhật chuẩn `051` / 32 SQL / rollback `051→050` / quy ước tag `v3.0.0-alpha.63-iter62` / cảnh báo Node.js 20 trên actions v4) và bổ sung hướng dẫn `050`–`051` vào [MIGRATION_ORDER.md](MIGRATION_ORDER.md).
+
+## Lịch sử 62F UI/UX, Responsive & Visual Quality Polish
+
 # Iteration 62F UI/UX, Responsive & Visual Quality Polish · 3.0.0-alpha.63 · 051
 
 Nhánh `integration/62f-ui-ux-polish` từ `integration/62e-security-performance` (`0c74efaabd2744f41e4100d7b6fda7f00e4e1648`). Không đổi DB schema, migration level (`51`), runtime version (`3.0.0-alpha.63`), RPC contracts hay business rules. Không merge `main`, không deploy Production, không mở Iteration 63.
