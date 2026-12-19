@@ -20,6 +20,9 @@ type CheckinRow = {
   checkin_id: string; place_slug: string; place_title: string; created_at: string;
   xp_awarded: number; coins_awarded: number;
 };
+type CountryOption = {
+  country_code: string; country_name: string;
+};
 
 const categoryNames: Record<string, string> = {
   culture: 'Văn hóa',
@@ -39,34 +42,34 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
   const hasActiveFilters = Boolean(query || selectedCategory !== 'all' || countryCode);
 
   let places: Place[] = [];
-  let allPlacesForCountries: Place[] = [];
+  let countryOptions: CountryOption[] = [];
+  let countriesError = false;
+  let placesError = false;
   let events: Event[] = [];
   let checkins: CheckinRow[] = [];
   let userId: string | null = null;
   try {
     const client = await authClient();
-    const [p, unfilteredPlaces, e, a] = await Promise.all([
+    const [p, c, e, a] = await Promise.all([
       client.rpc('dx_map_places_list', {
         p_query: query || null,
         p_category: selectedCategory !== 'all' ? selectedCategory : null,
         p_country_code: countryCode,
         p_limit: 200,
       }),
-      hasActiveFilters
-        ? client.rpc('dx_map_places_list', {
-            p_query: null,
-            p_category: null,
-            p_country_code: null,
-            p_limit: 200,
-          })
-        : Promise.resolve({ data: null, error: null }),
+      client.rpc('dx_map_countries_list'),
       client.rpc('dx_map_events_list', { p_place_id: null, p_limit: 30 }),
       client.auth.getUser(),
     ]);
-    if (!p.error && Array.isArray(p.data)) places = p.data as Place[];
-    allPlacesForCountries = hasActiveFilters
-      ? (!unfilteredPlaces.error && Array.isArray(unfilteredPlaces.data) ? (unfilteredPlaces.data as Place[]) : places)
-      : places;
+    if (p.error) placesError = true;
+    else if (Array.isArray(p.data)) places = p.data as Place[];
+    if (c.error) countriesError = true;
+    else if (Array.isArray(c.data)) {
+      countryOptions = (c.data as CountryOption[]).filter(
+        (row) => row && typeof row.country_code === 'string' && /^[A-Z]{2}$/.test(row.country_code)
+          && typeof row.country_name === 'string' && row.country_name.trim().length > 0,
+      );
+    }
     if (!e.error && Array.isArray(e.data)) events = e.data as Event[];
     if (a.data.user?.email_confirmed_at) {
       const session = await client.rpc('dx_session_active');
@@ -76,9 +79,13 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
         if (!history.error && Array.isArray(history.data)) checkins = history.data as CheckinRow[];
       }
     }
-  } catch { /* Public map gracefully degrades when backend configuration is absent. */ }
+  } catch {
+    countriesError = true;
+    placesError = true;
+    /* Public map gracefully degrades when backend configuration is absent. */
+  }
 
-  const countryOptions = Array.from(new Map(allPlacesForCountries.map((p) => [p.country_code, p.country_name])).entries());
+  const hasSelectedCountry = Boolean(countryCode && countryOptions.some((c) => c.country_code === countryCode));
   const statusText: Record<string, string> = {
     share_failed: 'Không thể chia sẻ địa điểm. Hãy kiểm tra quyền truy cập cuộc trò chuyện.',
     invalid: 'Thông tin chia sẻ không hợp lệ.',
@@ -111,24 +118,35 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
               <option key={cat} value={cat}>{categoryNames[cat] ?? cat}</option>
             ))}
           </select>
-          <input
-            name="country"
-            list="dx-map-countries"
-            maxLength={2}
-            defaultValue={countryCode ?? ''}
-            placeholder="Mã quốc gia (VN, JP…)"
-            aria-label="Lọc theo mã quốc gia"
-          />
-          {countryOptions.length > 0 && (
-            <datalist id="dx-map-countries">
-              {countryOptions.map(([code, name]) => (
-                <option key={code} value={code} label={name} />
-              ))}
-            </datalist>
-          )}
+          <select name="country" defaultValue={countryCode ?? ''} aria-label="Lọc theo quốc gia">
+            <option value="">Tất cả quốc gia</option>
+            {countryCode && !hasSelectedCountry && (
+              <option value={countryCode}>{countryCode}</option>
+            )}
+            {countryOptions.map((item) => (
+              <option key={item.country_code} value={item.country_code}>
+                {item.country_name} ({item.country_code})
+              </option>
+            ))}
+          </select>
           <button type="submit">Tìm kiếm</button>
           {hasActiveFilters && <a className="button-link button-subtle" href="/map">Xóa bộ lọc</a>}
         </form>
+        {countriesError && (
+          <p role="status" className="muted map-filter-hint">
+            Chưa tải được danh sách quốc gia. Bạn vẫn có thể lọc theo từ khóa hoặc danh mục.
+          </p>
+        )}
+        {!countriesError && countryOptions.length === 0 && (
+          <p role="status" className="muted map-filter-hint">
+            Chưa có quốc gia nào có địa điểm đã xuất bản.
+          </p>
+        )}
+        {placesError && (
+          <p role="alert" className="dx-status-banner is-error">
+            Không thể tải danh sách địa điểm lúc này. Vui lòng thử lại sau.
+          </p>
+        )}
       </section>
       <section className="map-section">
         <div className="section-heading">

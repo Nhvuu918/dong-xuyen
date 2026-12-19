@@ -1,12 +1,12 @@
 {
   "product": "ĐÔNG XUYÊN • 东川",
   "engineering_iteration": 62,
-  "checkpoint": "62C-hardening",
+  "checkpoint": "62D-acceptance",
   "runtime_version": "3.0.0-alpha.63",
   "migration_level": 50,
-  "integration_commit": "8da954f433f570c53fdc5557be119070c02d79eb",
+  "integration_commit": "21d0dccf5f9e2ffe898f8d2cad3b1c56c06ba926",
   "tested_backend_commit": "2b34f47727f91060246049e93f66865e88005471",
-  "scope": "Iteration 62C full-stack hardening: migration 050 data contracts, markReadThrough session validation and retry cap, notification return_to preservation, friend request direction UI, map session redirect, store/game 050 UI wiring, staging readiness guide",
+  "scope": "Iteration 62D acceptance: dynamic dx_map_countries_list dropdown with empty/error states & responsive CSS, real Chrome 2-account Browser E2E harness on disposable Supabase (001-050), release version policy note, and 62E-62G roadmap",
   "migration": "supabase/migrations/202612170050_data_contracts.sql",
   "rollback": "supabase/rollback/202612170050_data_contracts.rollback.sql",
   "production_ready": false,
@@ -15,10 +15,10 @@
   "staging": "STAGING_READINESS_62C.md",
   "hosted_staging_status": "BLOCKED",
   "counts": {
-    "files_excluding_checksum": 562,
+    "files_excluding_checksum": 564,
     "migrations": 50,
     "sql_acceptance_files": 31,
-    "node_tests_source_verified": 306,
-    "node_tests_total": 313
+    "node_tests_source_verified": 309,
+    "node_tests_total": 316
   }
 }

@@ -1,3 +1,28 @@
+# Iteration 62D Acceptance · 3.0.0-alpha.63 · 050
+
+Nhánh `integration/62d-acceptance` từ `integration/62c-hardening` (`21d0dccf5f9e2ffe898f8d2cad3b1c56c06ba926`). Không merge `main`, không deploy Production, không mở Iteration 63.
+
+- **Browser E2E 2 tài khoản thật (Chrome + local disposable Supabase 001–050):** `ALL_62D_BROWSER_E2E_PASSED` qua [scripts/browser-e2e-62d.mjs](scripts/browser-e2e-62d.mjs):
+  1. Từ chối đăng ký ngoài Gmail (`403`), xác nhận 2 tài khoản Gmail qua Mailpit, đăng nhập, `sign-out-all` cùng origin (`204`) và khác origin (`403`).
+  2. Chiều lời mời kết bạn: gửi (`pending_outgoing`), hủy thực tế (**Hủy lời mời**), gửi lại, nhận (`pending_incoming`: **Chấp nhận / Từ chối**), chấp nhận → `Bạn bè`.
+  3. Chat DM & `dx_read_through` giữ đơn điệu (gửi trễ tin cũ không làm lùi `last_read_message_id`).
+  4. `/notifications?category=messages&unread=1` giữ `return_to` qua hành động đánh dấu đã đọc.
+  5. Ví `other_display_name`, checkout thật qua `dx_store_cart_add` + `dx_store_checkout`, kiểm chứng 049 chặn frame/theme không sở hữu nhưng giữ nguyên huy hiệu đã mua trên `/members/[id]`.
+  6. Phân quyền Studio: Guest → `/login`, Member → `/account`, Admin hợp lệ → `200`, Admin bị thu hồi phiên (vẫn giữ ghế) → `/login?status=session`.
+  7. XO nhiều người chơi kết thúc hiển thị `Thắng`/`Thua` từ `outcome` (050).
+  8. Dropdown quốc gia `/map` nối `dx_map_countries_list` giữ đủ quốc gia khi đang lọc `?country=VN`, không overflow ở `390px` (`0px`).
+- **P3 hoàn thành:** [app/map/page.tsx](app/map/page.tsx) và [app/globals.css](app/globals.css) thay `<input datalist>` bằng `<select name="country">` lấy động từ `dx_map_countries_list`, giữ URL query state, có trạng thái empty/error rõ ràng và responsive mobile/desktop.
+- **Chuẩn hóa version vs iteration (giữ nguyên, không tự đổi):** `engineering_iteration: 62` là đợt phát triển tổng thể; `runtime_version` tăng theo từng hợp đồng phát hành schema/gate (`62A/048 → alpha.61`, `62B/049 → alpha.62`, `62C/050 → alpha.63`). `62D` không đổi schema hay contract nên giữ nguyên `3.0.0-alpha.63` / migration `50`.
+- **P3 chờ chủ dự án quyết định business rules (chưa sửa DB):**
+  - *Xếp hạng ngoài top N:* (A) thêm RPC `dx_game_my_rank(p_game_key, p_metric)` chỉ trả hạng người gọi; (B) hiển thị badge “Ngoài top N” ở client; (C) giữ nguyên hiện trạng.
+  - *Chính sách hủy phòng game chờ/treo:* (A) chủ phòng được hủy phòng `waiting`, tự expire `waiting` sau X phút; (B) cho phép bỏ cuộc (`forfeit`) phòng `active` và tính thua cho người bỏ cuộc; (C) giữ nguyên cho đến khi có luật thưởng/phạt rõ ràng.
+- **Danh sách bằng chứng cho các giai đoạn sau:**
+  - **62E — Security & Performance Hardening:** dọn 5 cảnh báo `plpgsql` thực tế phát hiện qua `supabase db lint` cục bộ (`dx_private.dx_ttt_find_winning_cell` đánh dấu `IMMUTABLE` nhưng có biểu thức `STABLE` + che khuất biến `i`; `dx_private.dx_gomoku_winner` che khuất `v_step`; `dx_private.dx_game_record_completion` biến `v_increment`/`v_progress` thừa; `public.dx_store_checkout` biến `v_item` thừa; `public.dx_store_seller_product_save` biến `v_seller` thừa); loại cảnh báo `auth.email.enable_signup` trong `supabase/config.toml` trước Supabase CLI v4; cân nhắc mở rộng test Browser E2E cho `dx_map_places_list` lỗi / `dx_store_seller_product_save` / kiểm duyệt Studio & bài đăng Wall có ảnh; đánh giá index cho truy vấn thông báo và tin nhắn khi dữ liệu lớn.
+  - **62F — UI/UX & Responsive Polish:** kiểm thử trực quan 6 bảng màu & màn hình 320/390/768/1440px cho các màn mới (`community` friend-request direction, `map` `<select name="country">`, `games` `outcome` badge); kiểm tra focus ring & contrast cho banner lỗi/thành công và các nút hành động trong `member-result`.
+  - **62G — Release Engineering & Deployment Readiness:** gắn GitHub Environment `staging` thật, chạy workflow `Dong Xuyen staging acceptance` (`apply_migrations=true` & `browser_accounts=true`), cấu hình Auth hook `dx_before_user_created` + SMTP + 2 ghế Admin thử, chạy drill rollback `050 → 049` trên staging cô lập, và chốt quy trình tag/release note khi tách `runtime_version` khỏi `engineering_iteration`.
+
+## Lịch sử 62C Hardening
+
 # Iteration 62C Hardening · 3.0.0-alpha.63 · 050
 
 Nhánh `integration/62c-hardening` từ `integration/62` (`8da954f433f570c53fdc5557be119070c02d79eb`), đã tích hợp `origin/backend/62c` (`2b34f47727f91060246049e93f66865e88005471`, migration `050` + rollback) không xung đột. Chưa merge `main`, chưa deploy Production.
