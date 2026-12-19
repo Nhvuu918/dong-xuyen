@@ -1,3 +1,17 @@
+# Iteration 62G Prep & PR #6 Integrated Baseline · 3.0.0-alpha.63 · 051
+
+Nhánh `integration/62g-release-readiness` tách từ `integration/62` sau khi merge commit [PR #6](https://github.com/Nhvuu918/dong-xuyen/pull/6) (`602b761f7c195f33fb726127f2ece8b6d180325f`). Không đổi DB schema (`51`), runtime version (`3.0.0-alpha.63`), RPC contracts hay business rules. Không merge `main`, không deploy Production, không mở Iteration 63.
+
+- **Quản trị Git & xác minh hạ tầng GitHub:**
+  - `/opt/homebrew/bin/gh` v2.108.0 xác thực tài khoản `Nhvuu918` (HTTPS, auto-refresh, scopes `gist`, `read:org`, `repo`, `workflow`).
+  - Ancestry đã xác minh: toàn bộ nhánh (`main`, `backend/61`, `frontend/61`, `backend/62`, `frontend/62-wip`, `backend/62-hardening`, `integration/62`, `backend/62c`, `integration/62c-hardening`, `integration/62d-acceptance`, `integration/62e-security-performance`, `integration/62f-ui-ux-polish`) đã được tích hợp tuyến tính vào `integration/62` (`602b761`).
+  - [PR #6](https://github.com/Nhvuu918/dong-xuyen/pull/6) (`integration/62f-ui-ux-polish` → `integration/62`) đã PASS CI [50437211082](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50437211082) (`database-migrations` + `application-acceptance`) và được merge commit tại `602b761f7c195f33fb726127f2ece8b6d180325f` (không dùng `--admin`).
+  - PR cũ #3 (`frontend/62-wip`), #4 (`backend/62`), #5 (`backend/62-hardening`) đều là ancestor của `602b761`, giữ mở để tránh merge trùng cho đến khi RC cuối cùng lên `main`.
+  - Xác minh `.github/workflows/`: không có deploy Production tự động khi push/merge `main`. GitHub Environments hiện chỉ có `github-pages` (`staging` chưa được tạo → **Hosted staging = `BLOCKED`**).
+- **Chuẩn bị 62G:** thêm [STAGING_READINESS_62G.md](STAGING_READINESS_62G.md) (cập nhật chuẩn `051` / 32 SQL / rollback `051→050` / quy ước tag `v3.0.0-alpha.63-iter62` / cảnh báo Node.js 20 trên actions v4) và bổ sung hướng dẫn `050`–`051` vào [MIGRATION_ORDER.md](MIGRATION_ORDER.md).
+
+## Lịch sử 62F UI/UX, Responsive & Visual Quality Polish
+
 # Iteration 62F UI/UX, Responsive & Visual Quality Polish · 3.0.0-alpha.63 · 051
 
 Nhánh `integration/62f-ui-ux-polish` từ `integration/62e-security-performance` (`0c74efaabd2744f41e4100d7b6fda7f00e4e1648`). Không đổi DB schema, migration level (`51`), runtime version (`3.0.0-alpha.63`), RPC contracts hay business rules. Không merge `main`, không deploy Production, không mở Iteration 63.
