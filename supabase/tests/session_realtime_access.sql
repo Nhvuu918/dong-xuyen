@@ -51,7 +51,7 @@ declare
   member_id uuid:=gen_random_uuid(); peer_id uuid:=gen_random_uuid();
   actor uuid; sid uuid; claims jsonb:='{}';
   dm uuid; other_dm uuid; msg uuid; other_msg uuid; notice uuid; other_notice uuid;
-  phase text; revision integer:=0;
+  phase text; revision integer:=0; peer_cursor uuid;
 begin
   foreach actor in array array[admin_a,admin_b,member_id,peer_id] loop
     sid:=gen_random_uuid();
@@ -89,6 +89,10 @@ begin
       or public.dx_mark_notification_read(notice) is not false
     then raise exception 'Admin role or private row isolation failed'; end if;
     begin
+      perform public.dx_read_through(dm,msg);
+      raise exception 'inactive session acknowledged DM after %',phase;
+    exception when insufficient_privilege then null; end;
+    begin
       perform public.dx_list_messages(dm);
       raise exception 'Admin accessed unrelated DM';
     exception when insufficient_privilege then null; end;
@@ -105,6 +109,21 @@ begin
     or public.dx_notification_center_search('messages')->'items'->0->>'id' is distinct from notice::text
   then raise exception 'member DM or notification isolation failed'; end if;
   reset role;
+
+  select last_read_message_id into strict peer_cursor from public.dx_conversation_members
+    where user_id=peer_id and conversation_id=dm;
+  set local role authenticated;
+  perform public.dx_read_through(dm,msg);
+  begin
+    perform public.dx_read_through(other_dm,other_msg);
+    raise exception 'outsider set receipt';
+  exception when insufficient_privilege then null; end;
+  reset role;
+  if not exists(select from public.dx_conversation_members where user_id=member_id
+      and conversation_id=dm and last_read_message_id=msg)
+    or exists(select from public.dx_conversation_members where user_id=peer_id
+      and conversation_id=dm and last_read_message_id is distinct from peer_cursor)
+  then raise exception 'read receipt did not isolate the caller'; end if;
 
   -- Keep the same memberships and rows throughout, changing only session eligibility.
   foreach phase in array array['unverified','expired','lock','unlock','revoke'] loop
@@ -145,6 +164,10 @@ begin
       or exists(select from public.dx_notifications)
     then raise exception 'inactive session retained Realtime row access after %',phase; end if;
     begin
+      perform public.dx_read_through(dm,msg);
+      raise exception 'inactive session acknowledged DM after %',phase;
+    exception when insufficient_privilege then null; end;
+    begin
       perform public.dx_list_messages(dm);
       raise exception 'inactive session read DM after %',phase;
     exception when insufficient_privilege then null; end;
@@ -155,6 +178,27 @@ begin
     begin
       perform public.dx_mark_notification_read(notice);
       raise exception 'inactive session marked notification after %',phase;
+    exception when insufficient_privilege then null; end;
+    reset role;
+  end loop;
+
+  -- A retained Studio seat is never a substitute for an active session.
+  foreach actor in array array[admin_a,admin_b] loop
+    perform set_config('request.jwt.claims',claims->>actor::text,true);
+    set local role authenticated;
+    if not exists(select from public.dx_admin_members(member_id::text,null,null,false))
+      then raise exception 'active Admin denied'; end if;
+    reset role;
+    if actor=admin_a then
+      update auth.sessions set not_after=now()-interval '1 second' where user_id=actor;
+    else
+      insert into dx_private.member_controls(user_id,revoked_before) values(actor,clock_timestamp());
+    end if;
+    set local role authenticated;
+    if public.dx_is_admin() is not false then raise exception 'inactive seat authorized'; end if;
+    begin
+      perform public.dx_admin_members(null,null,null,false);
+      raise exception 'inactive seat listed members';
     exception when insufficient_privilege then null; end;
     reset role;
   end loop;
