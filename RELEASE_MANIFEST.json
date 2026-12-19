@@ -1,22 +1,25 @@
 {
   "product": "ĐÔNG XUYÊN • 东川",
-  "engineering_iteration": 61,
-  "runtime_version": "3.0.0-alpha.60",
-  "migration_level": 47,
-  "base_archive": "Dong_Xuyen_60.1.zip",
-  "scope": "Integrate Frontend 61A/61B and Backend 61, verify migration 047 and session revocation",
-  "migration": "supabase/migrations/202612170047_store_admin_sellers_list.sql",
-  "rollback": "supabase/rollback/202612170047_store_admin_sellers_list.rollback.sql",
+  "engineering_iteration": 62,
+  "checkpoint": "62A",
+  "runtime_version": "3.0.0-alpha.61",
+  "migration_level": 48,
+  "integration_commit": "c37f05bca847610edd2666812f8bf1397f35ae83",
+  "tested_backend_commit": "6825e874c3b08461da33de3ad4a874f00941404c",
+  "pull_request": "https://github.com/Nhvuu918/dong-xuyen/pull/4",
+  "scope": "Notification access, Gmail registration, global sign-out, Realtime revocation, concurrent game and commerce tests",
+  "migration": "supabase/migrations/202612170048_registration_hook.sql",
+  "rollback": "supabase/rollback/202612170048_registration_hook.rollback.sql",
   "production_ready": false,
-  "verification": "QA_ITERATION_61C.md",
+  "verification": "QA_ITERATION_62A.md",
+  "frontend_contracts": "BACKEND_HANDOVER_62A.md",
+  "staging": "STAGING_62A.md",
+  "hosted_staging_status": "BLOCKED",
   "counts": {
-    "files_excluding_checksum": 507,
-    "migrations": 47,
-    "sql_acceptance_files": 27,
-    "node_tests_source_verified": 271,
-    "node_tests_total": 278
-  },
-  "checkpoint": "61C_A",
-  "integration_commit": "39854e9c49ff5be30f050391f801e770ce0b098c",
-  "tested_backend_commit": "6c7ee1e038ebbb067f5f880e6ce7c22e7df0363f"
+    "files_excluding_checksum": 525,
+    "migrations": 48,
+    "sql_acceptance_files": 29,
+    "node_tests_source_verified": 284,
+    "node_tests_total": 291
+  }
 }

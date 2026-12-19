@@ -1,0 +1,18 @@
+# Staging 62A — nghiệm thu hai tài khoản
+
+**Chưa xác nhận staging hosted.** Quy trình này chỉ dành cho dự án Supabase staging cô lập, có thể hủy. Không dùng cơ sở dữ liệu Production, dữ liệu người thật, khóa từ môi trường khác hoặc hộp thư của người dùng.
+
+## Chuẩn bị
+
+1. Tạo hoặc xác nhận dự án staging riêng, kiểm tra mã dự án với Technical Lead và đối chiếu bản sao dự phòng. Kiểm tra lịch sử 041, 046, 047 theo [thứ tự migration](MIGRATION_ORDER.md). Chỉ dùng mã đã review để chạy workflow có secrets. Bảo vệ GitHub Environment `staging` bằng giới hạn nhánh và duyệt trước khi chạy.
+2. Cấu hình secrets hiện có `STAGING_PROJECT_REF`, `STAGING_DATABASE_URL` (TLS, cổng 5432), `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` trong Environment. Chạy thủ công **Dong Xuyen staging acceptance** với `target_confirmation=dong-xuyen-staging`, `expected_project_ref` trùng mã đã xác nhận, giữ cả hai lựa chọn boolean ở false. Kiểm tra dry-run. Không reset dự án hosted.
+3. Giữ đăng ký đóng khi nâng cấp. Sau duyệt kế hoạch, đặt riêng `apply_migrations=true` để chạy migration và 29 tệp SQL. Kiểm tra từng mục của `dx_platform_release_status()`, gồm hai ghế Admin đã cấp theo quy trình được duyệt. Không chép logic cấp ghế từ fixture CI sang staging. Readiness có thể bị chặn khi thiếu ghế.
+4. Trong Supabase Auth, bật xác nhận email và **Before User Created** bằng PostgreSQL function `public.dx_before_user_created`. Kiểm tra Site URL, allowlist callback, SMTP thử, thời hạn OTP và chính sách mật khẩu. Đối chiếu cấu hình server, client cùng dự án. Giá trị `registration_hook_grants=true` không xác nhận hook đã được bật. Mở đăng ký thử có kiểm soát, xác minh ngoài Gmail bị từ chối, Gmail cần xác thực và tài khoản cũ vẫn đăng nhập được.
+5. Chuẩn bị hai tài khoản Member riêng, địa chỉ Gmail thử thuộc quyền kiểm soát của nhóm, email đã xác minh, mật khẩu riêng 12–128 ký tự. Không dùng Admin cho kịch bản này. Cấu hình `STAGING_SUPABASE_ANON_KEY` (publishable hoặc JWT anon của cùng dự án), `STAGING_TEST_EMAIL_A`, `STAGING_TEST_PASSWORD_A`, `STAGING_TEST_EMAIL_B`, `STAGING_TEST_PASSWORD_B`. Tuyệt đối không dùng service role. Không dán giá trị vào issue, commit, chat hay lệnh.
+6. Chạy lại workflow với `browser_accounts=true`, `apply_migrations=false`. Bước `npm run test:browser:staging` khởi động Next cục bộ trên loopback, đăng nhập qua hai ngữ cảnh Chromium, kiểm tra hai hồ sơ khác nhau và cả hai tuyến thông báo. Không thu hồi phiên hoặc gán quyền trên staging. Cần xác minh độc lập cấu hình bản triển khai trên hostname thật, gồm OAuth/redirect nếu dùng, cookie, TLS, SMTP và Realtime. Ghi lại SHA, run và kết quả, không lưu HAR hoặc cookie. Sau thử nghiệm, đóng phiên và xoay thông tin tài khoản thử.
+
+## Giới hạn của bằng chứng CI
+
+- Workflow **Platform quality gates** tự tạo stack Supabase CLI trên GitHub-hosted runner. `npm run test:isolated -- --disposable` chỉ chạy khi Auth trống, API là loopback cổng 54321 và DB trực tiếp cổng 54322. Bộ này tạo dữ liệu có commit, chạy tranh chấp giao dịch, duyệt email trong Mailpit và thử thu hồi. Hủy stack cùng runner sau khi chạy. Không truyền URL DB hay tài khoản staging vào bước này.
+- Bộ SQL xác minh cả hai ghế Admin bằng giao dịch rollback. Khâu Realtime dùng một tài khoản Admin thử trong stack trống và một Member. Xác nhận việc lọc bản ghi sau thu hồi có giới hạn thời gian quan sát. Không suy ra socket bị ngắt hoặc mọi JWT bị vô hiệu hóa ngay ở mọi dịch vụ.
+- `scripts/browser-local.mjs` kiểm tra bản dựng production chạy **cục bộ**, không có cấu hình Auth, tại `http://127.0.0.1:3124`. Dùng `npm run build`, `npm start -- -H 127.0.0.1 -p 3124` rồi chạy `node scripts/browser-local.mjs` từ terminal khác. Đặt `CHROMIUM_PATH` nếu trình duyệt không ở `/usr/bin/chromium`.
