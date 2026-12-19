@@ -37,7 +37,7 @@ export default async function Login({
   return (
     <main className="dx-login">
       <section className="dx-login-art">
-        <img src="/pear-blossom.svg" alt="" />
+        <img src="/pear-blossom.svg" alt="" width={230} height={230} decoding="async" />
         <p lang="zh-Hans">东川 · 梨花</p>
         <h2>Chào mừng trở về.</h2>
         <p>Một không gian, nhiều câu chuyện.</p>

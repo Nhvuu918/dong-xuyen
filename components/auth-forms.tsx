@@ -1,39 +1,11 @@
 'use client';
 
-import { useId, useState } from 'react';
-import { useFormStatus } from 'react-dom';
+import { type KeyboardEvent, useId, useRef, useState } from 'react';
 import NavIcon from '../app/frontend-icons';
+import { SubmitButton } from './submit-button';
 
 export type ServerFormAction = (formData: FormData) => void | Promise<void>;
 export type AuthMode = 'login' | 'signup';
-
-function SubmitButton({
-  label,
-  pendingLabel = 'Đang xử lý…',
-  name,
-  value,
-  className,
-}: {
-  label: string;
-  pendingLabel?: string;
-  name?: string;
-  value?: string;
-  className?: string;
-}) {
-  const { pending } = useFormStatus();
-  return (
-    <button
-      type="submit"
-      name={name}
-      value={value}
-      disabled={pending}
-      aria-disabled={pending}
-      className={className}
-    >
-      {pending ? pendingLabel : label}
-    </button>
-  );
-}
 
 function PasswordField({
   label,
@@ -42,6 +14,9 @@ function PasswordField({
   minLength,
   maxLength = 128,
   placeholder,
+  value,
+  onValueChange,
+  ariaInvalid,
 }: {
   label: string;
   name: string;
@@ -49,6 +24,9 @@ function PasswordField({
   minLength: number;
   maxLength?: number;
   placeholder?: string;
+  value?: string;
+  onValueChange?: (next: string) => void;
+  ariaInvalid?: boolean;
 }) {
   const [visible, setVisible] = useState(false);
   const inputId = useId();
@@ -66,6 +44,9 @@ function PasswordField({
           minLength={minLength}
           maxLength={maxLength}
           placeholder={placeholder}
+          value={value}
+          onChange={onValueChange ? (event) => onValueChange(event.target.value) : undefined}
+          aria-invalid={ariaInvalid}
         />
         <button
           type="button"
@@ -90,6 +71,8 @@ export function LoginForm({
 }) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState('');
+  const loginTabRef = useRef<HTMLButtonElement>(null);
+  const signupTabRef = useRef<HTMLButtonElement>(null);
   const baseId = useId();
   const loginTabId = `${baseId}-tab-login`;
   const signupTabId = `${baseId}-tab-signup`;
@@ -97,28 +80,50 @@ export function LoginForm({
   const emailId = `${baseId}-email`;
   const isSignup = mode === 'signup';
 
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    let nextMode: AuthMode | null = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      nextMode = isSignup ? 'login' : 'signup';
+    } else if (event.key === 'Home') {
+      nextMode = 'login';
+    } else if (event.key === 'End') {
+      nextMode = 'signup';
+    }
+    if (!nextMode) return;
+    event.preventDefault();
+    setMode(nextMode);
+    if (nextMode === 'login') loginTabRef.current?.focus();
+    else signupTabRef.current?.focus();
+  }
+
   return (
     <div className="dx-auth-tabs-wrap">
       <div className="dx-auth-tabs" role="tablist" aria-label="Chọn hình thức xác thực">
         <button
+          ref={loginTabRef}
           type="button"
           role="tab"
           id={loginTabId}
           aria-selected={!isSignup}
           aria-controls={panelId}
+          tabIndex={!isSignup ? 0 : -1}
           className={!isSignup ? 'dx-auth-tab is-active' : 'dx-auth-tab'}
           onClick={() => setMode('login')}
+          onKeyDown={handleTabKeyDown}
         >
           Đăng nhập
         </button>
         <button
+          ref={signupTabRef}
           type="button"
           role="tab"
           id={signupTabId}
           aria-selected={isSignup}
           aria-controls={panelId}
+          tabIndex={isSignup ? 0 : -1}
           className={isSignup ? 'dx-auth-tab is-active' : 'dx-auth-tab'}
           onClick={() => setMode('signup')}
+          onKeyDown={handleTabKeyDown}
         >
           Đăng ký Gmail
         </button>
@@ -166,9 +171,11 @@ export function LoginForm({
         <SubmitButton
           name="mode"
           value={mode}
-          label={isSignup ? 'Đăng ký bằng Gmail' : 'Đăng nhập'}
+          pendingText="Đang xử lý…"
           className="dx-auth-submit"
-        />
+        >
+          {isSignup ? 'Đăng ký bằng Gmail' : 'Đăng nhập'}
+        </SubmitButton>
       </form>
     </div>
   );
@@ -191,12 +198,18 @@ export function ForgotPasswordForm({ action }: { action: ServerFormAction }) {
           placeholder="tenban@example.com"
         />
       </div>
-      <SubmitButton label="Gửi hướng dẫn đặt lại mật khẩu" className="dx-auth-submit" />
+      <SubmitButton pendingText="Đang gửi…" className="dx-auth-submit">
+        Gửi hướng dẫn đặt lại mật khẩu
+      </SubmitButton>
     </form>
   );
 }
 
 export function UpdatePasswordForm({ action }: { action: ServerFormAction }) {
+  const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const mismatch = confirmation.length > 0 && password !== confirmation;
+
   return (
     <form action={action} className="auth-form">
       <PasswordField
@@ -206,6 +219,8 @@ export function UpdatePasswordForm({ action }: { action: ServerFormAction }) {
         minLength={12}
         maxLength={128}
         placeholder="Tối thiểu 12 ký tự"
+        value={password}
+        onValueChange={setPassword}
       />
       <PasswordField
         label="Nhập lại mật khẩu"
@@ -214,8 +229,18 @@ export function UpdatePasswordForm({ action }: { action: ServerFormAction }) {
         minLength={12}
         maxLength={128}
         placeholder="Nhập lại mật khẩu mới"
+        value={confirmation}
+        onValueChange={setConfirmation}
+        ariaInvalid={mismatch || undefined}
       />
-      <SubmitButton label="Cập nhật mật khẩu" className="dx-auth-submit" />
+      {mismatch && (
+        <p className="dx-auth-alert" role="status" aria-live="polite">
+          Mật khẩu nhập lại chưa khớp với mật khẩu mới.
+        </p>
+      )}
+      <SubmitButton pendingText="Đang cập nhật…" className="dx-auth-submit">
+        Cập nhật mật khẩu
+      </SubmitButton>
     </form>
   );
 }
