@@ -5,6 +5,7 @@ Codex làm việc trên `integration/62h-engineering-automation` từ `44bfc0932
 - Studio từ chối quyết định duyệt sản phẩm thiếu hoặc mâu thuẫn, kiểm tra kết quả cập nhật người bán và sản phẩm, phân biệt phần thưởng 0 với dữ liệu trống. Năm ca hồi quy thất bại trên mã cũ.
 - CI cô lập kiểm tra rollback 051 → 050 → 051 trước khi tạo tài khoản thử, quyền ghi thông báo, DM, quyền Admin và thử lại giao dịch sau khi phiên hết hạn. Không thêm migration, giữ hợp đồng RPC và hai quyết định P3.
 - `npm run verify:release:strict` kiểm tra SHA-256, mẫu thông tin xác thực, manifest, 51 migration, 45 rollback và danh sách 32 tệp SQL. Xem [bàn giao](CODEX_TAKEOVER_HANDOFF.md) và [bản nháp](RELEASE_NOTES.md).
+- Workflow quality chạy trên mọi PR và merge queue, trên push vào main, integration/62, backend/62 và tag. Giữ cả hai job, hủy lượt PR cũ, dùng cache npm theo lockfile đã commit. Checkout bỏ lưu thông tin xác thực. Gate Production chỉ chạy thủ công từ main.
 - GitHub đã bật native auto-merge và ruleset `protect-main` với hai job bắt buộc. Hosted staging và drill trên staging còn **BLOCKED**. Không phát hành, không gắn tag.
 
 # Iteration 62G Prep & PR #6 Integrated Baseline · 3.0.0-alpha.63 · 051

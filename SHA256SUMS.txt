@@ -8,14 +8,14 @@
 7350dee1e4fc3e02c972c968976c5f191b3efdd55013af41175a27107bb58602  ./.codex/agents/dx_game.toml
 847be3065f8170960b6fe141324df81b5c9b614b86e4dc35df165db8ba3f660c  ./.codex/agents/dx_review.toml
 2a452bafb5c59892a47f39a462ce75f2d5265e3b46cf5aef213416484720f87d  ./.env.example
-dc6a9871cafb77b95a9d78feb13d35a76bf5f0d2ebc38181f10c84b61240a53b  ./.github/workflows/quality.yml
+48c5b17f4d1922ffec605ea24b6c07db128e97a4f5d1b6655c2373fda12915f1  ./.github/workflows/quality.yml
 ce49610f297b0e5992b38dc31765b734c587bb92e479cfb1672f994fb139f164  ./.github/workflows/staging-acceptance.yml
 84cc434f50c0e3ed585cb8bec10ea1c68bba08a8d5b146044870ed6fe8d93869  ./.gitignore
 177d20030d4dcc37eae9ef92865ec54dadce60e8f19e9a34a5d4f37502195a36  ./.nvmrc
 33172f426e2218b0096c8ff3ca7226ded75ec33b5852ae6f6c40e8b2aa49cc45  ./AGENTS.md
 65b314934adc15a189dce7d0f0c1ec6d6cc86d1acab50d47ce47f21570f4ddaa  ./BACKEND_HANDOVER_62A.md
 62fcebbf258026135c9c713d2e3b8abdb5a2f7c898a8037ca2d7e58ac847fbeb  ./CHANGELOG.md
-9b181e8ec2a93c1b7cc74e6c9821ceeb66d378fb7f3de943149a0eef313d45f2  ./CHECKPOINT.md
+52102c0531acb8c9b6a2e9b7a420563393092063dd42c9cc42d333ae5a495b6b  ./CHECKPOINT.md
 9a7d13d7fc8adf5c37faf854ab2a5b926d992c04e13f72d1325f549a5e99bc33  ./CODEX_TAKEOVER_HANDOFF.md
 73b9ded2b0e4036025626cb4dda257aa75341f6dd149c4717dae495e33f33c9e  ./FRONTEND_BACKEND_INTEGRATION_62.md
 e911ec8dead87e23d2d9e3281e3d1b77f6338130cd4c3df6b2963a721c05ab83  ./FRONTEND_CHECKPOINT_61A.md
@@ -563,7 +563,7 @@ b3ce436bc59aacc9a72133953c5681016c17706290e0167b1bbc185561cd2d93  ./tests/integr
 1d863f446803cc81faf9ce5bac35b83689ee7c4f8e5692cc7550b69cc6121893  ./tests/profile-badge-equipment.test.mjs
 62fcd6631d0d0d08302fd6aed6a1a301def6e0f318c87e905f71e62cb14af4a5  ./tests/registration-email.test.mjs
 4143e026d4d988f9b3e8f82b2f0cc907af9885f26afe4e5ae4dc1f4c30bcded5  ./tests/release-inventory.test.mjs
-f71f206fa315322eb46b692e6675ef54d0fe3dd998b31599a3a6415f5f1bef9f  ./tests/release-operations.test.mjs
+73f66ea857d4d9269d3d395f1397a5c9caa4fdabafcbf5a4c326051669d53e51  ./tests/release-operations.test.mjs
 92a724849a2179ce1c3b3d40fd39e416f4ebbb4862b592581fac881ea0047f6a  ./tests/rpc-bindings.test.mjs
 e06363abb174ea351dfb44c0926d4c7a126b84a75fe18cef507dba5c7d3f5faa  ./tests/social-graph.test.mjs
 c7c73b3b3b0dc3ecb9095b613bc6154299aab39c38c2f570c0cab6eaa71b584e  ./tests/staging-sql-runner.test.mjs
