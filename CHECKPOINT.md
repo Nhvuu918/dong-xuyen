@@ -1,6 +1,6 @@
 # Iteration 62H · 3.0.0-alpha.63 · migration 051
 
-Codex làm việc trên `integration/62h-engineering-automation` từ `44bfc09320b46ba097e952d36ec42b0983390719` của [PR #7](https://github.com/Nhvuu918/dong-xuyen/pull/7). Base tích hợp là `integration/62` tại `602b761f7c195f33fb726127f2ece8b6d180325f`. Chờ Anti tích hợp #7 trước 62H. Các mục 62G trở xuống là lịch sử.
+Codex làm việc trên `integration/62h-engineering-automation` từ `44bfc09320b46ba097e952d36ec42b0983390719` của [PR #7](https://github.com/Nhvuu918/dong-xuyen/pull/7). Base tích hợp là `integration/62` tại `602b761f7c195f33fb726127f2ece8b6d180325f`. Đã đồng bộ 62H với merge commit `fcc8f1f45526245479526e38f006210163c88a34` của #7 sau khi [CI tích hợp 62G](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50441385078) đạt cả hai job. Các mục 62G trở xuống là lịch sử.
 
 - Studio từ chối quyết định duyệt sản phẩm thiếu hoặc mâu thuẫn, kiểm tra kết quả cập nhật người bán và sản phẩm, phân biệt phần thưởng 0 với dữ liệu trống. Năm ca hồi quy thất bại trên mã cũ.
 - CI cô lập kiểm tra rollback 051 → 050 → 051 trước khi tạo tài khoản thử, quyền ghi thông báo, DM, quyền Admin và thử lại giao dịch sau khi phiên hết hạn. Không thêm migration, giữ hợp đồng RPC và hai quyết định P3.
