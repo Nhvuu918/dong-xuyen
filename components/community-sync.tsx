@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { syncLabel, createChatLink } from '../lib/chat-sync';
+import { SESSION_ENDED_EVENT } from '../lib/client-privacy';
 import { useRouter } from 'next/navigation';
 import { communityBrowserClient } from '../lib/supabase-browser';
 
@@ -72,6 +73,16 @@ export default function CommunitySync({
       ticks++;
       if (!live || ticks % 3 === 0) refresh();
     }, 15000);
+    const handleSessionEnded = () => {
+      stopped = true;
+      live = false;
+      window.clearInterval(timer);
+      window.clearTimeout(pending);
+      link.stop();
+      void client.removeAllChannels().catch(() => {});
+      setStatus('Phiên đã kết thúc');
+    };
+    window.addEventListener(SESSION_ENDED_EVENT, handleSessionEnded);
     window.addEventListener('pageshow', refresh);
     window.addEventListener('focus', refresh);
     window.addEventListener('online', network);
@@ -81,6 +92,7 @@ export default function CommunitySync({
       stopped = true;
       window.clearInterval(timer);
       window.clearTimeout(pending);
+      window.removeEventListener(SESSION_ENDED_EVENT, handleSessionEnded);
       window.removeEventListener('pageshow', refresh);
       window.removeEventListener('focus', refresh);
       window.removeEventListener('online', network);

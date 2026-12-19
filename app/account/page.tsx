@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { logout } from '../login/actions';
 import { saveProfile } from './actions';
 import ProfileMediaPicker from '../../components/profile-media-picker';
+import { ClearPrivateStateOnMount, SignOutAllControl } from '../../components/sign-out-all-button';
 import { SubNav } from '../../components/sub-nav';
 import { SubmitButton } from '../../components/submit-button';
 import {
@@ -43,6 +44,7 @@ export default async function Account({
   if (session.error || session.data !== true) {
     return (
       <main>
+        {!session.error && session.data === false && <ClearPrivateStateOnMount />}
         <Link href="/">Trang chủ</Link>
         <section className="panel" style={{ maxWidth: 860, marginInline: 'auto' }}>
           <h1>Phiên không khả dụng</h1>
@@ -228,11 +230,25 @@ export default async function Account({
             </section>
           </>
         )}
-        <form action={logout} style={{ marginTop: 18 }}>
-          <SubmitButton className="button-subtle" pendingText="Đang đăng xuất…">
-            Đăng xuất
-          </SubmitButton>
-        </form>
+        <section
+          aria-label="Phiên đăng nhập và bảo mật"
+          style={{
+            marginTop: 24,
+            padding: 16,
+            borderRadius: 14,
+            border: '1px solid var(--dx-line)',
+            display: 'grid',
+            gap: 12,
+          }}
+        >
+          <h2>Phiên đăng nhập</h2>
+          <form action={logout}>
+            <SubmitButton className="button-subtle" pendingText="Đang đăng xuất…">
+              Đăng xuất
+            </SubmitButton>
+          </form>
+          <SignOutAllControl />
+        </section>
       </section>
     </main>
   );

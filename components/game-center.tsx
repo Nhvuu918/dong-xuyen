@@ -142,6 +142,7 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
               !current || result.room.version >= current.version ? (result.room as Room) : current,
             );
           } else if (result.error === 'auth') {
+            window.clearInterval(timer);
             setConnectionState('auth_expired');
             setPollError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
           } else if (result.error === 'invalid_room' || result.error === 'load_failed') {

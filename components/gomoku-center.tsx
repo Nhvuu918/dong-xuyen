@@ -104,6 +104,7 @@ export default function GomokuCenter({ enabled, userId, openRooms, history, ques
             setPollError('');
             setRoom((current) => (!current || result.room.version >= current.version ? (result.room as Room) : current));
           } else if (result.error === 'auth') {
+            window.clearInterval(timer);
             setConnectionState('auth_expired');
             setPollError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
           } else if (result.error === 'invalid_room' || result.error === 'load_failed') {
