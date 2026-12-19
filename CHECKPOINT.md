@@ -1,3 +1,24 @@
+# Iteration 62F UI/UX, Responsive & Visual Quality Polish · 3.0.0-alpha.63 · 051
+
+Nhánh `integration/62f-ui-ux-polish` từ `integration/62e-security-performance` (`0c74efaabd2744f41e4100d7b6fda7f00e4e1648`). Không đổi DB schema, migration level (`51`), runtime version (`3.0.0-alpha.63`), RPC contracts hay business rules. Không merge `main`, không deploy Production, không mở Iteration 63.
+
+- **Chrome automated UI audit (`scripts/ui-audit-62f.mjs`):** **13 trang × 4 viewport (`320`, `390`, `768`, `1440`) = 52 lượt render** + **6 bảng màu (`pear`, `ink`, `rose`, `tea`, `lavender`, `mono`) × sáng/tối = 12 phép đo tương phản**:
+  - Trước sửa: phát hiện **5 lỗi thực tế** (`OVERFLOW [320px] /account: +63px`, `OVERFLOW + CLIP [320px] /members/[id]: +14px`, `TOUCH_TARGET [390px] /notifications: 32px`, `TOUCH_TARGET [390px] /games: 35px`).
+  - Sau sửa: **0 overflow, 0 clip, 0 input thiếu label, 0 touch target nhỏ** ở toàn bộ 13 trang; tương phản thấp nhất across 12 theme combinations: `body = 13.26:1`, `panel = 14.37:1`, `button = 7.94:1` (tất cả vượt WCAG AA 4.5:1; phạm vi kiểm tra tự động chỉ bao phủ các phần tử chính trên `/community` và kiểm tra label/focus/reduced-motion — không tuyên bố chứng nhận WCAG toàn website).
+- **Sửa lỗi đã thực hiện:**
+  - [app/globals.css](app/globals.css): `.auth-form/.auth-form label/.profile-media-picker/.profile-media-picker>div/.profile-upload` đặt `min-width: 0; max-width: 100%` + style gọn cho `input[type="file"]` (hết tràn `+63px` trên `320px` tại `/account`); `.member-result, .friend-row` hỗ trợ `flex-wrap: wrap` + `flex: 1 1 140px` cho tên dài; sửa cascade touch target `.notification-actions button` (`32px → 40px`, `44px` trên `<=620px`) và `.game-leaderboard-tabs button` (`34px → 40px`, `44px` trên `<=620px`).
+  - [app/wall.css](app/wall.css): ràng buộc `width: 100%; max-width: 100%; min-width: 0` cho `.wall input[type="file"]` và `.wall-media-picker`/`.wall-media-label`/`.wall-tools` (hết tràn & clip `+14px` tại `/members/[id]` trên `320px`).
+  - [app/account/page.tsx](app/account/page.tsx): thêm `overflowWrap: 'anywhere'` cho email dài và dùng token chuẩn `var(--border)` + `minWidth: 0`.
+- **Chẩn đoán screenshots (lưu tạm ở `/tmp`, không commit):** `/tmp/dx-ui62f-community-320.png`, `/tmp/dx-ui62f-map-320.png`, `/tmp/dx-ui62f-audit-1440.png`.
+- **Nhiệm vụ còn lại cho 62G (Release Engineering & Deployment Readiness):**
+  1. Thiết lập GitHub Environment `staging` & secrets thực tế (`STAGING_PROJECT_REF`, `STAGING_DATABASE_URL`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `STAGING_SUPABASE_ANON_KEY`, tài khoản thử A/B).
+  2. Chạy workflow `Dong Xuyen staging acceptance` (`apply_migrations=true` cho `001–051`, sau đó `browser_accounts=true`).
+  3. Bật Auth hook `dx_before_user_created`, SMTP và cấp đúng 2 ghế Admin ngang quyền trên staging.
+  4. Chạy drill rollback `051 → 050` trên staging cô lập (hoặc xác nhận lại log rollback từ CI/PG15).
+  5. Chốt tag/release note khi tách `runtime_version` (`3.0.0-alpha.63`) khỏi `engineering_iteration` (`62`) và trình chủ dự án duyệt merge `integration/62 → main`.
+
+## Lịch sử 62E Security, Performance & Database Hardening
+
 # Iteration 62E Security, Performance & Database Hardening · 3.0.0-alpha.63 · 051
 
 Nhánh `integration/62e-security-performance` từ `integration/62d-acceptance` (`bc2320569c2564cad76328b8696d34ef055b5ec2`, CI [run 50433657306](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50433657306) **PASS**). Giữ nguyên `runtime_version: 3.0.0-alpha.63`, `engineering_iteration: 62`, nâng `migration_level` lên `51`. Không merge `main`, không deploy Production, không mở Iteration 63.

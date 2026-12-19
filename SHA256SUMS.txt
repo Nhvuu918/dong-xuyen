@@ -15,7 +15,7 @@ ce49610f297b0e5992b38dc31765b734c587bb92e479cfb1672f994fb139f164  ./.github/work
 33172f426e2218b0096c8ff3ca7226ded75ec33b5852ae6f6c40e8b2aa49cc45  ./AGENTS.md
 65b314934adc15a189dce7d0f0c1ec6d6cc86d1acab50d47ce47f21570f4ddaa  ./BACKEND_HANDOVER_62A.md
 62fcebbf258026135c9c713d2e3b8abdb5a2f7c898a8037ca2d7e58ac847fbeb  ./CHANGELOG.md
-7b54c163620f6a5cf56c8f7243a0c22c564fcb48a9d35a12ab460b29157090ef  ./CHECKPOINT.md
+f44e1225af6cf3c0149185da816c6b012ca4e2452316f7db450a610def85eac2  ./CHECKPOINT.md
 0d9cd6dd2bdddced4bb0b3635873c858c016ef215a19f822eaf6a268ee8b5991  ./CODEX_TAKEOVER_HANDOFF.md
 73b9ded2b0e4036025626cb4dda257aa75341f6dd149c4717dae495e33f33c9e  ./FRONTEND_BACKEND_INTEGRATION_62.md
 e911ec8dead87e23d2d9e3281e3d1b77f6338130cd4c3df6b2963a721c05ab83  ./FRONTEND_CHECKPOINT_61A.md
@@ -30,12 +30,12 @@ f1bc3f49560ac55fe02e7a71728dc8e46278d1ad7efff1e39538857f83065371  ./MIGRATION_OR
 ffebfbf38698771dc8bcdbccf439c067bbd52cb92745a011036d000b22c9b073  ./QA_ITERATION_61C.md
 f2ef71162c6ad12c2e45b72b243d48fdb320d8c597c3110a8deb82cf391959f6  ./QA_ITERATION_62A.md
 fd8c32d17645ed36665690d25bacad1c3dc964f6f594299cf8723b4641419a89  ./README.md
-1d62b5059e96cd09dc9e2943bd1ecd7a6b61b00042417ec036a616451763ac51  ./RELEASE_MANIFEST.json
+db924a43f06de91de0d07931ee2f74d46c8ab2d41a4440cb79b46530ff01024a  ./RELEASE_MANIFEST.json
 430693529d4790208b528cf135c7047dafcf52b3a8aaa8423a3d50443867c3ba  ./RELEASE_NOTES.md
 30aa97f3f35f46185b64ed8faa012f4478da0d97457f0ccfffec00468a7b7465  ./STAGING_62A.md
 482ea1ba1653d5d2c6a1e34d4cbea07bcde5a76987fb7bc7e89ec4265ee645a0  ./STAGING_READINESS_62C.md
 d4397e18b01d8df5ad085519b0e47f5d88307ab0baa820ce0864830b07d4e3d3  ./app/account/actions.ts
-3d4061f0073de881ed6120c96314ac9584dd49b2eb5fc01ce318a5ffe6b2400a  ./app/account/page.tsx
+b4c3ced193993ffc5b3efedc3583e86bd4dca333b76e4f6e10a02ce386c11256  ./app/account/page.tsx
 c8b17df0603d051d34b7fa569a5fbc587c0de26d37b4a0587633e68ecbb9d2e3  ./app/api/account/sign-out-all/route.ts
 bc576bf5ca003ad740066370b14266a0cb0ba0af009e81d8b9fa17a47bea3229  ./app/api/health/route.ts
 ae94076a58ee808c85459c5be6fc82e21eb37795d4a7999e1737d717f42b1972  ./app/api/profile/media/route.ts
@@ -67,7 +67,7 @@ ece0db43b388914cd451f1450f7c215232cbfdf5e6f8d4bf60d85dffcda59333  ./app/frontend
 1a8c0c809c9f6619acbb9a9e2afde9211010b5c9e29c2bd39f3cad3589cb8c90  ./app/games/loading.tsx
 c3613caff47880748afe121f59f423a1c7376c9875920ae629b6ece5de390336  ./app/games/page.tsx
 2483a24440f8e931b0d746b115a24ff00b19f5f4ca4c95090f50b0df988071df  ./app/global-error.tsx
-bd6872c5b3a8c970ff21bab8793f9cae272a5eb224ff48fce192e0a01816c6b5  ./app/globals.css
+6d9ae5845d2d5b030d266f720002916320b26974e3b59f2f114d3d05acb75113  ./app/globals.css
 ad91b10ebfc8079142b0214dec1f47c9332b38b1da58cd676e352d2d8f4cf4c4  ./app/home.tsx
 f27399c0330040cdbf8804e95b31c512cc80db8fc129f16a3561699732ff306c  ./app/layout.tsx
 e5a2d069568d0237f034ecee85e2b61ea5d5e789baf367b054983494b7da55a8  ./app/loading.tsx
@@ -110,7 +110,7 @@ dd64a839d524598c643f73327c402dcd7b55961560886631d2a1ddf49e08004c  ./app/studio/n
 be82ce176b3b38f612944279bda17ae869e48c3ecab8b5c42a9c2a565ca1781f  ./app/studio/page.tsx
 8171fa99d463aa4cd9a1e71c447495b0a574de450be3348c94dc01427b9f4968  ./app/studio/store/page.tsx
 6729dd405ff9717cdedea263d2d366f86932a4dc6728b305d568723a6e624eb3  ./app/tokens.css
-78a4c9608162c7d696f479f734081639d6ac1e60a73d0f93ed778399907ed66e  ./app/wall.css
+6550e11a5754857bd004eaeb805afdc23303e1440ab83c3fffefe3fe303959fa  ./app/wall.css
 c56e529b8afd33d62000a43712394dc42be48de9a51586090289e7c8ec80fe30  ./archive/iteration-44/QA_ITERATION_43.md
 e45163282ea44f8fbfb0925d048d8c7428cf9c207bd04b7786fb7ab8fa36932b  ./archive/iteration-44/QA_ITERATION_44.md
 5e54e518bb86ff6225ff007a8797fa6f0ffc6e51689680ac5c2147ea83f4c4de  ./archive/iteration-45/QA_ITERATION_45.md
@@ -383,6 +383,7 @@ d6683179674cc1ec8749dcbd73eb259a469945e98c25e318277ab46eb67ee18a  ./scripts/run-
 6a9ad19864cdb7aae7099a7c971b95e6f82588dc2ca1ab537224f6059981863c  ./scripts/scan-ts-syntax.mjs
 d4d9acdc294dbcef8dcf1e2762edcf00c4f0c720b8d8054c5f67b9c4e3079690  ./scripts/smoke-pglite.mjs
 b17f485546fb49486ad8ed7e7986168bae2e7b608f033983b2101becfaf7fe68  ./scripts/test-isolated.mjs
+64c30b6ec077bcc53115fc46d823255d1934ceb239d0a67535b8572bb2a97d90  ./scripts/ui-audit-62f.mjs
 5e9298428a82a65878abc575c3ab1dde6b5eb0a9d7b964cd16b23a182605d746  ./scripts/verify-release.mjs
 285b38ee75024ebb0823a9940c9031d50246531b990269affe3f5719ed7bfd4d  ./scripts/verify-staging-dispatch.mjs
 0f12f4436305a935ec7825595eef8f25ef235e2a4256d8e37c09cc957d518bc4  ./scripts/verify-staging-target.mjs
@@ -545,6 +546,7 @@ e3a0fd8caff6aa17c540b0ad5d4babb4a4d498916159a0c10c8349ac46d085aa  ./tests/image-
 81c6050553a25305197c22d459afae35ba894fba66b8ce1c33a92550fa22ccd8  ./tests/integration-62c.test.mjs
 f1616f6513cf5bb2d5751e0c2935572ed106d8f4032997cf088be8523b163cab  ./tests/integration-62d.test.mjs
 89ec27152eaf159de9623d8d898c21369a512cd7043c8dc735876d949a10117b  ./tests/integration-62e.test.mjs
+e6260e63e98a768ba47018c55a9ade5fc940de66c450683a379004f4d6e23ec6  ./tests/integration-62f.test.mjs
 e827cd74776df1bebe694780dec5b0308324ae91494bf9cd7c8a1781cc2cd1df  ./tests/integration/browser-accounts.mjs
 62e15395a9bb4d0de5617b7eeb28ae203da6c1e02b577313d38e759ca51e567d  ./tests/integration/game-economy.mjs
 394f1b05c613ccda9ea2fe6ae5a407e47571f654944dffe40ea6e0d8c38ee435  ./tests/integration/isolated-auth.mjs

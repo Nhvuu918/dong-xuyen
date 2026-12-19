@@ -13,14 +13,15 @@
 .wall-body{white-space:pre-wrap;line-height:1.8;margin:18px 0}
 .wall-media{margin:12px 0 6px}
 .wall-media img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;border-radius:12px;border:1px solid var(--border);background:var(--bg)}
-.wall-media-picker{display:grid;gap:8px}
-.wall-media-label{display:grid;gap:6px;font-size:.9rem;color:var(--muted)}
+.wall-media-picker{display:grid;gap:8px;min-width:0;max-width:100%}
+.wall-media-label{display:grid;gap:6px;font-size:.9rem;color:var(--muted);min-width:0;max-width:100%}
+.wall-media-label input[type="file"],.wall input[type="file"]{width:100%;max-width:100%;min-width:0}
 .wall-media-preview{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .wall-media-preview img{width:auto;height:auto;max-width:180px;max-height:130px;object-fit:cover;border-radius:10px;border:1px solid var(--border)}
 .wall-focus-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:.9rem}
 .wall textarea,.wall select{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--text);font:inherit}
 .wall textarea{width:100%;resize:vertical;min-width:0;line-height:1.55}
-.wall-tools,.wall-remove{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.wall-tools,.wall-remove{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between;min-width:0}
 .wall .wall-remove{border-top:1px dashed var(--border);margin-top:16px;padding-top:14px}
 .wall-remove input{width:auto;min-height:0}
 .wall-remove button{background:var(--danger);color:var(--on-primary)}

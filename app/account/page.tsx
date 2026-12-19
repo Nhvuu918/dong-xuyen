@@ -121,7 +121,7 @@ export default async function Account({
             </Link>
           </div>
         </div>
-        <p>{user.email}</p>
+        <p style={{ overflowWrap: 'anywhere' }}>{user.email}</p>
         {!admin.error && admin.data === true && (
           <p>
             <Link href="/studio">Đông Xuyên Studio</Link>
@@ -170,9 +170,10 @@ export default async function Account({
                 marginTop: 24,
                 padding: 16,
                 borderRadius: 14,
-                border: '1px solid var(--dx-line)',
+                border: '1px solid var(--border)',
                 display: 'grid',
                 gap: 10,
+                minWidth: 0,
               }}
             >
               <h2>Trang bị hồ sơ</h2>
@@ -236,9 +237,10 @@ export default async function Account({
             marginTop: 24,
             padding: 16,
             borderRadius: 14,
-            border: '1px solid var(--dx-line)',
+            border: '1px solid var(--border)',
             display: 'grid',
             gap: 12,
+            minWidth: 0,
           }}
         >
           <h2>Phiên đăng nhập</h2>
