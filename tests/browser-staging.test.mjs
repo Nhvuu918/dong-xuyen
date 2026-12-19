@@ -31,10 +31,11 @@ test('staging browser rejects server keys, malformed keys and legacy keys from a
 
 test('staging preflight checks the selected release without sending user credentials', async () => {
   const config = stagingBrowserInputs(input);
-  const release = { RELEASE_VERSION: 'expected', RELEASE_MIGRATION_LEVEL: 50 };
+  const release = { RELEASE_VERSION: 'expected', RELEASE_MIGRATION_LEVEL: 51 };
   const checks = { admin_slots:true, storage_buckets:true, realtime_publication:true,
-    registration_hook_grants:true, profile_cosmetic_access:true, data_contract_access:true };
-  const status = { ready:true, version:'expected', migration_level:50, checks };
+    registration_hook_grants:true, profile_cosmetic_access:true, data_contract_access:true,
+    lint_security_hardening:true };
+  const status = { ready:true, version:'expected', migration_level:51, checks };
   const check = payload => checkStagingReadiness(config, release, async (url, options) => {
     assert.equal(url, config.api + '/rest/v1/rpc/dx_platform_release_status');
     assert.equal(options.redirect, 'error');

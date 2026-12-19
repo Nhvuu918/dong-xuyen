@@ -2,23 +2,29 @@
 
 Tài liệu nghiệm thu staging và điều kiện phát hành duy nhất cho release candidate hiện tại (`integration/62` sau PR #6: `602b761f7c195f33fb726127f2ece8b6d180325f`). Không sử dụng dữ liệu Production, tài khoản thật hoặc `service_role` key trên client.
 
-> Trạng thái hiện tại: **Hosted staging = `BLOCKED`** (GitHub Environment `staging` chưa được tạo — chỉ có `github-pages`). Chưa merge `main`, chưa deploy Production, chưa mở Iteration 63.
+> Trạng thái hiện tại: **Hosted staging = `BLOCKED`** (GitHub Environment `staging` đã tồn tại và đã khóa deployment branch policy cho `main`, `integration/62`, `integration/62g-release-readiness`, nhưng còn **0 secrets / 0 variables**; Supabase CLI chưa đăng nhập). Phát hiện thêm: GitHub API trả `main` hiện `protected: false` (`rulesets: []`). Chưa merge `main`, chưa deploy Production, chưa mở Iteration 63.
 
 ## 1. Cấu hình GitHub Environment `staging`
 
-Tạo Environment tên chính xác là `staging` trong GitHub Repository Settings (giới hạn nhánh được dispatch, khuyến nghị yêu cầu phê duyệt thủ công) và cấu hình các secrets sau (chỉ ở Environment scope, không để ở repository scope hay log):
+Environment `staging` đã được cấu hình `custom_branch_policies: true` với 3 nhánh: `main`, `integration/62`, `integration/62g-release-readiness`. Workflow `.github/workflows/staging-acceptance.yml` cần **9 secrets** (Environment scope) và **0 variables**:
 
 | Secret | Yêu cầu | Ghi chú |
 | --- | --- | --- |
-| `STAGING_PROJECT_REF` | Bắt buộc | Ref dự án Supabase staging cô lập; phải khớp `expected_project_ref` khi dispatch |
-| `STAGING_DATABASE_URL` | Bắt buộc | PostgreSQL direct/session-pooler có TLS, cổng `5432` |
-| `SUPABASE_ACCESS_TOKEN` | Bắt buộc | Scope tối thiểu cho dự án staging |
-| `SUPABASE_DB_PASSWORD` | Bắt buộc | Mật khẩu DB dự án staging |
-| `STAGING_SUPABASE_ANON_KEY` | Bắt buộc (`browser_accounts`) | Publishable / anon key cùng dự án (không dùng `service_role`) |
-| `STAGING_TEST_EMAIL_A`, `STAGING_TEST_EMAIL_B` | Bắt buộc (`browser_accounts`) | 2 tài khoản Member `@gmail.com` đã xác minh |
+| `STAGING_PROJECT_REF` | Bắt buộc | Ref dự án Supabase `dong-xuyen-staging` (20 ký tự `[a-z0-9]`); phải khớp `expected_project_ref` khi dispatch |
+| `STAGING_DATABASE_URL` | Bắt buộc | PostgreSQL direct/session-pooler có TLS, cổng `5432`, chỉ 1 query param `sslmode=require|verify-ca|verify-full` |
+| `SUPABASE_ACCESS_TOKEN` | Bắt buộc | Personal Access Token cho Management API / Supabase CLI (scope tối thiểu cho staging) |
+| `SUPABASE_DB_PASSWORD` | Bắt buộc | Mật khẩu DB dự án `dong-xuyen-staging` |
+| `STAGING_SUPABASE_ANON_KEY` | Bắt buộc (`browser_accounts`) | Publishable / anon key cùng dự án (tự động từ chối `service_role`) |
+| `STAGING_TEST_EMAIL_A`, `STAGING_TEST_EMAIL_B` | Bắt buộc (`browser_accounts`) | 2 tài khoản Member `@gmail.com` khác nhau đã xác minh |
 | `STAGING_TEST_PASSWORD_A`, `STAGING_TEST_PASSWORD_B` | Bắt buộc (`browser_accounts`) | Mật khẩu 12–128 ký tự |
 
-Biến runtime khi triển khai app staging: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `APP_ORIGIN` (HTTPS origin chính xác), và tùy chọn `SUPABASE_SERVICE_ROLE_KEY` (server-only, tuyệt đối không gắn `NEXT_PUBLIC_`).
+Biến runtime thực tế mà ứng dụng Next.js đọc (`app/`, `lib/`, `components/`, `middleware.ts`): `APP_ORIGIN` (HTTPS origin chính xác), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (không yêu cầu `SUPABASE_SERVICE_ROLE_KEY` cho runtime Next.js hiện tại).
+
+Phương án hosting HTTPS miễn phí cho staging (Next.js 15.5 SSR + Server Actions + `sharp` native):
+- **Khuyến nghị số 1: Vercel Hobby (Free, $0/tháng)** — hỗ trợ native Next.js 15.5 App Router/Middleware/`sharp`, HTTPS tự động, gắn GitHub `Nhvuu918/dong-xuyen`, region Tokyo (`hnd1`) gần Supabase Tokyo (`ap-northeast-1`). (Lưu ý: chỉ phù hợp phi thương mại/staging; rà soát plan trước Production thương mại.)
+- **Thay thế: Netlify Free** (hỗ trợ OpenNext + `sharp`) hoặc **Render Free** (ngủ sau 15 phút nhàn rỗi).
+- **Không tương thích:** GitHub Pages (chỉ static, không hỗ trợ SSR/Server Actions) và Cloudflare Workers (không hỗ trợ native `sharp`).
+- **Railway:** CLI cục bộ đã đăng nhập nhưng Free Trial hết hạn sẽ tính phí theo mức sử dụng, không ưu tiên để giữ nguyên tắc không phát sinh chi phí.
 
 ## 2. Thứ tự chạy `Dong Xuyen staging acceptance`
 
@@ -80,8 +86,10 @@ Xem chi tiết ở [MIGRATION_ORDER.md](MIGRATION_ORDER.md) và lịch sử ki�
 - [x] `typecheck`, `scan:syntax`, `test:source`, `test`, `build`, `verify:release:strict`, `SHA256SUMS.txt` PASS.
 - [x] CI `Platform quality gates` (`application-acceptance`, `database-migrations`) PASS.
 - [x] Đã xác minh không có deploy Production tự động khi merge `main`.
-- [ ] Chủ dự án cấu hình GitHub Environment `staging` & secrets thật.
+- [ ] Chủ dự án xác minh/bật lại Branch Protection hoặc Ruleset trên `main` (GitHub API hiện trả `protected: false`, `rulesets: []`).
+- [ ] Chủ dự án thêm 9 secrets vào GitHub Environment `staging` và đăng nhập Supabase CLI (`supabase login`) hoặc cấp `SUPABASE_ACCESS_TOKEN` ngoài chat.
+- [ ] Kết nối hosting HTTPS miễn phí (khuyến nghị Vercel Hobby, region Tokyo `hnd1`) cho staging với 5 biến runtime của app.
 - [ ] `Dong Xuyen staging acceptance` PASS cả `apply_migrations=true` và `browser_accounts=true`.
-- [ ] Drill rollback `051 → 050` và smoke test 2 Admin / Auth hook / SMTP hoàn tất trên staging.
+- [ ] Drill rollback `051 → 050 → 051` và smoke test 2 Admin / Auth hook / SMTP hoàn tất trên staging.
 - [ ] Phê duyệt chính thức cho 2 mục business rules P3 còn mở (xếp hạng ngoài top N, chính sách hủy/forfeit phòng game chờ/treo) nếu muốn thay đổi trước phát hành.
 - [ ] Chuyển PR RC cuối cùng sang Ready for review, xác minh required checks xanh và merge commit vào `main` (không dùng `--admin`, không force push).
