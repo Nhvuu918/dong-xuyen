@@ -116,21 +116,22 @@ export async function reviewSeller(form: FormData) {
   const { client } = await activeClient();
   const { data: admin } = await client.rpc('dx_is_admin');
   if (admin !== true) redirect('/account');
-  const { error } = await client.rpc('dx_store_admin_seller_review', { p_user_id: userId, p_status: status });
+  const { data: updated, error } = await client.rpc('dx_store_admin_seller_review', { p_user_id: userId, p_status: status });
   revalidatePath('/studio/store'); revalidatePath('/store/seller');
-  redirect(error ? '/studio/store?status=review_failed' : '/studio/store?status=reviewed');
+  redirect(error || updated !== true ? '/studio/store?status=review_failed' : '/studio/store?status=reviewed');
 }
 
 export async function reviewStoreProduct(form: FormData) {
   const productId = String(form.get('product_id') ?? '');
-  const approve = String(form.get('approve') ?? '') === 'true';
-  if (!isCommunityUuid(productId)) redirect('/studio/store?status=invalid');
+  const decisions = form.getAll('approve');
+  const approve = decisions[0];
+  if (!isCommunityUuid(productId) || decisions.length !== 1 || (approve !== 'true' && approve !== 'false')) redirect('/studio/store?status=invalid');
   const { client } = await activeClient();
   const { data: admin } = await client.rpc('dx_is_admin');
   if (admin !== true) redirect('/account');
-  const { error } = await client.rpc('dx_store_admin_product_review', { p_product_id: productId, p_approve: approve });
+  const { data: updated, error } = await client.rpc('dx_store_admin_product_review', { p_product_id: productId, p_approve: approve === 'true' });
   revalidatePath('/studio/store'); revalidatePath('/store');
-  redirect(error ? '/studio/store?status=review_failed' : '/studio/store?status=reviewed');
+  redirect(error || updated !== true ? '/studio/store?status=review_failed' : '/studio/store?status=reviewed');
 }
 
 export async function savePlatformProduct(form: FormData) {

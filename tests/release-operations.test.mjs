@@ -35,9 +35,9 @@ test('Iteration 22 has a reversible release-contract migration and SQL acceptanc
   assert.match(rollback, /commit;\s*$/i);
   assert.match(migration, /'version','3\.0\.0-alpha\.24'/);
   assert.match(migration, /'migration_level',15/);
-  assert.match(sqlTest, /3\.0\.0-alpha\.60/);
+  assert.match(sqlTest, /3\.0\.0-alpha\.63/);
   assert.match(sqlTest, /security_definer_search_path/);
-  assert.match(sqlTest, /migration_level.*47/);
+  assert.match(sqlTest, /migration_level.*51/);
   assert.match(sqlTest, /rollback;/i);
 });
 
@@ -82,10 +82,17 @@ test('latest release gate inventory covers every public table and every forced-R
   assert.equal(rls.has('public.media_assets'), false);
 });
 
-test('CI can generate a temporary lockfile but Production promotion requires a committed one', async () => {
+test('CI requires the committed lockfile, protects dispatch and checks all PRs', async () => {
   const workflow = await read('../.github/workflows/quality.yml');
-  assert.match(workflow, /npm install --package-lock-only/);
-  assert.match(workflow, /actions\/upload-artifact@v4/);
+  assert.doesNotMatch(workflow, /npm install --package-lock-only|upload-artifact|pull_request_target|secrets\.|paths(-ignore)?:/);
+  assert.match(workflow, /^  pull_request:\n  merge_group:\n  workflow_dispatch:/m);
+  assert.match(workflow, /permissions:\s+contents: read\njobs:/);
+  assert.match(workflow, /workflow_dispatch' && github.ref == 'refs\/heads\/main'/);
+  assert.equal(workflow.match(/persist-credentials: false/g)?.length, 3);
+  assert.equal(workflow.match(/cache: npm/g)?.length, 2);
+  assert.match(workflow.split('  application-acceptance:')[1].split('  production-promotion-gate:')[0], /fetch-depth: 0/);
+  assert.equal(workflow.match(/npm run acceptance -- --strict/g)?.length, 1);
+  assert.match(workflow, /cancel-in-progress: .*pull_request/);
   assert.match(workflow, /production-promotion-gate/);
   assert.match(workflow, /git ls-files --error-unmatch package-lock\.json/);
   assert.match(workflow, /workflow_dispatch/);
@@ -238,10 +245,10 @@ test('current release identity and staging SQL target gate remain consistent', a
   const migrationFiles = (await (await import('node:fs/promises')).readdir(new URL('../supabase/migrations/', import.meta.url)))
     .filter((name) => name.endsWith('.sql'));
   const workflow = await read('../.github/workflows/staging-acceptance.yml');
-  assert.match(release, /RELEASE_ITERATION = 61/);
-  assert.equal(pkg.version, '3.0.0-alpha.60');
-  assert.match(release, /RELEASE_MIGRATION_LEVEL = 47/);
-  assert.equal(migrationFiles.length, 47);
+  assert.match(release, /RELEASE_ITERATION = 62/);
+  assert.equal(pkg.version, '3.0.0-alpha.63');
+  assert.match(release, /RELEASE_MIGRATION_LEVEL = 51/);
+  assert.equal(migrationFiles.length, 51);
   assert.match(workflow, /node scripts\/verify-staging-target\.mjs/);
   assert.equal(pkg.scripts['verify:staging-target'], 'node scripts/verify-staging-target.mjs');
 });
@@ -456,4 +463,27 @@ test('Iteration 43 serializes block checks with direct conversation creation and
   assert.match(rollback, /dx_platform_release_status_v42/);
   assert.match(community, /direct conversation creation is not serialized with block\/unblock/);
   assert.match(community, /group invitation is not serialized with block\/unblock/);
+});
+
+test('staging CLI 3.5 plans and applies only to the verified linked project', async () => {
+  const workflow = await read('../.github/workflows/staging-acceptance.yml');
+  const steps = workflow.split(/^      - name: /m);
+  const index = phrase => steps.findIndex(step => step.includes(phrase));
+  const link = index('supabase link --project-ref "$SUPABASE_PROJECT_REF"');
+  const pushes = steps.filter(step => step.includes('supabase db push'));
+  assert.ok(index('node scripts/verify-staging-dispatch.mjs') >= 0);
+  assert.ok(index('node scripts/verify-staging-target.mjs') > index('node scripts/verify-staging-dispatch.mjs'));
+  assert.ok(link > index('node scripts/verify-staging-target.mjs') && link < steps.indexOf(pushes[0]));
+  assert.ok(steps[link].includes('SUPABASE_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}'));
+  assert.doesNotMatch(steps[link], /--password|SUPABASE_DB_PASSWORD/);
+  assert.equal(pushes.length, 2);
+  for (const step of pushes) {
+    assert.ok(step.includes('SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}'));
+    assert.ok(step.includes('SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}'));
+    assert.doesNotMatch(step, /--password|--db-url|--remote=/);
+  }
+  assert.match(pushes[0], /supabase db push --dry-run --remote --skip-vault\s*$/);
+  assert.ok(pushes[1].includes('if: ${{ inputs.apply_migrations }}'));
+  assert.match(pushes[1], /supabase db push --remote --skip-vault --yes\s*$/);
+  assert.ok(index('node scripts/run-sql-acceptance.mjs --report-readiness') > steps.indexOf(pushes[1]));
 });

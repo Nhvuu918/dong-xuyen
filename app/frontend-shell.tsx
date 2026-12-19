@@ -48,7 +48,7 @@ export default function FrontendShell({
       </a>
       <aside className="dx-rail">
         <Link className="dx-rail-brand" href="/" title={`${content.name} • ${content.han}`}>
-          <img src={content.brandAvatar || content.logo} alt="" />
+          <img src={content.brandAvatar || content.logo} alt="" width={38} height={38} decoding="async" />
           <span>
             {content.name}
             <small lang="zh-Hans">{content.han}</small>

@@ -5,7 +5,7 @@
 .chat-bar .chat-connection{padding:0;border:0}
 .chat-main .message-list{
   grid-template-columns:minmax(0,1fr);border-radius:14px;gap:16px;
-  min-height:clamp(260px,47dvh,560px);max-height:60dvh;overflow-anchor:none;
+  min-height:clamp(260px,47dvh,560px);max-height:60dvh;overflow-anchor:auto;
   padding:18px 14px;background:var(--bg);overscroll-behavior:contain
 }
 .message-list[data-paper=blossom]{
@@ -26,6 +26,24 @@
   radial-gradient(ellipse 90% 68% at 92% 128%,#48657744 98%,transparent),
   linear-gradient(#648ea529,transparent),var(--bg)
 }
+[data-theme="dark"] .message-list[data-paper=blossom]{
+  background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 90%,transparent)),
+  url('/pear-blossom.svg') right top / 192px 192px repeat,
+  color-mix(in srgb,var(--seal) 14%,var(--bg))
+}
+[data-theme="dark"] .message-list[data-paper=jade]{
+  background:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--primary) 22%,transparent),transparent 68%),
+  radial-gradient(ellipse at 100% 95%,color-mix(in srgb,var(--success) 18%,transparent),transparent 65%),var(--bg)
+}
+[data-theme="dark"] .message-list[data-paper=dusk]{
+  background:radial-gradient(circle at 80% 17%,color-mix(in srgb,var(--gold) 24%,transparent) 0 32px,transparent 33px),
+  linear-gradient(156deg,color-mix(in srgb,var(--seal) 18%,transparent),color-mix(in srgb,var(--gold) 16%,transparent) 54%,color-mix(in srgb,var(--primary) 16%,transparent)),var(--bg)
+}
+[data-theme="dark"] .message-list[data-paper=ink]{
+  background:radial-gradient(ellipse 70% 48% at 26% 120%,color-mix(in srgb,var(--primary) 20%,transparent) 98%,transparent),
+  radial-gradient(ellipse 90% 68% at 92% 128%,color-mix(in srgb,var(--accent) 16%,transparent) 98%,transparent),
+  linear-gradient(color-mix(in srgb,var(--primary) 12%,transparent),transparent),var(--bg)
+}
 .chat-row{display:flex;gap:9px;align-items:flex-start;min-width:0}
 .chat-row.own{flex-direction:row-reverse}
 .chat-face{display:grid;place-items:center;width:38px;height:38px;object-fit:cover;border-radius:13px;border:1px solid var(--border);background:var(--surface);color:var(--primary);font-weight:600}
@@ -35,24 +53,28 @@
 .chat-row article:focus{outline:2px solid var(--primary);outline-offset:2px}
 .bubble-head{flex-wrap:wrap;gap:2px 12px}
 .chat-row time{white-space:nowrap}
-.chat-row .message-tools{margin:0;flex-wrap:wrap;gap:0 12px}
+.chat-row .message-tools{margin:0;flex-wrap:wrap;gap:0 12px;align-items:center}
 .chat-row .message-tools button,.chat-row .message-tools summary{border:0;background:transparent;color:var(--primary);padding:5px 0;min-height:34px;line-height:24px}
 .chat-row .message-tools details[open]{order:3;width:100%}
 .chat-row .message-tools details form{flex-wrap:wrap}
+.chat-row .message-tools .community-form,.message-tools .community-form{display:grid;align-items:stretch;gap:8px;margin-top:6px}
+.chat-row .message-tools .community-form button{justify-self:start;padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--primary)}
 .chat-row .message-tools textarea{width:100%;min-width:0;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px}
 .chat-quote,.reply-preview{font-size:.84rem;overflow-wrap:anywhere;text-align:left;border:0;border-left:3px solid var(--primary);padding:8px 10px;margin-top:8px;background:color-mix(in srgb,var(--primary) 6%,var(--surface));border-radius:4px 10px 10px 4px}
 .chat-quote{display:block;max-width:100%;min-height:36px;white-space:normal}
 .reply-preview button{min-width:40px;padding:0;font-size:1.3rem}
 .chat-jump{display:block;margin:6px auto;font-size:.85rem}
-.chat-main .chat-composer{border:0}
-.chat-composer button{background:var(--primary);color:var(--surface);align-self:stretch}
-.chat-composer button:disabled{opacity:.55;cursor:default}
+.chat-main .chat-composer{border:0;align-items:flex-end}
+.chat-composer-actions{display:grid;gap:4px;justify-items:end;align-self:stretch}
+.chat-composer button{background:var(--primary);color:var(--on-primary);align-self:stretch}
+.chat-composer button:disabled{opacity:.75;background:var(--surface-muted);color:var(--muted);border:1px solid var(--border);cursor:not-allowed}
 .conversation-heading,.chat-member{overflow-wrap:anywhere}
 .chat-members .chat-member{flex-wrap:wrap}
 .chat-member>span:nth-child(2){display:grid;min-width:0;flex:1}
 @media(max-width:850px){
   .chat-shell{grid-template-columns:minmax(0,1fr)}
   .chat-shell .chat-members{order:0;max-height:250px;overflow:auto}
+  .dx-member-drawer[data-drawer="auto"]>:not(summary){display:none}
   .chat-shell .chat-members .chat-member{display:flex;margin:0}
   .chat-main .message-list{padding:14px 8px}
   .chat-row{gap:6px}
@@ -81,7 +103,7 @@
 .history-results time{color:var(--muted);font-size:.76rem}
 .history-results p{white-space:pre-wrap;margin:4px 0}
 .history-target{border-left:3px solid var(--primary);background:color-mix(in srgb,var(--primary) 9%,var(--surface))}
-.history mark{background:#fae3a4;color:#493116;border-radius:3px}
+.history mark{background:color-mix(in srgb,var(--warning) 28%,var(--surface));color:var(--text);border-radius:3px;padding:0 2px}
 .history-nav button:disabled{opacity:.5;cursor:default}
 @media(max-width:560px){
   .history-frame{padding:12px;gap:6px;height:90dvh}
@@ -94,7 +116,7 @@
 .offline-draft{margin:10px 0 0;color:var(--text);background:var(--bg);font-size:.88rem;border-radius:10px;padding:10px 12px}
 .draft-recovery,.draft-storage-warning{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:.86rem}
 .draft-recovery button{min-height:38px;padding:6px 12px;color:var(--primary);border:1px solid var(--border);border-radius:9px;background:var(--bg)}
-.draft-storage-warning{color:var(--text);background:color-mix(in srgb,#d79b44 12%,var(--surface))}
+.draft-storage-warning{color:var(--text);background:color-mix(in srgb,var(--warning) 14%,var(--surface));border-color:var(--warning)}
 
 .chat-members .member-filter,.owner-transfer form{display:grid;gap:8px;margin-block:10px;min-width:0}
 .member-filter input,.member-filter select{min-width:0;width:100%;padding:8px 10px}
@@ -102,4 +124,6 @@
 .owner-transfer summary{cursor:pointer;padding-block:6px}
 .owner-transfer input[type=checkbox]{width:auto;min-height:0;accent-color:var(--accent)}
 .chat-members .member-filter button,.owner-transfer button{white-space:normal;min-height:40px}
-.chat-main .message-list{overflow-anchor:auto}
+.chat-send-error{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chat-send-error button{min-height:36px;padding:4px 12px}
+.chat-members-empty{margin:10px 0 4px;font-size:.86rem}

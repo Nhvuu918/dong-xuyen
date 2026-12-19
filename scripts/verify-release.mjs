@@ -1,5 +1,6 @@
 import { readdir, readFile, access } from 'node:fs/promises';
 import path from 'node:path';
+import { releaseInventory } from './release-inventory.mjs';
 import { fileURLToPath } from 'node:url';
 
 const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,7 +19,7 @@ if (files.length !== expected.length) failures.push(`Expected ${expected.length}
 for (let index = 0; index < expected.length; index += 1) {
   const prefix = expected[index];
   const file = files[index];
-  if (!file || !file.startsWith(prefix)) {
+  if (!file || !file.startsWith(prefix + '_')) {
     failures.push(`Migration sequence gap at ${prefix}.`);
     continue;
   }
@@ -63,7 +64,8 @@ let stagingWorkflow = '';
 try {
   stagingWorkflow = await readFile(stagingWorkflowPath, 'utf8');
   for (const marker of [
-    'workflow_dispatch', 'dong-xuyen-staging', 'supabase db push --dry-run',
+    'workflow_dispatch', 'dong-xuyen-staging', 'supabase link --project-ref "$SUPABASE_PROJECT_REF"',
+    'supabase db push --dry-run --remote --skip-vault', 'supabase db push --remote --skip-vault --yes',
     'STAGING_DATABASE_URL', 'node scripts/run-sql-acceptance.mjs --report-readiness', 'node scripts/verify-staging-target.mjs',
     'Validate dispatch confirmation and staging identity before database access',
     'node scripts/verify-staging-dispatch.mjs', 'timeout-minutes: 35',
@@ -510,9 +512,42 @@ if (!friendNotifAcceptance.includes('friend notification hardening readiness con
   failures.push('Iteration 59 friend notification SQL acceptance is incomplete.');
 }
 
+const sync = process.argv.includes('--sync');
+const report = process.argv.includes('--readiness');
+let inventory;
+if (!failures.length && process.argv.includes('--strict')) {
+  try {
+    inventory = await releaseInventory(webRoot, {
+      version: pkg.version, iteration: Number(releaseSource.match(/RELEASE_ITERATION\s*=\s*(\d+)/)?.[1]),
+      level: expectedLevel, migrations: files, write: sync,
+    });
+    const { counts } = inventory;
+    console.log(`SHA256SUMS.txt ${sync ? 'updated' : 'verified'}: ${counts.files_excluding_checksum} files, ${counts.rollbacks} rollbacks, ${counts.sql_acceptance_files} SQL suites. Credential patterns: clean.`);
+  } catch (error) {
+    failures.push(error.message);
+  }
+}
+
 console.log(`Release source verification: ${failures.length ? 'FAIL' : 'PASS'}`);
 console.log(`Migrations inspected: ${files.length}`);
 console.log(`SECURITY DEFINER functions inspected: ${inspectedSecurityDefiners}`);
 for (const warning of warnings) console.warn(`WARNING: ${warning}`);
 for (const failure of failures) console.error(`ERROR: ${failure}`);
 if (failures.length) process.exitCode = 1;
+
+if (report) {
+  if (failures.length || !inventory) {
+    console.error('FAILED — Resolve the verification errors above and rerun npm run release:readiness.');
+    process.exitCode = 1;
+  } else {
+    const { manifest } = inventory;
+    const blockers = [];
+    if (manifest.hosted_staging_status !== 'PASS') blockers.push('Run hosted SQL and two-account acceptance on the approved staging RC.');
+    if (manifest.hosted_rollback_status !== 'PASS') blockers.push('Verify rollback and reapply on isolated staging.');
+    if (!manifest.production_ready) blockers.push('Review CI, protection, staging evidence and deployment scope before promotion.');
+    if (blockers.length) {
+      console.log('BLOCKED — ' + blockers.join(' '));
+      process.exitCode = 2;
+    } else console.log('READY — Source and recorded release metadata only. Verify live PR checks before promotion.');
+  }
+}

@@ -49,6 +49,9 @@ test('admin broadcast is gated by admin slots and campaign key cannot be reused 
  const action=await read('../app/studio/notifications/actions.ts');
  assert.match(page,/broadcastAnnouncement/);
  assert.match(action,/dx_admin_broadcast_notification/);
+ const campaignPattern = '^[A-Za-z0-9._:-]{8,100}$';
+ assert.ok(broadcast.includes(campaignPattern));
+ assert.ok(action.includes('/' + campaignPattern + '/.test(campaignKey)'));
 });
 
 test('Iteration 50 rollback restores the previous release gate and preserves notification history',async()=>{
@@ -67,7 +70,7 @@ test('all final-release SQL acceptance checks target the same version and migrat
  for (const file of files.filter((name)=>name.endsWith('.sql'))) {
   const sql = await read(`../supabase/tests/${file}`);
   if (!sql.includes('public.dx_platform_release_status()')) continue;
-  assert.match(sql,/3\.0\.0-alpha\.60/,`${file} must expect current release version`);
-  assert.match(sql,/migration_level[^\n]*(?:'47'|<> 47)/,`${file} must expect migration level 47`);
+  assert.match(sql,/3\.0\.0-alpha\.63/,`${file} must expect current release version`);
+  assert.match(sql,/migration_level[^\n]*(?:'51'|<> 51)/,`${file} must expect migration level 51`);
  }
 });

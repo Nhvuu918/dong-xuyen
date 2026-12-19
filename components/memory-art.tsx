@@ -11,7 +11,7 @@ const motifs: Record<string,[string,string,string]> = {
 export function motifName(key:string){return motifs[key]?.[0] ?? key}
 export function MemoryArt({face}:{face?:string}){
   const art=face && motifs[face];
-  return <svg width="36" height="36" aria-hidden="true" viewBox="0 0 48 48" fill="none" strokeLinecap="round" strokeLinejoin="round">
+  return <svg className="memory-art" width="36" height="36" aria-hidden="true" viewBox="0 0 48 48" fill="none" strokeLinecap="round" strokeLinejoin="round">
     {art ? <path d={art[2]} fill={art[1]} fillOpacity=".32" stroke={art[1]} strokeWidth="2.4"/> :
     <g stroke="currentColor" strokeWidth="1.6"><path d="M24 2L46 24L24 46L2 24Z"/>{[0,90,180,270].map(a=><path key={a} transform={`rotate(${a} 24 24)`} d="M24 24Q13 18 24 9Q35 18 24 24Z"/>)}</g>}
   </svg>

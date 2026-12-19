@@ -97,8 +97,8 @@ begin
   end if;
 
   select public.dx_platform_release_status() into v_status;
-  if v_status->>'version' is distinct from '3.0.0-alpha.60'
-    or v_status->>'migration_level' is distinct from '47'
+  if v_status->>'version' is distinct from '3.0.0-alpha.63'
+    or v_status->>'migration_level' is distinct from '51'
     or v_status->'checks'->>'wall_moderation' is distinct from 'true' then
     raise exception 'wall moderation release readiness contract failed';
   end if;

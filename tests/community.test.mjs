@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isCommunityUuid, normalizeCommunityMessage, normalizeMemberSearch, isAllowedMemberImage, MAX_MEMBER_IMAGE_BYTES } from '../lib/community-security.ts';
+import { communityReportPath, isCommunityUuid, normalizeCommunityMessage, normalizeMemberSearch, isAllowedMemberImage, MAX_MEMBER_IMAGE_BYTES } from '../lib/community-security.ts';
 import { readFile } from 'node:fs/promises';
 
 const migration = new URL('../supabase/migrations/202612170008_community_platform.sql', import.meta.url);
@@ -60,4 +60,16 @@ test('Iteration 41 adds an actor-scoped idempotent chat send RPC and readiness g
   assert.match(chat,/name="client_message_id"/);
   assert.match(chat,/clientMessageId:pendingMessageId/);
   assert.match(rollback,/drop function if exists public\.dx_send_message_idempotent/i);
+});
+
+test('report redirects use only validated room IDs and the exact target profile', () => {
+  const id = '30000000-0000-4000-8000-000000000001';
+  const room = '30000000-0000-4000-8000-000000000002';
+  assert.equal(communityReportPath('user', id, '/members/' + id), '/members/' + id);
+  for (const path of ['//other.invalid', 'https://other.invalid', '/members/' + room, '/community/../studio', null]) {
+    assert.equal(communityReportPath('user', id, path), '/community');
+    assert.equal(communityReportPath('message', id, path, room), '/community/' + room);
+    assert.equal(communityReportPath('message', id, path, path), '/community');
+    assert.equal(communityReportPath('conversation', room, path), '/community/' + room);
+  }
 });
