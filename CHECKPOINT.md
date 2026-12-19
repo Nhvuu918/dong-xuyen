@@ -6,6 +6,8 @@ Codex làm việc trên `integration/62h-engineering-automation` từ `44bfc0932
 - CI cô lập kiểm tra rollback 051 → 050 → 051 trước khi tạo tài khoản thử, quyền ghi thông báo, DM, quyền Admin và thử lại giao dịch sau khi phiên hết hạn. Không thêm migration, giữ hợp đồng RPC và hai quyết định P3.
 - `npm run verify:release:strict` kiểm tra SHA-256, mẫu thông tin xác thực, manifest, 51 migration, 45 rollback và danh sách 32 tệp SQL. Xem [bàn giao](CODEX_TAKEOVER_HANDOFF.md) và [bản nháp](RELEASE_NOTES.md).
 - Workflow quality chạy trên mọi PR và merge queue, trên push vào main, integration/62, backend/62 và tag. Giữ cả hai job, hủy lượt PR cũ, dùng cache npm theo lockfile đã commit. Checkout bỏ lưu thông tin xác thực. Gate Production chỉ chạy thủ công từ main.
+- [CI 9b90155](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50440155210) đã PASS 32/32 tệp SQL, rollback cô lập, giao dịch đồng thời và Auth/Realtime. Đổi action cài Supabase sang v3.2.0 để xử lý cảnh báo Node 20, giữ CLI 3.5.0. Xem [PR #8](https://github.com/Nhvuu918/dong-xuyen/pull/8) để kiểm tra lại trên HEAD mới.
+- Đã đối chiếu lại SHA lịch sử `backend/62c` với GitHub và sửa trong manifest cùng ghi chú 62C. Job ứng dụng lấy đủ lịch sử để kiểm tra các commit nguồn thuộc lịch sử của HEAD.
 - GitHub đã bật native auto-merge và ruleset `protect-main` với hai job bắt buộc. Hosted staging và drill trên staging còn **BLOCKED**. Không phát hành, không gắn tag.
 
 # Iteration 62G Prep & PR #6 Integrated Baseline · 3.0.0-alpha.63 · 051
@@ -98,7 +100,7 @@ Nhánh `integration/62d-acceptance` từ `integration/62c-hardening` (`21d0dccf5
 
 # Iteration 62C Hardening · 3.0.0-alpha.63 · 050
 
-Nhánh `integration/62c-hardening` từ `integration/62` (`8da954f433f570c53fdc5557be119070c02d79eb`), đã tích hợp `origin/backend/62c` (`2b34f47727f91060246049e93f66865e88005471`, migration `050` + rollback) không xung đột. Chưa merge `main`, chưa deploy Production.
+Nhánh `integration/62c-hardening` từ `integration/62` (`8da954f433f570c53fdc5557be119070c02d79eb`), đã tích hợp `origin/backend/62c` (`2b34f471e1cbf91ed47d03bbb737bf576a3fd702`, migration `050` + rollback) không xung đột. Chưa merge `main`, chưa deploy Production.
 
 - **P0 (`markReadThrough`):** [app/community/actions.ts](app/community/actions.ts) chuyển sang `authClient(true)` + kiểm tra tường minh `dx_session_active()`, trả `false` khi phiên vô hiệu (không redirect loop); [components/use-read-through.ts](components/use-read-through.ts) khóa `confirmed` theo `${room}:${last}` và dừng retry sau 3 lần lỗi liên tiếp.
 - **P1 (`notifications` filter/pagination):** Hợp nhất `lib/notification-return.ts` và `app/notifications/actions.ts` từ `backend/62c`; [app/notifications/page.tsx](app/notifications/page.tsx) truyền `return_to` vào cả `markAllNotificationsRead` và `markNotificationRead` để giữ filter/cursor cả khi mất `Referer`.

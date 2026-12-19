@@ -90,6 +90,7 @@ test('CI requires the committed lockfile, protects dispatch and checks all PRs',
   assert.match(workflow, /workflow_dispatch' && github.ref == 'refs\/heads\/main'/);
   assert.equal(workflow.match(/persist-credentials: false/g)?.length, 3);
   assert.equal(workflow.match(/cache: npm/g)?.length, 2);
+  assert.match(workflow.split('  application-acceptance:')[1].split('  production-promotion-gate:')[0], /fetch-depth: 0/);
   assert.equal(workflow.match(/npm run acceptance -- --strict/g)?.length, 1);
   assert.match(workflow, /cancel-in-progress: .*pull_request/);
   assert.match(workflow, /production-promotion-gate/);

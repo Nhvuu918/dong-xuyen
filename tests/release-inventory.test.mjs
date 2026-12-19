@@ -36,10 +36,13 @@ async function fixture(t) {
     'supabase/migrations/' + migrations[0], 'supabase/rollback/202612170006_demo.rollback.sql',
     ...SQL_ACCEPTANCE_FILES.map(f => 'supabase/tests/' + f)]) await put(name);
   git('add', '.');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Release fixture');
+  const sha = git('rev-parse', 'HEAD').toString().trim();
+  await put('RELEASE_MANIFEST.json', JSON.stringify({ production_ready: false, counts: {}, integration_commit: sha }));
   await put('.env.local', 'excluded');
   const run = write => releaseInventory(root, { ...options, write });
   await run(true);
-  return { git, put, get, run };
+  return { root, git, put, get, run };
 }
 
 test('sync is deterministic, includes hidden tracked files and detects content and extra rows', async t => {
@@ -61,6 +64,8 @@ test('sync is deterministic, includes hidden tracked files and detects content a
 test('strict inventory blocks stale release identity, unlisted SQL and orphan rollbacks', async t => {
   const { run, get, put, git } = await fixture(t);
   const manifest = JSON.parse(await get('RELEASE_MANIFEST.json'));
+  await put('RELEASE_MANIFEST.json', JSON.stringify({ ...manifest, integration_commit: 'a'.repeat(40) }));
+  await assert.rejects(run(true), /Unverified manifest commit: integration_commit/);
   await put('RELEASE_MANIFEST.json', JSON.stringify({ ...manifest, migration_level: 5 }));
   await assert.rejects(run(false), /Manifest drift: migration_level/);
   await put('supabase/tests/omitted.sql');
@@ -76,4 +81,15 @@ test('sync refuses a production claim without hosted rollback evidence', async t
   const manifest = JSON.parse(await get('RELEASE_MANIFEST.json'));
   await put('RELEASE_MANIFEST.json', JSON.stringify({ ...manifest, production_ready: true, hosted_staging_status: 'PASS' }));
   await assert.rejects(run(true), /Invalid production claim/);
+});
+
+test('an extracted source archive is verifiable but cannot regenerate checksums without Git', async t => {
+  const { root, put, run } = await fixture(t);
+  await rm(join(root, '.git'), { recursive: true });
+  await put('node_modules/pkg/package.json');
+  await put('.next/cache/file');
+  await run(false);
+  await assert.rejects(run(true), /Git checkout/);
+  await put('unexpected.mjs');
+  await assert.rejects(run(false), /Manifest drift: files_excluding_checksum/);
 });

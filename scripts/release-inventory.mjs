@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { lstat, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { lstat, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { SQL_ACCEPTANCE_FILES } from './run-sql-acceptance.mjs';
 
@@ -30,9 +31,29 @@ function sameInventory(label, actual, expected) {
   }
 }
 
+// Source ZIPs have no Git index. Verify their contents read-only, including hidden configuration.
+async function archiveFiles(root, prefix = '') {
+  const files = [];
+  for (const entry of await readdir(join(root, prefix), { withFileTypes: true })) {
+    const name = prefix + entry.name;
+    if (generated.test(name) || (entry.name.startsWith('.env') && name !== '.env.example')) continue;
+    if (entry.isDirectory()) files.push(...await archiveFiles(root, name + '/'));
+    else files.push(name);
+  }
+  return files;
+}
+
+async function releaseFiles(root, write) {
+  if (existsSync(join(root, '.git'))) {
+    return execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
+  }
+  if (write) throw new Error('Run release:sync from a Git checkout to avoid including local files.');
+  const files = await archiveFiles(root);
+  return files.sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+}
+
 export async function releaseInventory(root, { version, iteration, level, migrations, write = false }) {
-  // Use Git's byte ordering, including hidden configuration. Never enumerate local secrets or caches.
-  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
+  const tracked = await releaseFiles(root, write);
   const files = tracked.filter(name => name !== sums);
   for (const required of [sums, manifestName, 'CHECKPOINT.md', 'package-lock.json']) {
     if (!tracked.includes(required)) throw new Error('Missing tracked release file: ' + required);
@@ -52,6 +73,19 @@ export async function releaseInventory(root, { version, iteration, level, migrat
   const manifestPath = join(root, manifestName);
   const original = await readFile(manifestPath, 'utf8');
   const manifest = JSON.parse(original);
+  // Archives and shallow checkouts cannot prove ancestry. The application CI job fetches full history.
+  const fullHistory = existsSync(join(root, '.git')) &&
+    execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: root, encoding: 'utf8' }).trim() === 'false';
+  for (const [key, sha] of Object.entries(manifest).filter(([key]) => key.endsWith('_commit'))) {
+    if (typeof sha !== 'string' || !/^[a-f0-9]{40}$/.test(sha)) throw new Error('Invalid manifest SHA: ' + key);
+    if (fullHistory) {
+      try {
+        execFileSync('git', ['merge-base', '--is-ancestor', sha, 'HEAD'], { cwd: root, stdio: 'ignore' });
+      } catch {
+        throw new Error('Unverified manifest commit: ' + key + '. Check the source branch and HEAD ancestry.');
+      }
+    }
+  }
   const identity = {
     runtime_version: version, engineering_iteration: iteration, migration_level: level,
     migration: 'supabase/migrations/' + migrations.at(-1), rollback: rollbacks.at(-1),
