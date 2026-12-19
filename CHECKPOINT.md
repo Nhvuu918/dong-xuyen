@@ -1,3 +1,17 @@
+# Iteration 62C Hardening · 3.0.0-alpha.63 · 050
+
+Nhánh `integration/62c-hardening` từ `integration/62` (`8da954f433f570c53fdc5557be119070c02d79eb`), đã tích hợp `origin/backend/62c` (`2b34f47727f91060246049e93f66865e88005471`, migration `050` + rollback) không xung đột. Chưa merge `main`, chưa deploy Production.
+
+- **P0 (`markReadThrough`):** [app/community/actions.ts](app/community/actions.ts) chuyển sang `authClient(true)` + kiểm tra tường minh `dx_session_active()`, trả `false` khi phiên vô hiệu (không redirect loop); [components/use-read-through.ts](components/use-read-through.ts) khóa `confirmed` theo `${room}:${last}` và dừng retry sau 3 lần lỗi liên tiếp.
+- **P1 (`notifications` filter/pagination):** Hợp nhất `lib/notification-return.ts` và `app/notifications/actions.ts` từ `backend/62c`; [app/notifications/page.tsx](app/notifications/page.tsx) truyền `return_to` vào cả `markAllNotificationsRead` và `markNotificationRead` để giữ filter/cursor cả khi mất `Referer`.
+- **P1 (`friend request direction`):** Hợp nhất migration `050` (`dx_search_members.relationship_status`, `avatar_path` cho lời mời/đã chặn/hội thoại/bình luận tường, `giftable`/`category_slug`/`metadata`, `other_display_name`, `recipient_id`/`recipient_display_name`, `seller_id`, `outcome`, `dx_map_countries_list`); [app/community/page.tsx](app/community/page.tsx) hiển thị đúng **Chấp nhận/Từ chối** (`pending_incoming`), **Đã gửi lời mời/Hủy lời mời** (`pending_outgoing`), **Bạn bè** (`accepted`), **Kết bạn** (`none`/`rejected`) và `<AvatarImage>`.
+- **P1 (`map` session redirect):** [app/map/actions.ts](app/map/actions.ts) thêm `requireActiveClient()` để phân biệt `/login?status=session` với `/login`, kiểm tra `adminError` và thông điệp hết phiên ở `checkinAtPlace`/`rsvpMapEvent`.
+- **P2 (migration 050 & game error wiring):** Cập nhật [app/store/seller/page.tsx](app/store/seller/page.tsx), [app/store/wallet/page.tsx](app/store/wallet/page.tsx), [app/store/orders/page.tsx](app/store/orders/page.tsx), [app/store/page.tsx](app/store/page.tsx), [components/game-center.tsx](components/game-center.tsx), [components/gomoku-center.tsx](components/gomoku-center.tsx).
+- **Staging Readiness:** Xem [STAGING_READINESS_62C.md](STAGING_READINESS_62C.md). Hosted staging: `BLOCKED` (chờ secrets & dự án staging từ chủ dự án).
+- **Kiểm thử cục bộ:** `typecheck` PASS, `scan:syntax` 120/120 PASS, `test:source` 306/306 PASS, `test` 313/313 PASS, `verify:release:strict` PASS (50 migrations, 256 SECURITY DEFINER), `next build` PASS (33 routes), HTTP smoke cục bộ PASS (`/api/health` 200 `alpha.63`, `/api/ready` & 5 route protected 503). `playwright-core` chưa có trong `node_modules` nên chưa chạy browser E2E cục bộ; SQL 001–050 + lint + transaction tests chạy trên CI.
+
+## Lịch sử Integration 62 Final
+
 # Integration 62 Final · 3.0.0-alpha.62 · 049
 
 Tích hợp `backend/62-hardening` (`f8f35f8b6928923bc1aac4929b785d33df121204`) vào `integration/62` (nền `414cb558e4d494f1e276a98de458848b38ffaafb`), 0 xung đột tệp. Chưa merge `main`, chưa deploy Production.
