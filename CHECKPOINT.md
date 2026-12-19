@@ -1,3 +1,15 @@
+# Iteration 62I · Tích hợp 62G và 62H · 3.0.0-alpha.63 · 051
+
+| PR | HEAD đã kiểm thử | Merge commit trên `integration/62` | CI trước và sau merge |
+| --- | --- | --- | --- |
+| [#7](https://github.com/Nhvuu918/dong-xuyen/pull/7) | `44bfc09320b46ba097e952d36ec42b0983390719` | `fcc8f1f45526245479526e38f006210163c88a34` | [PR](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50439392434) và [push](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50441385078) PASS |
+| [#8](https://github.com/Nhvuu918/dong-xuyen/pull/8) | `4d0f76975a2ae4f1e022e1ccdea0eb571a663b26` | `1bfbad0df4eef2d2f79eaf2721de6844aa07adb8` | [PR](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50441678221) và [push](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50442004184) PASS |
+
+- Đã giữ lịch sử của từng nhánh bằng merge commit. Mỗi merge có cùng nội dung với HEAD được kiểm thử. Không đổi runtime, schema, quyền Admin hoặc hai quyết định P3.
+- Sau #7, GitHub vẫn báo `CLEAN` trên #8 với `baseRefOid` cũ. Lệnh `npm run pr:handoff` đối chiếu cả hai đầu nhánh đang hoạt động, kết quả tổng hợp và lượt chạy đúng PR, base, HEAD. Lệnh nhận diện cả PR đã đóng để tránh tạo trùng.
+- Anti [ghi nhận tại eed8816](https://github.com/Nhvuu918/dong-xuyen/commit/eed881671f378f8f3caab21bdac890d0499a111a) rằng SQL 32/32, hợp đồng DB 43/43, Auth hook, hai Admin, E2E qua loopback và rollback 051 → 050 → 051 đã đạt trên Supabase staging. Đây là bằng chứng 62G được bổ sung sau #7. Codex chỉ tích hợp tài liệu.
+- **Release BLOCKED**. Còn ba secret cho workflow, SMTP, HTTPS và xác nhận nghiệm thu trên bản tích hợp cuối. [Bàn giao](CODEX_TAKEOVER_HANDOFF.md) ghi cách cập nhật baseline. Các mục dưới đây là lịch sử theo từng lần kiểm tra.
+
 # Iteration 62H · 3.0.0-alpha.63 · migration 051
 
 Codex làm việc trên `integration/62h-engineering-automation` từ `44bfc09320b46ba097e952d36ec42b0983390719` của [PR #7](https://github.com/Nhvuu918/dong-xuyen/pull/7). Base tích hợp là `integration/62` tại `602b761f7c195f33fb726127f2ece8b6d180325f`. Đã đồng bộ 62H với merge commit `fcc8f1f45526245479526e38f006210163c88a34` của #7 sau khi [CI tích hợp 62G](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50441385078) đạt cả hai job. Các mục 62G trở xuống là lịch sử.
@@ -14,13 +26,18 @@ Codex làm việc trên `integration/62h-engineering-automation` từ `44bfc0932
 
 Nhánh `integration/62g-release-readiness` tách từ `integration/62` sau khi merge commit [PR #6](https://github.com/Nhvuu918/dong-xuyen/pull/6) (`602b761f7c195f33fb726127f2ece8b6d180325f`). Không đổi DB schema (`51`), runtime version (`3.0.0-alpha.63`), RPC contracts hay business rules. Không merge `main`, không deploy Production, không mở Iteration 63.
 
-- **Cập nhật thực thi 62G (hạ tầng & phát hiện trực tiếp):**
-  - Đã cấu hình deployment branch policies cho GitHub Environment `staging` (`custom_branch_policies: true`) chỉ cho phép 3 nhánh: `main`, `integration/62`, `integration/62g-release-readiness`. Hiện `staging` có **0 secrets / 0 variables** (cần **9 secrets**, **0 variables** cho `staging-acceptance.yml`).
-  - **Phát hiện lệch cấu hình bảo vệ `main`:** GitHub API trả `GET /branches/main/protection` → `404 Branch not protected`, `rulesets: []`, `branches/main.protected: false`. Cần chủ dự án xác minh và bật lại Branch Protection/Ruleset trước khi merge RC.
-  - **Supabase CLI:** bản `3.7.0` có sẵn trong npx cache cục bộ nhưng **chưa đăng nhập** (`AccessTokenRequiredError`, không có token trong env/Keychain/config) → toàn bộ bước staging Supabase (`001–051`, Auth Hook `dx_before_user_created`, SMTP, 2 ghế Admin, E2E staging, drill rollback `051 → 050 → 051`) đang **`BLOCKED`**.
-  - **Hosting HTTPS miễn phí cho Next.js 15.5 (`sharp` + SSR + Server Actions):** khuyến nghị **Vercel Hobby (Free)** region Tokyo (`hnd1`) cho staging; thay thế Netlify Free / Render Free (ngủ khi idle). GitHub Pages (static) và Cloudflare Workers (không hỗ trợ native `sharp`) không phù hợp; Railway CLI đã đăng nhập nhưng hết Free Trial sẽ phát sinh phí.
-  - **Sửa cổng preflight `051`:** bổ sung `'lint_security_hardening'` vào `scripts/browser-staging.mjs` và cập nhật `tests/browser-staging.test.mjs` (`migration_level: 51`).
-  - **PR #7** (`integration/62g-release-readiness` → `integration/62`) đang mở ở trạng thái Draft; chưa tạo PR lên `main` và chưa merge `main` vì release gates hosted staging chưa đạt.
+- **Cập nhật thực thi 62G (hạ tầng & bằng chứng trực tiếp trên hosted staging):**
+  - **GitHub repo & ruleset:** Đã bật native auto-merge (`allow_auto_merge: true`) và tạo ruleset active `protect-main` (ID `29964063`, target `~DEFAULT_BRANCH`, `deletion`, `non_fast_forward`, PR 0 approvals + conversation resolution, strict up-to-date required checks `application-acceptance` & `database-migrations`, `bypass_actors: []`).
+  - **GitHub Environment `staging`:** `custom_branch_policies: true` cho 3 nhánh (`main`, `integration/62`, `integration/62g-release-readiness`). Đã thiết lập **6/9 secrets** (`STAGING_PROJECT_REF`, `STAGING_SUPABASE_ANON_KEY`, `STAGING_TEST_EMAIL_A/B`, `STAGING_TEST_PASSWORD_A/B`). Còn **3 secrets** cần chủ dự án nạp an toàn qua Terminal (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `STAGING_DATABASE_URL`).
+  - **Supabase `dong-xuyen-staging` (`akvjdiolnqlrjlvzxqyo`, `ap-northeast-1`, PostgreSQL `17.12`):**
+    - Đã đẩy sạch migration `001–051` (`supabase db push`), `supabase db lint --schema public,dx_private --fail-on error` trả **0 lỗi, 0 cảnh báo**.
+    - **32/32** tệp SQL acceptance PASS trên PostgreSQL `17.12`.
+    - Đã bật scoped Auth hook `dx_before_user_created` (`otp_length: 6`, `secure_password_change: true`, `additional_redirect_urls: ["http://localhost:3000/auth/callback"]`) — kiểm thử trực tiếp xác nhận signup ngoài `@gmail.com` trả **HTTP 403**.
+    - Đã tạo 4 tài khoản thử tổng hợp đã xác minh email (2 Member cho `staging-acceptance.yml` + 2 Admin ngang quyền cho `dx_private.admin_slots`), `public_tables: 43`, `dx_platform_release_status()` đạt **`ready: true`, `3.0.0-alpha.63`, `migration_level: 51`, `43/43` checks `true`**.
+    - **Drill rollback `051 → 050 → 051` PASS** trực tiếp trên `dong-xuyen-staging` (`050`: mất `lint_security_hardening`; áp lại `051`: `43/43` checks `true`, `ready: true`).
+    - **Hosted Browser E2E (Chrome thật qua `next dev` loopback → `https://akvjdiolnqlrjlvzxqyo.supabase.co`):** `checkStagingReadiness` PASS; `testAccounts` (Member A 1440px + Member B 390px, guest redirect, login, `/notifications`, `/notifications/settings`) PASS; Admin 1 & Admin 2 vào `/studio/audit` & `/studio/community` (`200`); Member A bị chuyển từ `/studio/audit` về `/account` (lưu ý: raw HTTP trả `200` do streaming `app/studio/loading.tsx` trước RSC redirect); `sign-out-all` khác origin `403`, cùng origin `204` và hủy phiên. Đã xóa tệp tạm chứa thông tin xác thực sau E2E.
+  - **Còn chờ chủ dự án / Codex 62H:** nạp 3 secret còn lại và chạy `staging-acceptance.yml`, cấu hình SMTP thật trên `dong-xuyen-staging`, đăng nhập/liên kết Vercel Hobby (region Tokyo `hnd1`) cho HTTPS staging, và xác nhận phối hợp Codex 62H trước khi bỏ Draft / merge `main`.
+  - **PR #7** (`integration/62g-release-readiness` → `integration/62`) đang mở ở trạng thái Draft; chưa merge `main`, chưa deploy Production, chưa mở Iteration 63.
 
 - **Quản trị Git & xác minh hạ tầng GitHub:**
   - `/opt/homebrew/bin/gh` v2.108.0 xác thực tài khoản `Nhvuu918` (HTTPS, auto-refresh, scopes `gist`, `read:org`, `repo`, `workflow`).
