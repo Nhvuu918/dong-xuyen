@@ -32,10 +32,10 @@ test('Iteration 45 migration retains its historical release identity and economy
   const pkg = JSON.parse(await read('../package.json'));
   assert.match(migration, /'3.0.0-alpha.44'::text/);
   assert.match(migration, /pg_catalog.to_jsonb\(31\)/);
-  assert.match(release, /RELEASE_VERSION = '3\.0\.0-alpha\.62'/);
+  assert.match(release, /RELEASE_VERSION = '3\.0\.0-alpha\.63'/);
   assert.match(release, /RELEASE_ITERATION = 62/);
-  assert.match(release, /RELEASE_MIGRATION_LEVEL = 49/);
-  assert.equal(pkg.version, '3.0.0-alpha.62');
+  assert.match(release, /RELEASE_MIGRATION_LEVEL = 50/);
+  assert.equal(pkg.version, '3.0.0-alpha.63');
   assert.match(migration, /coin_transfer_block_locking/);
   assert.match(migration, /coin_ledger_append_only/);
   assert.match(migration, /v_ready := .*v_economy_ok/s);
@@ -62,6 +62,6 @@ test('SQL acceptance includes Coin economy checks in the ordered staging suite',
   assert.match(sql, /dx_store_coin_transfer/);
   assert.match(sql, /dx_coin_ledger_no_mutation/);
   assert.match(sql, /dx_coin_ledger_no_truncate/);
-  assert.match(sql, /3\.0\.0-alpha\.62/);
+  assert.match(sql, /3\.0\.0-alpha\.63/);
   assert.match(sql, /migration_level/);
 });
