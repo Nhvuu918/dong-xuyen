@@ -38,7 +38,18 @@ async function rpc(client, name, args) {
   return data;
 }
 
-async function checkRevocation([a, b], member) {
+// Exercise the actual Server Action from the second browser, then verify the persisted value by RPC.
+async function setDirectAlerts(page, client, enabled) {
+  await page.goto('/notifications/settings');
+  const checkbox = page.locator('input[name="direct_messages"]');
+  assert.equal(await checkbox.isChecked(), !enabled);
+  await checkbox.setChecked(enabled);
+  await page.getByRole('button', { name: 'Lưu cài đặt' }).click();
+  await page.waitForURL('**/notifications/settings?status=saved');
+  assert.equal((await rpc(client, 'dx_notification_preferences_get')).direct_messages, enabled);
+}
+
+async function checkRevocation([a, b], member, page) {
   const dm = await rpc(a, 'dx_start_direct', { p_other_user: member });
   const received = [new Set(), new Set()];
   const notices = new Set();
@@ -64,6 +75,16 @@ async function checkRevocation([a, b], member) {
   const send = () => rpc(a, 'dx_send_message_idempotent', {
     p_conversation_id: dm, p_body: 'QA ' + randomUUID(), p_reply_to: null, p_client_message_id: randomUUID(),
   });
+  await setDirectAlerts(page, b, false);
+  const muted = await send();
+  await eventually(() => received.every(set => set.has(muted)));
+  const feed = await rpc(b, 'dx_notification_center_search', { p_category: 'messages' });
+  assert.ok(!feed.items.some(row => row.payload.message_id === muted));
+  assert.equal((await rpc(a, 'dx_notification_preferences_get')).direct_messages, true);
+  await setDirectAlerts(page, b, true);
+  console.log('PASS muted DM delivered without notification and preferences isolated per account');
+  await page.goto('/notifications');
+  await page.getByRole('status').filter({ hasText: 'Đang trực tuyến' }).waitFor();
   const before = await send();
   try {
     await eventually(() => received.every(set => set.has(before)) && notices.has(before));
@@ -71,7 +92,14 @@ async function checkRevocation([a, b], member) {
     console.log('Pre-revocation events (sender, recipient, notification)',
       received[0].has(before), received[1].has(before), notices.has(before));
   }
-  console.log('PASS Realtime DM to both clients and notification to recipient');
+  assert.ok(!notices.has(muted));
+  const item = page.locator('article').filter({ has: page.locator('a[href="/community/' + dm + '"]') });
+  await item.getByRole('button', { name: 'Đánh dấu đã đọc', exact: true }).click();
+  await eventually(async () => {
+    const current = await rpc(b, 'dx_notification_center_search', { p_category: 'messages' });
+    return current.items.some(row => row.payload.message_id === before && row.read_at);
+  });
+  console.log('PASS Realtime DM, browser notification link and mark-read Server Action');
   assert.equal(await rpc(a, 'dx_admin_moderate', {
     p_member: member, p_revision: 0, p_action: 'revoke', p_reason: 'QA isolated session', p_report: null,
   }), 1);
@@ -120,8 +148,8 @@ export async function testIsolatedAuth(connect, api, anon) {
     }
     await testAccounts({
       api, anon, accounts,
-      afterLogin: async () => {
-        const messageId = await checkRevocation(clients, ids[1]);
+      afterLogin: async page => {
+        const messageId = await checkRevocation(clients, ids[1], page);
         await clients[1].removeAllChannels();
         const again = await clients[1].auth.signInWithPassword(accounts[1]);
         assert.equal(again.data.user?.id, ids[1]);

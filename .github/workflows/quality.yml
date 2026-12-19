@@ -65,6 +65,18 @@ jobs:
           fi
       - run: npm ci
       - run: npm run acceptance -- --strict
+      - name: Check the production build without Auth in Chromium
+        timeout-minutes: 4
+        shell: bash
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3124 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --silent --fail --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:3124/api/health >/dev/null
+          node scripts/browser-local.mjs
       - run: npm audit --audit-level=high
       - name: Upload generated lockfile for review
         if: steps.lockfile.outputs.generated == 'true' && always()

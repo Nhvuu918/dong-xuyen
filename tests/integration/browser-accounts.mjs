@@ -84,7 +84,7 @@ export async function testAccounts({ api, anon, accounts, afterLogin, afterSignO
       const path = '/api/account/sign-out-all';
       const post = (page, origin) => page.request.post(path, { headers: { Origin: origin } });
       assert.equal((await post(pages[0], 'https://wrong.invalid')).status(), 403);
-      await afterLogin();
+      await afterLogin(pages[1]);
       await checkRedirect(pages[1], '/login?status=session');
       await checkNotifications(pages[0]);
       assert.equal((await post(pages[1], baseURL)).status(), 401);
