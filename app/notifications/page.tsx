@@ -225,6 +225,13 @@ export default async function NotificationsPage({
   newestParams.delete('cursor');
   const newestQuery = newestParams.toString();
   const newestHref = newestQuery ? `/notifications?${newestQuery}` : '/notifications';
+  const currentParams = new URLSearchParams(newestParams);
+  if (hasCursor && cursorAt && cursorId) {
+    currentParams.set('before', cursorAt);
+    currentParams.set('cursor', cursorId);
+  }
+  const currentQuery = currentParams.toString();
+  const currentReturnTo = currentQuery ? `/notifications?${currentQuery}` : '/notifications';
 
   return (
     <main>
@@ -266,6 +273,7 @@ export default async function NotificationsPage({
           </div>
           {unread > 0 && (
             <form action={markAllNotificationsRead}>
+              <input type="hidden" name="return_to" value={currentReturnTo} />
               <SubmitButton className="button-subtle" pendingText="Đang cập nhật…">
                 Đánh dấu tất cả đã đọc
               </SubmitButton>
@@ -354,6 +362,7 @@ export default async function NotificationsPage({
                       {!item.read_at && (
                         <form action={markNotificationRead}>
                           <input type="hidden" name="notification_id" value={item.id} />
+                          <input type="hidden" name="return_to" value={currentReturnTo} />
                           <SubmitButton className="button-subtle" pendingText="Đang cập nhật…">
                             Đánh dấu đã đọc
                           </SubmitButton>

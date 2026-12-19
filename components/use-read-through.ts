@@ -8,10 +8,12 @@ export function useReadThrough(viewer:string,room:string,last:string|undefined,h
   const confirmed = useRef('');
   useEffect(()=>{
     const node=end.current;
-    if (!node || !last || historyOpen || confirmed.current===last) return;
+    const target=`${room}:${last ?? ''}`;
+    if (!node || !last || historyOpen || confirmed.current===target) return;
     const container=node.parentElement;
     if(!container) return;
-    let stopped=false, sending=false;
+    let stopped=false, sending=false, failures=0;
+    const maxFailures=3;
     const inView=()=>{
       const rect=node.getBoundingClientRect();
       const bounds=container.getBoundingClientRect();
@@ -21,7 +23,7 @@ export function useReadThrough(viewer:string,room:string,last:string|undefined,h
       return rect.height>0 && rect.top>=Math.max(top,bounds.top) && rect.bottom<=Math.min(bottom,bounds.bottom);
     };
     let timer:number|undefined;
-    const eligible=()=>!stopped && confirmed.current!==last && mayAcknowledge({
+    const eligible=()=>!stopped && failures<maxFailures && confirmed.current!==target && mayAcknowledge({
       online:navigator.onLine,visible:!document.hidden,focused:document.hasFocus(),atEnd:inView(),historyOpen
     });
     const schedule=(delay=600)=>{
@@ -31,8 +33,13 @@ export function useReadThrough(viewer:string,room:string,last:string|undefined,h
         if(!eligible()) return;
         sending=true;
         try {
-          if(await markReadThrough(room,last,viewer) && !stopped) confirmed.current=last;
-        } catch { /* Retry only while the same message is still visible. */ }
+          if(await markReadThrough(room,last,viewer)) {
+            failures=0;
+            if(!stopped) confirmed.current=target;
+          } else {
+            failures+=1;
+          }
+        } catch { failures+=1; /* Retry transiently while the same message stays visible. */ }
         finally { sending=false; if(eligible()) schedule(10000); }
       },delay);
     };

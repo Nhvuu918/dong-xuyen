@@ -107,8 +107,18 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
     reported: 'Đã gửi báo cáo cho quản trị viên.',
     report_failed: 'Không thể gửi báo cáo.',
   };
-  const pending = requests.data ?? [];
-  const blockedRows = blocked.data ?? [];
+  const pending = (requests.data ?? []).map((n: any) => ({
+    ...n,
+    avatar_url: n.avatar_path
+      ? client.storage.from('dx-member-media').getPublicUrl(n.avatar_path).data.publicUrl
+      : null,
+  }));
+  const blockedRows = (blocked.data ?? []).map((b: any) => ({
+    ...b,
+    avatar_url: b.avatar_path
+      ? client.storage.from('dx-member-media').getPublicUrl(b.avatar_path).data.publicUrl
+      : null,
+  }));
   const activeStatus = params.status && Object.hasOwn(statusText, params.status) ? params.status : null;
   const isErrorStatus = activeStatus ? errorStatuses.has(activeStatus) : false;
 
@@ -234,16 +244,51 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
                     Nhắn tin
                   </SubmitButton>
                 </form>
-                {m.friend_status === 'none' || m.friend_status === 'rejected' ? (
-                  <form action={sendFriendRequest}>
-                    <input type="hidden" name="user_id" value={m.user_id} />
-                    <SubmitButton className="button-subtle" pendingText="Đang gửi…">
-                      Kết bạn
-                    </SubmitButton>
-                  </form>
-                ) : (
-                  <small>{m.friend_status === 'accepted' ? 'Bạn bè' : 'Đã gửi lời mời'}</small>
-                )}
+                {(() => {
+                  const relation = m.relationship_status ?? m.friend_status ?? 'none';
+                  if (relation === 'accepted') {
+                    return <small>Bạn bè</small>;
+                  }
+                  if (relation === 'pending_incoming') {
+                    return (
+                      <>
+                        <form action={respondFriendRequest}>
+                          <input type="hidden" name="user_id" value={m.user_id} />
+                          <input type="hidden" name="accept" value="true" />
+                          <SubmitButton pendingText="Đang xử lý…">Chấp nhận</SubmitButton>
+                        </form>
+                        <form action={respondFriendRequest}>
+                          <input type="hidden" name="user_id" value={m.user_id} />
+                          <input type="hidden" name="accept" value="false" />
+                          <SubmitButton className="button-subtle" pendingText="Đang xử lý…">
+                            Từ chối
+                          </SubmitButton>
+                        </form>
+                      </>
+                    );
+                  }
+                  if (relation === 'pending_outgoing' || relation === 'pending') {
+                    return (
+                      <>
+                        <small>Đã gửi lời mời</small>
+                        <form action={removeFriend}>
+                          <input type="hidden" name="user_id" value={m.user_id} />
+                          <SubmitButton className="button-subtle" pendingText="Đang hủy…">
+                            Hủy lời mời
+                          </SubmitButton>
+                        </form>
+                      </>
+                    );
+                  }
+                  return (
+                    <form action={sendFriendRequest}>
+                      <input type="hidden" name="user_id" value={m.user_id} />
+                      <SubmitButton className="button-subtle" pendingText="Đang gửi…">
+                        Kết bạn
+                      </SubmitButton>
+                    </form>
+                  );
+                })()}
               </div>
             ))}
             {query.length >= 2 && !search.data?.length && !search.error && (
@@ -303,9 +348,15 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
               ) : (
                 pending.map((n: any) => (
                   <div className="friend-row" key={n.requester_id}>
-                    <span className="member-avatar" aria-hidden="true">
-                      {initialOf(n.display_name)}
-                    </span>
+                    <AvatarImage
+                      src={n.avatar_url}
+                      alt={n.display_name}
+                      fallbackText={initialOf(n.display_name)}
+                      className="member-result-avatar"
+                      fallbackClassName="member-avatar"
+                      width={40}
+                      height={40}
+                    />
                     <Link href={`/members/${n.requester_id}`}>{n.display_name}</Link>
                     <form action={respondFriendRequest}>
                       <input type="hidden" name="user_id" value={n.requester_id} />
@@ -334,9 +385,15 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
               ) : (
                 blockedRows.map((b: any) => (
                   <div className="friend-row" key={b.user_id}>
-                    <span className="member-avatar" aria-hidden="true">
-                      {initialOf(b.display_name)}
-                    </span>
+                    <AvatarImage
+                      src={b.avatar_url}
+                      alt={b.display_name}
+                      fallbackText={initialOf(b.display_name)}
+                      className="member-result-avatar"
+                      fallbackClassName="member-avatar"
+                      width={40}
+                      height={40}
+                    />
                     <span>{b.display_name}</span>
                     <details className="dx-inline-confirm">
                       <summary className="button-subtle">Bỏ chặn</summary>

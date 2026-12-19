@@ -14,6 +14,15 @@ async function activeClient() {
   return client;
 }
 
+async function requireActiveClient() {
+  const client = await authClient(true);
+  const { data: { user }, error } = await client.auth.getUser();
+  if (error || !user?.email_confirmed_at) redirect('/login');
+  const session = await client.rpc('dx_session_active');
+  if (session.error || session.data !== true) redirect('/login?status=session');
+  return client;
+}
+
 export async function checkinAtPlace(placeId: string, latitude: number, longitude: number, idempotencyKey: string) {
   if (!isCommunityUuid(placeId) || !isCommunityUuid(idempotencyKey) || !isValidMapCoordinates(latitude, longitude)) {
     return { ok: false, message: 'Thông tin check-in không hợp lệ.' };
@@ -34,8 +43,13 @@ export async function checkinAtPlace(placeId: string, latitude: number, longitud
       : data?.status === 'daily_limit_reached'
         ? 'Bạn đã đạt giới hạn 3 địa điểm mỗi ngày.'
         : `Check-in thành công · +${Number(data?.xp ?? 0)} XP · +${Number(data?.coins ?? 0)} Coin.` };
-  } catch {
-    return { ok: false, message: 'Bạn cần đăng nhập và xác thực tài khoản để check-in.' };
+  } catch (err) {
+    return {
+      ok: false,
+      message: err instanceof Error && err.message === 'inactive_session'
+        ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để check-in.'
+        : 'Bạn cần đăng nhập và xác thực tài khoản để check-in.',
+    };
   }
 }
 
@@ -47,14 +61,21 @@ export async function rsvpMapEvent(eventId: string, going: boolean) {
     if (error) return { ok: false, message: error.message.includes('event full') ? 'Sự kiện đã đủ chỗ.' : 'Không thể cập nhật đăng ký.' };
     revalidatePath('/map');
     return { ok: true, message: going ? 'Đã đăng ký tham gia sự kiện.' : 'Đã hủy đăng ký.' };
-  } catch { return { ok: false, message: 'Bạn cần đăng nhập để đăng ký sự kiện.' }; }
+  } catch (err) {
+    return {
+      ok: false,
+      message: err instanceof Error && err.message === 'inactive_session'
+        ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để đăng ký sự kiện.'
+        : 'Bạn cần đăng nhập để đăng ký sự kiện.',
+    };
+  }
 }
 
 export async function shareMapPlace(form: FormData) {
   const placeId = String(form.get('place_id') ?? '');
   const conversationId = String(form.get('conversation_id') ?? '');
   if (!isCommunityUuid(placeId) || !isCommunityUuid(conversationId)) redirect('/map?status=invalid');
-  const client = await activeClient().catch(() => redirect('/login'));
+  const client = await requireActiveClient();
   const { error } = await client.rpc('dx_map_share_place', { p_conversation_id: conversationId, p_place_id: placeId });
   if (error) redirect('/map?status=share_failed');
   revalidatePath('/community');
@@ -84,9 +105,9 @@ export async function saveMapPlace(form: FormData) {
     || region.length > 100 || location.length < 2 || location.length > 180 || !isValidMapCoordinates(latitude, longitude)
     || !Number.isInteger(zoom) || zoom < 3 || zoom > 19 || !Number.isInteger(radius) || radius < 50 || radius > 1000
     || !['draft', 'published', 'archived'].includes(status)) redirect('/studio/map?status=invalid');
-  const client = await activeClient().catch(() => redirect('/login'));
-  const { data: admin } = await client.rpc('dx_is_admin');
-  if (admin !== true) redirect('/account');
+  const client = await requireActiveClient();
+  const { data: admin, error: adminError } = await client.rpc('dx_is_admin');
+  if (adminError || admin !== true) redirect('/account');
   const { error } = await client.rpc('dx_map_admin_place_save', {
     p_place_id: placeId, p_slug: slug, p_title: title, p_summary: summary, p_description: description, p_category: category,
     p_country_code: countryCode, p_country_name: countryName, p_region: region, p_location_label: location,
@@ -114,9 +135,9 @@ export async function saveMapEvent(form: FormData) {
   if ((eventId && !isCommunityUuid(eventId)) || !isCommunityUuid(placeId) || !isMapSlug(slug) || title.length < 3 || title.length > 120 || summary.length > 400
     || Number.isNaN(starts.getTime()) || Number.isNaN(ends.getTime()) || ends <= starts || (capacity !== null && (!Number.isInteger(capacity) || capacity < 1 || capacity > 100000))
     || !['draft', 'published', 'cancelled', 'archived'].includes(status)) redirect('/studio/map?status=invalid');
-  const client = await activeClient().catch(() => redirect('/login'));
-  const { data: admin } = await client.rpc('dx_is_admin');
-  if (admin !== true) redirect('/account');
+  const client = await requireActiveClient();
+  const { data: admin, error: adminError } = await client.rpc('dx_is_admin');
+  if (adminError || admin !== true) redirect('/account');
   const { error } = await client.rpc('dx_map_admin_event_save', {
     p_event_id: eventId, p_place_id: placeId, p_slug: slug, p_title: title, p_summary: summary,
     p_starts_at: starts.toISOString(), p_ends_at: ends.toISOString(), p_capacity: capacity, p_status: status,
