@@ -1,3 +1,11 @@
+# Bàn giao 62I · Codex → Anti
+
+- Lấy `origin/integration/62` mới nhất sau khi PR 62I đã merge và CI push đạt. [Bình luận tại #8](https://github.com/Nhvuu918/dong-xuyen/pull/8) ghi SHA cuối. [Checkpoint](CHECKPOINT.md) lưu hai merge #7, #8 và bốn lượt CI. Đã giữ commit bằng chứng 62G `eed8816`, không cần đưa lại các commit này vào PR mới.
+- Trước khi tích hợp, thống nhất một người phụ trách trên PR. Chạy `git fetch origin`, kiểm tra SHA, đồng bộ base bằng merge commit nếu thay đổi, chạy `npm run release:sync` rồi xác minh lại. Với nhánh 62H/62I, `npm run pr:handoff -- --open` chỉ tạo Draft khi chưa có PR. Lệnh không có `--open` chỉ đọc trạng thái. Chỉ merge sau khi tất cả check đã đạt trên đúng SHA và không còn review chưa giải quyết. Không bật tự động merge trên nhánh chưa buộc check.
+- Giữ `3.0.0-alpha.63` và migration 051. Xem [bằng chứng staging 62G](STAGING_READINESS_62G.md). Anti đối chiếu ba secret còn thiếu qua kênh an toàn, hoàn tất SMTP và HTTPS, chạy workflow staging trên SHA cuối và ghi URL kết quả. Kiểm tra lại `npm run release:readiness` trước khi xét RC. Chưa merge main hoặc triển khai Production.
+
+## Lịch sử bàn giao 62H
+
 # Bàn giao 62H · Codex → Anti
 
 - Nhánh `integration/62h-engineering-automation` từ `44bfc09320b46ba097e952d36ec42b0983390719`. [PR 62H và kết quả theo HEAD](https://github.com/Nhvuu918/dong-xuyen/pulls?q=is%3Apr+head%3Aintegration%2F62h-engineering-automation). Đích `integration/62` ở `602b761f7c195f33fb726127f2ece8b6d180325f` khi tách nhánh. [#7](https://github.com/Nhvuu918/dong-xuyen/pull/7) của Anti đã merge tại `fcc8f1f`.

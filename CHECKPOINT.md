@@ -1,3 +1,15 @@
+# Iteration 62I · Tích hợp 62G và 62H · 3.0.0-alpha.63 · 051
+
+| PR | HEAD đã kiểm thử | Merge commit trên `integration/62` | CI trước và sau merge |
+| --- | --- | --- | --- |
+| [#7](https://github.com/Nhvuu918/dong-xuyen/pull/7) | `44bfc09320b46ba097e952d36ec42b0983390719` | `fcc8f1f45526245479526e38f006210163c88a34` | [PR](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50439392434) và [push](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50441385078) PASS |
+| [#8](https://github.com/Nhvuu918/dong-xuyen/pull/8) | `4d0f76975a2ae4f1e022e1ccdea0eb571a663b26` | `1bfbad0df4eef2d2f79eaf2721de6844aa07adb8` | [PR](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50441678221) và [push](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50442004184) PASS |
+
+- Đã giữ lịch sử của từng nhánh bằng merge commit. Mỗi merge có cùng nội dung với HEAD được kiểm thử. Không đổi runtime, schema, quyền Admin hoặc hai quyết định P3.
+- Sau #7, GitHub vẫn báo `CLEAN` trên #8 với `baseRefOid` cũ. Lệnh `npm run pr:handoff` đối chiếu cả hai đầu nhánh đang hoạt động, kết quả tổng hợp và lượt chạy đúng PR, base, HEAD. Lệnh nhận diện cả PR đã đóng để tránh tạo trùng.
+- Anti [ghi nhận tại eed8816](https://github.com/Nhvuu918/dong-xuyen/commit/eed881671f378f8f3caab21bdac890d0499a111a) rằng SQL 32/32, hợp đồng DB 43/43, Auth hook, hai Admin, E2E qua loopback và rollback 051 → 050 → 051 đã đạt trên Supabase staging. Đây là bằng chứng 62G được bổ sung sau #7. Codex chỉ tích hợp tài liệu.
+- **Release BLOCKED**. Còn ba secret cho workflow, SMTP, HTTPS và xác nhận nghiệm thu trên bản tích hợp cuối. [Bàn giao](CODEX_TAKEOVER_HANDOFF.md) ghi cách cập nhật baseline. Các mục dưới đây là lịch sử theo từng lần kiểm tra.
+
 # Iteration 62H · 3.0.0-alpha.63 · migration 051
 
 Codex làm việc trên `integration/62h-engineering-automation` từ `44bfc09320b46ba097e952d36ec42b0983390719` của [PR #7](https://github.com/Nhvuu918/dong-xuyen/pull/7). Base tích hợp là `integration/62` tại `602b761f7c195f33fb726127f2ece8b6d180325f`. Đã đồng bộ 62H với merge commit `fcc8f1f45526245479526e38f006210163c88a34` của #7 sau khi [CI tích hợp 62G](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50441385078) đạt cả hai job. Các mục 62G trở xuống là lịch sử.
