@@ -1,3 +1,23 @@
+# Iteration 62E Security, Performance & Database Hardening · 3.0.0-alpha.63 · 051
+
+Nhánh `integration/62e-security-performance` từ `integration/62d-acceptance` (`bc2320569c2564cad76328b8696d34ef055b5ec2`, CI [run 50433657306](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50433657306) **PASS**). Giữ nguyên `runtime_version: 3.0.0-alpha.63`, `engineering_iteration: 62`, nâng `migration_level` lên `51`. Không merge `main`, không deploy Production, không mở Iteration 63.
+
+- **Migration `051` + rollback (`supabase/migrations/202612170051_lint_and_security_hardening.sql`):**
+  - Dọn sạch **5/5 cảnh báo PL/pgSQL** trên `public` & `dx_private` (`db lint --schema public,dx_private --fail-on error` → **0 lỗi, 0 cảnh báo**): `dx_ttt_find_winning_cell` (bỏ shadow `i`, thay `to_jsonb(p_mark)` `STABLE` bằng nhánh literal `'X'`/`'O'` để giữ thuần `IMMUTABLE`), `dx_gomoku_winner` (bỏ shadow `v_step`), `dx_game_record_completion` (bỏ `v_increment`/`v_progress` thừa), `dx_store_checkout` (bỏ `v_item` thừa), `dx_store_seller_product_save` (bỏ `v_seller` thừa).
+  - **Sửa lỗi bảo mật P2 (sale-state oracle):** `dx_store_seller_product_save` nay khóa và kiểm tra sở hữu `seller_id=v_user and status<>'archived'` *trước* khi kiểm tra bất biến `product_type` với `dx_store_entitlements`, chặn dò trạng thái đã bán của sản phẩm người bán khác (`42501` đồng nhất thay vì rò rỉ `22023`).
+  - **Upstream Supabase image:** `extensions.apply_pg_net_grants` gọi `extensions.grant_pg_net_api_access` không tồn tại trong image `postgres:15.20.0.009` — lỗi upstream, không sửa schema nội bộ hay che giấu lint.
+  - **`supabase/config.toml`:** `[auth.email] enable_signup = true` → `enabled = true` (giữ nguyên chính sách đăng ký, hết cảnh báo CLI v4). Thêm `supabase/.branches/` & `supabase/.temp/` vào `.gitignore`.
+- **EXPLAIN ANALYZE trên PostgreSQL 15 cục bộ (dữ liệu tổng hợp rollback):**
+  - `dx_notifications` feed đọc+chưa đọc (limit 50): `Sort (top-N heapsort)` `0.332 ms` (cost `140.23`) → `Index Only Scan (dx_notifications_user_feed_idx)` **`0.039 ms`** (cost `28.62`). Bỏ index tiền tố dư thừa `dx_notifications_user_created_idx`.
+  - `dx_friendships` tra theo `user_high`: `Seq Scan` (`498` rows filtered) `0.044 ms` (cost `15.72`) → `Bitmap Heap Scan / BitmapOr (dx_friendships_user_high_status_idx)` **`0.018 ms`** (cost `13.39`).
+- **E2E tách bạch (`ALL_62E_E2E_PASSED`, [scripts/browser-e2e-62e.mjs](scripts/browser-e2e-62e.mjs)):**
+  - *SQL acceptance:* **32/32 PASS** + rollback `051 → 050` + reapply `050 → 051` + tái kiểm thử `051` PASS trên PostgreSQL 15 thật.
+  - *API/RPC integration:* Map check-in (trong/ngoài bán kính/idempotent) + RSVP; Store seller save + double checkout + thiếu Coin + đóng oracle `051` (`42501`); Wall publish/non-owner edit denied/report/Admin 2 kiểm duyệt/Admin 1 đọc audit; Games unauthorized (`42501`), concurrent stale (`40001`), invalid cell (`22023`), finished (`55000`).
+  - *Browser E2E (Chrome thật, `next dev` loopback vì `NODE_ENV=production` chặn HTTP `127.0.0.1:54321`):* upload ảnh SVG MIME (`413`), PNG giả mạo magic bytes (`415`), PNG hợp lệ (`201`); trang seller giữ `category_slug=badge` & `giftable=false`; 2 ghế Admin ngang quyền vào `/studio/audit` & `/studio/community`, Member bị đẩy về `/account`, Admin 1 không thể khóa Admin 2 (`42501 protected`), thu hồi phiên Admin 2 → `/login?status=session`, thu hồi phiên Member → `/community` redirect `/login?status=session` & `dx_map_checkin` `42501`.
+- **Danh sách việc cho 62F (UI/UX & Responsive Polish):** kiểm thử trực quan 6 bảng màu ở 320/390/768/1440px cho các phần mới (`community` friend direction, `map` `<select name="country">`, `games` `outcome`, `store/seller` edit form, `studio/audit`); rà soát focus ring, tab order, contrast banner lỗi/thành công và các trạng thái empty/loading/error trên mobile.
+
+## Lịch sử 62D Acceptance
+
 # Iteration 62D Acceptance · 3.0.0-alpha.63 · 050
 
 Nhánh `integration/62d-acceptance` từ `integration/62c-hardening` (`21d0dccf5f9e2ffe898f8d2cad3b1c56c06ba926`). Không merge `main`, không deploy Production, không mở Iteration 63.

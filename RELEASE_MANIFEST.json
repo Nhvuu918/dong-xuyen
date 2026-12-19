@@ -1,24 +1,24 @@
 {
   "product": "ĐÔNG XUYÊN • 东川",
   "engineering_iteration": 62,
-  "checkpoint": "62D-acceptance",
+  "checkpoint": "62E-security-performance",
   "runtime_version": "3.0.0-alpha.63",
-  "migration_level": 50,
-  "integration_commit": "21d0dccf5f9e2ffe898f8d2cad3b1c56c06ba926",
+  "migration_level": 51,
+  "integration_commit": "bc2320569c2564cad76328b8696d34ef055b5ec2",
   "tested_backend_commit": "2b34f47727f91060246049e93f66865e88005471",
-  "scope": "Iteration 62D acceptance: dynamic dx_map_countries_list dropdown with empty/error states & responsive CSS, real Chrome 2-account Browser E2E harness on disposable Supabase (001-050), release version policy note, and 62E-62G roadmap",
-  "migration": "supabase/migrations/202612170050_data_contracts.sql",
-  "rollback": "supabase/rollback/202612170050_data_contracts.rollback.sql",
+  "scope": "Iteration 62E: migration 051 PL/pgSQL lint cleanup (5/5 warnings), seller product ownership oracle fix (42501), EXPLAIN-verified indexes for notifications feed and friendships user_high, Supabase config.toml v4 fix, and extended RPC + Browser E2E suite",
+  "migration": "supabase/migrations/202612170051_lint_and_security_hardening.sql",
+  "rollback": "supabase/rollback/202612170051_lint_and_security_hardening.rollback.sql",
   "production_ready": false,
   "verification": "CHECKPOINT.md",
   "frontend_contracts": "BACKEND_HANDOVER_62A.md",
   "staging": "STAGING_READINESS_62C.md",
   "hosted_staging_status": "BLOCKED",
   "counts": {
-    "files_excluding_checksum": 564,
-    "migrations": 50,
-    "sql_acceptance_files": 31,
-    "node_tests_source_verified": 309,
-    "node_tests_total": 316
+    "files_excluding_checksum": 569,
+    "migrations": 51,
+    "sql_acceptance_files": 32,
+    "node_tests_source_verified": 310,
+    "node_tests_total": 317
   }
 }
