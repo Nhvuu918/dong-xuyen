@@ -1,3 +1,11 @@
+# Đông Xuyên • 东川 — Backend 62A · 3.0.0-alpha.61 · 048
+
+DB cô lập mới chạy lần lượt 001–048. Từ 61C đã có 047, chỉ áp dụng [048](supabase/migrations/202612170048_registration_hook.sql) sau khi kiểm tra lịch sử 041/046/047, bản sao dự phòng và kế hoạch nâng cấp. Dừng nếu khác lịch sử. Không cấp quyền chuyển sang vai trò quản trị Auth cho người chạy SQL.
+
+1. Tạm đóng đăng ký mới khi nâng cấp. 048 cài hàm kiểm tra email chạy theo quyền người gọi, cấp quyền thực thi cho `supabase_auth_admin` và cập nhật hợp đồng phát hành. Không chuyển đổi tài khoản cũ.
+2. Chạy 29 tệp trong [runner](scripts/run-sql-acceptance.mjs), kiểm tra version, migration_level và từng mục readiness. Xác minh cấu hình Auth riêng theo [quy trình staging](STAGING_62A.md). `supabase/config.toml` chỉ bật hook cho môi trường CLI cục bộ.
+3. Khi quay lui, đóng đăng ký và **tắt Before User Created trong Auth trước**. Hoàn tác riêng [048](supabase/rollback/202612170048_registration_hook.rollback.sql), khôi phục ứng dụng 61C cùng cấu hình Auth tương ứng, xác nhận `3.0.0-alpha.60` / 047 rồi chạy lại kiểm tra nền. Giữ quyền USAGE dùng chung trên schema public. Nếu thiếu hook, giữ đăng ký đóng cho đến khi có biện pháp thay thế đã duyệt. Không tự hạ xuống 046 hoặc thu hồi dữ liệu tài khoản.
+
 # Đông Xuyên • 东川 — Backend 61 · 3.0.0-alpha.60 · 047
 
 DB mới chạy 001–047 theo thứ tự. Từ 60.1 đã áp dụng 046, đối chiếu migration và bản sao lưu trước khi chạy riêng 202612170047_store_admin_sellers_list.sql. Không sửa lịch sử 011. Ứng dụng và DB phải cùng phiên bản alpha.60, mức 47.

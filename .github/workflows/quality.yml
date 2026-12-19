@@ -17,6 +17,8 @@ jobs:
         with:
           version: 3.5.0
       - run: supabase --version
+      - name: Keep unused SMTP and POP3 listeners off the CI host
+        run: sed -i '/^smtp_port = /d; /^pop3_port = /d' supabase/config.toml
       - run: supabase start -x studio,edge-runtime,logflare,vector,supavisor
       - run: supabase db reset
       - run: supabase db lint --fail-on error
@@ -31,6 +33,15 @@ jobs:
             echo "Running $sql"
             psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$sql"
           done
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm ci
+      - name: Test transactions against disposable local Supabase
+        run: npm run test:isolated -- --disposable
+        timeout-minutes: 8
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
       - if: always()
         run: supabase stop || true
 
@@ -54,6 +65,18 @@ jobs:
           fi
       - run: npm ci
       - run: npm run acceptance -- --strict
+      - name: Check the production build without Auth in Chromium
+        timeout-minutes: 4
+        shell: bash
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3124 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --silent --fail --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:3124/api/health >/dev/null
+          node scripts/browser-local.mjs
       - run: npm audit --audit-level=high
       - name: Upload generated lockfile for review
         if: steps.lockfile.outputs.generated == 'true' && always()

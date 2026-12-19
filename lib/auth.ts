@@ -1,10 +1,21 @@
 import 'server-only';
-import {createServerClient} from '@supabase/ssr';
-import {cookies} from 'next/headers';
-import {readSupabasePublicConfig} from './runtime-config';
-export async function authClient(writable=false){
- const config=readSupabasePublicConfig(process.env, process.env.NODE_ENV==='production');
- if(!config) throw new Error('Auth configuration missing or invalid');
- const jar=await cookies();
- return createServerClient(config.url,config.anonKey,{cookies:{getAll:()=>jar.getAll(),setAll(values){if(writable) for(const {name,value,options} of values) jar.set(name,value,options);}}});
+import { createServerClient } from '@supabase/ssr';
+import { cookies } from 'next/headers';
+import { readSupabasePublicConfig } from './runtime-config';
+
+export async function authClient(writable = false, transport?: typeof fetch) {
+  const config = readSupabasePublicConfig(process.env, process.env.NODE_ENV === 'production');
+  if (!config) throw new Error('Auth configuration missing or invalid');
+  const jar = await cookies();
+  return createServerClient(config.url, config.anonKey, {
+    ...(transport && { global: { fetch: transport } }),
+    cookies: {
+      getAll: () => jar.getAll(),
+      setAll(values) {
+        if (writable) {
+          for (const { name, value, options } of values) jar.set(name, value, options);
+        }
+      },
+    },
+  });
 }

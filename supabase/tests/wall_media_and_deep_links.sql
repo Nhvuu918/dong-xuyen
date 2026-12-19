@@ -82,8 +82,8 @@ begin
   end if;
 
   select public.dx_platform_release_status() into v_status;
-  if v_status->>'version' is distinct from '3.0.0-alpha.60'
-    or v_status->>'migration_level' is distinct from '47'
+  if v_status->>'version' is distinct from '3.0.0-alpha.61'
+    or v_status->>'migration_level' is distinct from '48'
     or v_status->'checks'->>'wall_media_and_deep_links' is distinct from 'true' then
     raise exception 'wall media release readiness contract failed';
   end if;

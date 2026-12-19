@@ -1,3 +1,9 @@
+# Đông Xuyên • 东川 — Backend 62A · 3.0.0-alpha.61 · 048
+
+- Sửa HTTP 200 khi thiếu cấu hình cho hai tuyến thông báo. Bổ sung phân loại lỗi Auth và giới hạn thời gian kiểm tra phiên.
+- Bổ sung xác nhận đăng xuất mọi thiết bị, kiểm tra phản hồi Auth khi đổi mật khẩu và hook Gmail tại provider.
+- Thêm kiểm thử quyền Realtime, tranh chấp Coin và checkout, đối soát Ledger, lượt XO/Caro, Mailpit và hai ngữ cảnh Chromium. Xem [QA 62A](QA_ITERATION_62A.md).
+
 # Đông Xuyên • 东川 — Backend 61 · 3.0.0-alpha.60 · 047
 
 Sửa lỗi PostgreSQL 42702 trong RPC dx_store_admin_sellers_list bằng cách định danh cột seat.user_id. Giữ nguyên dữ liệu, thứ tự danh sách và quyền của cả hai Admin. Bổ sung kiểm thử với hồ sơ người bán chờ duyệt trong giao dịch tự hoàn tác.

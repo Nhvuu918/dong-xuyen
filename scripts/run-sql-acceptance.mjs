@@ -9,6 +9,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** Explicit order: foundational access contracts first, then module and release gates. */
 export const SQL_ACCEPTANCE_FILES = Object.freeze([
   'actor_matrix.sql',
+  'registration_hook.sql',
+  'session_realtime_access.sql',
   'cms_drafts_access.sql',
   'community_access.sql',
   'game_center_access.sql',

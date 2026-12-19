@@ -1,3 +1,21 @@
+# Đông Xuyên • 东川 — Backend 62A · 3.0.0-alpha.61 · 048
+
+**Chờ Technical Lead nghiệm thu [PR #4](https://github.com/Nhvuu918/dong-xuyen/pull/4)** từ `backend/62` vào `main`. PR nháp, chưa merge và chưa triển khai. Frontend tiếp tục độc lập với Antigravity.
+
+| Mốc | SHA và kết quả |
+| --- | --- |
+| PR #1 đã merge | `036570c79e862fa7fa364de9817a253bc7b24021` + `94138604454e7b42dc03435f3aa4f8a4a39426aa`. Giữ nhánh `backend/61`. |
+| Nền 61C | `c37f05bca847610edd2666812f8bf1397f35ae83`, [CI main PASS](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50313648216) trước khi tạo `backend/62`. |
+| Mã 62A | `6825e874c3b08461da33de3ad4a874f00941404c`, [CI nhánh](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50419255509) và [CI PR](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50419260218) PASS. SHA bản đóng gói nằm ở HEAD của PR. |
+
+- `/notifications` và `/notifications/settings` trả 503 khi thiếu Auth, xử lý riêng khách, email chưa xác minh và phiên hết hiệu lực. Thêm đăng xuất mọi thiết bị và xác nhận phản hồi provider. Hook Gmail 048 cần kích hoạt riêng trên dự án hosted.
+- PASS acceptance strict, 291 unit, 284 source, build, 29 SQL, Supabase reset/lint, kiểm thử giao dịch đồng thời và Chromium hai tài khoản với Mailpit và Realtime trên runner cô lập. PGlite xác minh rollback và áp lại 046–048.
+- **BLOCKED trên staging hosted** do thiếu cấu hình đích và tài khoản thử. Chưa phê duyệt Production. Khi quay lui từ 048, đóng đăng ký và tắt hook trước khi chạy rollback 048. Khôi phục ứng dụng 61C cùng DB 047.
+
+Đọc [QA và ma trận 20 module](QA_ITERATION_62A.md), [hợp đồng Frontend](BACKEND_HANDOVER_62A.md), [staging](STAGING_62A.md) và [migration](MIGRATION_ORDER.md). Các mục bên dưới là lịch sử, trạng thái PR #1 và lỗi thông báo tại 61C đã được cập nhật ở trên.
+
+## Lịch sử mốc 61C
+
 # Đông Xuyên • 东川 — 61C, giai đoạn A · 3.0.0-alpha.60 · 047
 
 **Chờ Technical Lead nghiệm thu [PR #1](https://github.com/Nhvuu918/dong-xuyen/pull/1) từ `backend/61` vào `main`.** Chưa triển khai. Giai đoạn B trên `backend/62` chỉ bắt đầu sau khi duyệt baseline. Codex phụ trách Backend, Antigravity giữ Frontend.

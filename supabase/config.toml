@@ -39,3 +39,7 @@ secure_password_change = true
 max_frequency = "60s"
 otp_length = 6
 otp_expiry = 3600
+
+[auth.hook.before_user_created]
+enabled = true
+uri = "pg-functions://postgres/public/dx_before_user_created"

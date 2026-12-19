@@ -1,6 +1,6 @@
 {
   "name": "dong-xuyen",
-  "version": "3.0.0-alpha.60",
+  "version": "3.0.0-alpha.61",
   "private": true,
   "type": "module",
   "scripts": {
@@ -18,6 +18,8 @@
     "scan:syntax": "node scripts/scan-ts-syntax.mjs",
     "acceptance": "node scripts/acceptance.mjs",
     "verify:dependencies": "node scripts/check-dependencies.mjs",
+    "test:browser:staging": "node scripts/browser-staging.mjs",
+    "test:isolated": "node scripts/test-isolated.mjs",
     "test:source": "node scripts/run-source-tests.mjs"
   },
   "dependencies": {
@@ -33,6 +35,8 @@
     "@types/node": "22.0.0",
     "@types/react": "19.0.0",
     "@types/react-dom": "19.0.0",
+    "pg": "8.23.1",
+    "playwright-core": "1.62.1",
     "typescript": "5.8.3"
   },
   "overrides": {

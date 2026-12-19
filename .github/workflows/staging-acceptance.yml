@@ -10,6 +10,11 @@ on:
         description: Expected Supabase project ref; must match the STAGING_PROJECT_REF secret.
         required: true
         type: string
+      browser_accounts:
+        description: Sign in with the two existing verified staging fixtures and check both notification routes.
+        required: true
+        default: false
+        type: boolean
       apply_migrations:
         description: Apply pending migrations to the confirmed staging project after dry-run.
         required: true
@@ -75,3 +80,16 @@ jobs:
           STAGING_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
           STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
         run: node scripts/run-sql-acceptance.mjs --report-readiness
+      - name: Check two independent staging accounts in Chromium
+        if: ${{ inputs.browser_accounts }}
+        env:
+          EXPECTED_PROJECT_REF: ${{ inputs.expected_project_ref }}
+          TARGET_CONFIRMATION: ${{ inputs.target_confirmation }}
+          STAGING_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          STAGING_TEST_EMAIL_A: ${{ secrets.STAGING_TEST_EMAIL_A }}
+          STAGING_TEST_EMAIL_B: ${{ secrets.STAGING_TEST_EMAIL_B }}
+          STAGING_TEST_PASSWORD_A: ${{ secrets.STAGING_TEST_PASSWORD_A }}
+          STAGING_TEST_PASSWORD_B: ${{ secrets.STAGING_TEST_PASSWORD_B }}
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: npm run test:browser:staging
