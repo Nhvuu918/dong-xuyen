@@ -1,3 +1,16 @@
+# Backend 62B · 3.0.0-alpha.62 · 049
+
+Nhánh `backend/62-hardening` từ 62A `0e6be8bdaa19911398ecc39e43d0c10c2fb2ccc7`. Chỉ tích hợp sau vòng QA của Antigravity. Chưa merge, chưa deploy.
+
+- P0.1 RESOLVED trên `integration/62` tại `414cb55`. Studio Members và Store đã kiểm tra Auth, email, phiên và Admin, điều hướng phiên lỗi về đăng nhập. 62A riêng dùng `dx_is_admin` → `dx_actor_active` và `dx_admin_members` kiểm tra lại. Giữ hai trang của Antigravity.
+- P0.2 RESOLVED. Action đối chiếu viewer và email. RPC 025 kiểm tra phiên qua membership 008 và actor 038, chỉ ghi con trỏ của auth.uid() khi cặp thời gian/UUID tăng. `community_access.sql` kiểm tra request trễ. `session_realtime_access.sql` bổ sung ca sai phòng, không đổi con trỏ của người khác, phiên vô hiệu và hai ghế Admin mất phiên.
+- P0.3 FIXED ở `ddd0bb7`. Tái hiện lộ khung và chủ đề của hồ sơ không sở hữu ở 048. 049 yêu cầu đúng chủ, đúng sản phẩm, đúng loại, trạng thái active và thời điểm nhận không ở tương lai. Schema hiện không có expires_at. Giữ nguyên badge và chữ ký RPC.
+- P1 ở `ddf2964`. Campaign key 8–100 ký tự. Giữ phòng khi sửa tin lỗi và báo cáo. Phòng của tin lấy từ dx_messages qua RLS, bỏ qua URL tự do. Không xác minh được phòng thì về /community.
+- PASS 62 test tập trung, 7 ca action mô phỏng, typecheck, diff check, verify release strict, PostgreSQL cô lập và 30 SQL PGlite gồm rollback/áp lại 049. Kiểm tra CI của PR trước tích hợp. Quota UNKNOWN. Staging hosted chưa kiểm tra.
+- Sau QA, lấy lần lượt hai commit mã trên. Đồng bộ tài liệu và tạo lại checksum theo cây tích hợp. Xem [migration](MIGRATION_ORDER.md).
+
+## Lịch sử 62A
+
 # Đông Xuyên • 东川 — Backend 62A · 3.0.0-alpha.61 · 048
 
 **Chờ Technical Lead nghiệm thu [PR #4](https://github.com/Nhvuu918/dong-xuyen/pull/4)** từ `backend/62` vào `main`. PR nháp, chưa merge và chưa triển khai. Frontend tiếp tục độc lập với Antigravity.
