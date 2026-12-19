@@ -49,6 +49,9 @@ test('admin broadcast is gated by admin slots and campaign key cannot be reused 
  const action=await read('../app/studio/notifications/actions.ts');
  assert.match(page,/broadcastAnnouncement/);
  assert.match(action,/dx_admin_broadcast_notification/);
+ const campaignPattern = '^[A-Za-z0-9._:-]{8,100}$';
+ assert.ok(broadcast.includes(campaignPattern));
+ assert.ok(action.includes('/' + campaignPattern + '/.test(campaignKey)'));
 });
 
 test('Iteration 50 rollback restores the previous release gate and preserves notification history',async()=>{
