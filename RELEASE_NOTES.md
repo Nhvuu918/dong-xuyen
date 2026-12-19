@@ -1,3 +1,7 @@
+# Bản nháp Iteration 62H · 3.0.0-alpha.63 · 051
+
+Chưa phát hành. Bản tích hợp giữ hợp đồng dữ liệu 050, sửa quyền người bán và chỉ mục 051, cùng cải tiến giao diện 62F. Studio yêu cầu quyết định duyệt rõ ràng, báo lỗi khi dữ liệu đã thay đổi và giữ nguyên phần thưởng nếu biểu mẫu thiếu giá trị. CI kiểm tra tính toàn vẹn của gói nguồn và diễn tập hoàn tác trên cơ sở dữ liệu dùng một lần. Vẫn cần nghiệm thu và diễn tập trên staging trước khi phát hành.
+
 # Đông Xuyên • 东川 — Backend 62A · 3.0.0-alpha.61 · 048
 
 Bản đề nghị nghiệm thu trên `backend/62`. Chưa phát hành. Cần ghép ứng dụng với DB 048. Không đưa cấu hình CLI lên dự án hosted mà thiếu bước kích hoạt Auth và xác minh thực tế.

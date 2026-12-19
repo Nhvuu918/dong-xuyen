@@ -93,6 +93,11 @@ async function checkRevocation([a, b], member, page) {
       received[0].has(before), received[1].has(before), notices.has(before));
   }
   assert.ok(!notices.has(muted));
+  const inbox = await rpc(b, 'dx_notification_center_search', { p_category: 'messages' });
+  const notice = inbox.items.find(row => row.payload.message_id === before);
+  assert.ok(notice?.id && !notice.read_at);
+  // Even the sending Admin cannot acknowledge the recipient's notification.
+  assert.equal(await rpc(a, 'dx_mark_notification_read', { p_id: notice.id }), false);
   const item = page.locator('article').filter({ has: page.locator('a[href="/community/' + dm + '"]') });
   await item.getByRole('button', { name: 'Đánh dấu đã đọc', exact: true }).click();
   await eventually(async () => {
@@ -104,6 +109,11 @@ async function checkRevocation([a, b], member, page) {
     p_member: member, p_revision: 0, p_action: 'revoke', p_reason: 'QA isolated session', p_report: null,
   }), 1);
   assert.equal(await rpc(b, 'dx_session_active'), false);
+  await assert.rejects(rpc(b, 'dx_mark_notification_read', { p_id: notice.id }), { code: '42501' });
+  await assert.rejects(rpc(b, 'dx_send_message_idempotent', {
+    p_conversation_id: dm, p_body: 'Revoked QA', p_reply_to: null, p_client_message_id: randomUUID(),
+  }), { code: '22023' });
+  console.log('PASS notification ownership and revoked DM and notification writes');
   const after = await send();
   await eventually(() => received[0].has(after));
   await delay(2000);

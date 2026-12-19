@@ -1,12 +1,12 @@
 {
   "product": "ĐÔNG XUYÊN • 东川",
   "engineering_iteration": 62,
-  "checkpoint": "62G-release-readiness-prep",
+  "checkpoint": "62H-engineering-automation",
   "runtime_version": "3.0.0-alpha.63",
   "migration_level": 51,
   "integration_commit": "602b761f7c195f33fb726127f2ece8b6d180325f",
   "tested_backend_commit": "2b34f47727f91060246049e93f66865e88005471",
-  "scope": "Iteration 62F integrated into integration/62 via PR #6 (602b761) and Iteration 62G release-readiness prep: STAGING_READINESS_62G.md, MIGRATION_ORDER.md updated through 051, PR ancestry verified, hosted staging remains BLOCKED pending GitHub Environment staging & secrets",
+  "scope": "Studio decision and reward validation, isolated RPC and rollback regressions, strict release inventory and integration handoff. PR #7 remains a prerequisite.",
   "migration": "supabase/migrations/202612170051_lint_and_security_hardening.sql",
   "rollback": "supabase/rollback/202612170051_lint_and_security_hardening.rollback.sql",
   "production_ready": false,
@@ -15,10 +15,13 @@
   "staging": "STAGING_READINESS_62G.md",
   "hosted_staging_status": "BLOCKED",
   "counts": {
-    "files_excluding_checksum": 572,
+    "files_excluding_checksum": 577,
     "migrations": 51,
     "sql_acceptance_files": 32,
-    "node_tests_source_verified": 312,
-    "node_tests_total": 319
-  }
+    "node_tests_source_verified": 324,
+    "node_tests_total": 331,
+    "rollbacks": 45
+  },
+  "source_base_commit": "44bfc09320b46ba097e952d36ec42b0983390719",
+  "hosted_rollback_status": "BLOCKED"
 }

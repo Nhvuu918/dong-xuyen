@@ -1,3 +1,12 @@
+# Iteration 62H · 3.0.0-alpha.63 · migration 051
+
+Codex làm việc trên `integration/62h-engineering-automation` từ `44bfc09320b46ba097e952d36ec42b0983390719` của [PR #7](https://github.com/Nhvuu918/dong-xuyen/pull/7). Base tích hợp là `integration/62` tại `602b761f7c195f33fb726127f2ece8b6d180325f`. Chờ Anti tích hợp #7 trước 62H. Các mục 62G trở xuống là lịch sử.
+
+- Studio từ chối quyết định duyệt sản phẩm thiếu hoặc mâu thuẫn, kiểm tra kết quả cập nhật người bán và sản phẩm, phân biệt phần thưởng 0 với dữ liệu trống. Năm ca hồi quy thất bại trên mã cũ.
+- CI cô lập kiểm tra rollback 051 → 050 → 051 trước khi tạo tài khoản thử, quyền ghi thông báo, DM, quyền Admin và thử lại giao dịch sau khi phiên hết hạn. Không thêm migration, giữ hợp đồng RPC và hai quyết định P3.
+- `npm run verify:release:strict` kiểm tra SHA-256, mẫu thông tin xác thực, manifest, 51 migration, 45 rollback và danh sách 32 tệp SQL. Xem [bàn giao](CODEX_TAKEOVER_HANDOFF.md) và [bản nháp](RELEASE_NOTES.md).
+- GitHub đã bật native auto-merge và ruleset `protect-main` với hai job bắt buộc. Hosted staging và drill trên staging còn **BLOCKED**. Không phát hành, không gắn tag.
+
 # Iteration 62G Prep & PR #6 Integrated Baseline · 3.0.0-alpha.63 · 051
 
 Nhánh `integration/62g-release-readiness` tách từ `integration/62` sau khi merge commit [PR #6](https://github.com/Nhvuu918/dong-xuyen/pull/6) (`602b761f7c195f33fb726127f2ece8b6d180325f`). Không đổi DB schema (`51`), runtime version (`3.0.0-alpha.63`), RPC contracts hay business rules. Không merge `main`, không deploy Production, không mở Iteration 63.

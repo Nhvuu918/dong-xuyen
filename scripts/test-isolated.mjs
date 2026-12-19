@@ -1,5 +1,7 @@
 // Runs only on GitHub-hosted runners after a local Supabase reset.
 // This suite commits data. Never accept a database URL or credentials from the caller.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { testIsolatedAuth } from '../tests/integration/isolated-auth.mjs';
 import { Client } from 'pg';
@@ -29,6 +31,20 @@ try {
   const check = await connect();
   try {
     if ((await check.query('select 1 from auth.users limit 1')).rowCount) throw new Error();
+    // Only the empty, loopback-only GitHub fixture may execute the release rollback.
+    const status = async () => (await check.query('select public.dx_platform_release_status() as release')).rows[0].release;
+    const sql = async file => check.query(await readFile(new URL('../supabase/' + file, import.meta.url), 'utf8'));
+    stage = 'verify migration 051 before rollback';
+    assert.equal((await status()).migration_level, 51);
+    stage = 'rollback 051 to 050';
+    await sql('rollback/202612170051_lint_and_security_hardening.rollback.sql');
+    const previous = await status();
+    assert.equal(previous.migration_level, 50);
+    assert.ok(!Object.hasOwn(previous.checks, 'lint_security_hardening'));
+    stage = 'reapply 051 and verify grants, indexes and seller ownership';
+    await sql('migrations/202612170051_lint_and_security_hardening.sql');
+    await sql('tests/lint_and_security_hardening.sql');
+    console.log('PASS disposable rollback 051 -> 050 -> 051');
   } finally {
     await check.end();
   }
