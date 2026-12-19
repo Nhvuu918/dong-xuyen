@@ -82,10 +82,17 @@ test('latest release gate inventory covers every public table and every forced-R
   assert.equal(rls.has('public.media_assets'), false);
 });
 
-test('CI can generate a temporary lockfile but Production promotion requires a committed one', async () => {
+test('CI requires the committed lockfile, protects dispatch and checks all PRs', async () => {
   const workflow = await read('../.github/workflows/quality.yml');
-  assert.match(workflow, /npm install --package-lock-only/);
-  assert.match(workflow, /actions\/upload-artifact@v4/);
+  assert.doesNotMatch(workflow, /npm install --package-lock-only|upload-artifact|pull_request_target|secrets\.|paths(-ignore)?:/);
+  assert.match(workflow, /^  pull_request:\n  merge_group:\n  workflow_dispatch:/m);
+  assert.match(workflow, /permissions:\s+contents: read\njobs:/);
+  assert.match(workflow, /workflow_dispatch' && github.ref == 'refs\/heads\/main'/);
+  assert.equal(workflow.match(/persist-credentials: false/g)?.length, 3);
+  assert.equal(workflow.match(/cache: npm/g)?.length, 2);
+  assert.match(workflow.split('  application-acceptance:')[1].split('  production-promotion-gate:')[0], /fetch-depth: 0/);
+  assert.equal(workflow.match(/npm run acceptance -- --strict/g)?.length, 1);
+  assert.match(workflow, /cancel-in-progress: .*pull_request/);
   assert.match(workflow, /production-promotion-gate/);
   assert.match(workflow, /git ls-files --error-unmatch package-lock\.json/);
   assert.match(workflow, /workflow_dispatch/);

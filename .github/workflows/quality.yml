@@ -1,25 +1,32 @@
 name: Platform quality gates
 on:
+  # Shared branches and tags retain post-integration checks. Every PR runs both gates.
   push:
+    branches: [main, 'integration/62', 'backend/62']
+    tags: ['**']
   pull_request:
+  merge_group:
   workflow_dispatch:
 concurrency:
-  group: dong-xuyen-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: dong-xuyen-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
   database-migrations:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: 3.5.0
       - run: supabase --version
       - name: Keep unused SMTP and POP3 listeners off the CI host
         run: sed -i '/^smtp_port = /d; /^pop3_port = /d' supabase/config.toml
-      - run: supabase start -x studio,edge-runtime,logflare,vector,supavisor
+      - run: supabase start -x studio,edge-runtime,logflare,vector,supavisor > /dev/null
       - run: supabase db reset
       - run: supabase db lint --fail-on error
       - name: Install PostgreSQL client
@@ -33,9 +40,11 @@ jobs:
             echo "Running $sql"
             psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$sql"
           done
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: package-lock.json
       - run: npm ci
       - name: Test transactions against disposable local Supabase
         run: npm run test:isolated -- --disposable
@@ -47,22 +56,19 @@ jobs:
 
   application-acceptance:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: '.nvmrc'
-      - name: Resolve lockfile for CI validation
-        id: lockfile
-        shell: bash
-        run: |
-          if [ -f package-lock.json ]; then
-            echo "generated=false" >> "$GITHUB_OUTPUT"
-          else
-            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-            echo "generated=true" >> "$GITHUB_OUTPUT"
-            echo "Temporary lockfile generated for CI. Review and commit it before Production promotion." >> "$GITHUB_STEP_SUMMARY"
-          fi
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Require the committed lockfile
+        run: git ls-files --error-unmatch package-lock.json
       - run: npm ci
       - run: npm run acceptance -- --strict
       - name: Check the production build without Auth in Chromium
@@ -78,25 +84,21 @@ jobs:
           curl --silent --fail --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:3124/api/health >/dev/null
           node scripts/browser-local.mjs
       - run: npm audit --audit-level=high
-      - name: Upload generated lockfile for review
-        if: steps.lockfile.outputs.generated == 'true' && always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dong-xuyen-package-lock-${{ github.sha }}
-          path: package-lock.json
-          if-no-files-found: warn
-          retention-days: 14
 
   production-promotion-gate:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     needs: [database-migrations, application-acceptance]
     environment: production-approval
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: '.nvmrc'
+          package-manager-cache: false
       - name: Require reviewed committed lockfile
         run: |
           test -f package-lock.json

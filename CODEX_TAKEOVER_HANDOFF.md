@@ -1,3 +1,13 @@
+# Bàn giao 62H · Codex → Anti
+
+- Nhánh `integration/62h-engineering-automation` từ `44bfc09320b46ba097e952d36ec42b0983390719`. [PR 62H và kết quả theo HEAD](https://github.com/Nhvuu918/dong-xuyen/pulls?q=is%3Apr+head%3Aintegration%2F62h-engineering-automation). Đích `integration/62` ở `602b761f7c195f33fb726127f2ece8b6d180325f` khi tách nhánh. [#7](https://github.com/Nhvuu918/dong-xuyen/pull/7) của Anti đã merge tại `fcc8f1f`.
+- Phạm vi gồm Studio, kiểm thử RPC và rollback trên DB dùng một lần, tự động kiểm tra gói phát hành và PR. Không đổi schema 051. Source 325/325. [PR #8](https://github.com/Nhvuu918/dong-xuyen/pull/8) ghi head SHA, build, SQL và CI theo từng lần chạy. Lần khởi động Supabase trong Cloud bị chặn do Docker thiếu dung lượng.
+- Bản ZIP hỗ trợ kiểm tra strict ở chế độ chỉ đọc. Sau khi thêm các tệp nguồn mới vào Git, chạy `npm run release:sync`, kiểm tra diff của manifest và checksum, đưa cả hai vào cùng commit. Chạy `npm run acceptance -- --strict`. Đối chiếu số test trong manifest với kết quả thực tế. `npm run release:readiness` trả 1 khi kiểm tra thất bại, 2 khi thiếu bằng chứng, 0 khi hồ sơ đầy đủ. Lệnh không cấp quyền deploy.
+- Sau push, chạy `git fetch origin` và `npm run pr:handoff -- --open` từ checkout sạch đã xác thực gh. Lệnh chỉ tạo Draft khi thiếu PR. Chạy lại không có `--open` để đọc head, base, PR, CI và blockers. Mã 2 yêu cầu xem blockers. Nếu base thay đổi, tích hợp base, tạo lại checksum và kiểm tra lại. Không dùng `gh pr merge --auto` trên nhánh thiếu bảo vệ vì lệnh có thể merge ngay.
+- Anti xác minh [staging](STAGING_READINESS_62G.md), đăng nhập hai tài khoản, SMTP, Auth hook, hai Admin và rollback 051 → 050 → 051. Chỉ xem xét tích hợp 62H sau #7 khi cả hai job CI xanh trên đúng SHA, đã xử lý review, không còn P0/P1 hoặc nguy cơ lộ bí mật. Chưa cho phép lên main hoặc Production.
+
+## Lịch sử bàn giao 62B
+
 # Đông Xuyên • 东川 — Codex Takeover Handoff (Iteration 62B)
 
 Tài liệu ngắn dành cho phiên Codex mới tiếp quản Backend (không có lịch sử hội thoại cũ). Toàn bộ hợp đồng chi tiết và danh sách 17 mục Backend được ghi tại [`FRONTEND_BACKEND_INTEGRATION_62.md`](./FRONTEND_BACKEND_INTEGRATION_62.md).

@@ -12,6 +12,8 @@
     "verify:release": "node scripts/verify-release.mjs",
     "preflight": "node --experimental-strip-types scripts/preflight.mjs",
     "verify:release:strict": "node scripts/verify-release.mjs --strict",
+    "release:sync": "node scripts/verify-release.mjs --strict --sync",
+    "release:readiness": "node scripts/verify-release.mjs --strict --readiness",
     "verify:staging-target": "node scripts/verify-staging-target.mjs",
     "verify:staging-dispatch": "node scripts/verify-staging-dispatch.mjs",
     "acceptance:sql": "node scripts/run-sql-acceptance.mjs --report-readiness",
@@ -20,7 +22,8 @@
     "verify:dependencies": "node scripts/check-dependencies.mjs",
     "test:browser:staging": "node --experimental-strip-types scripts/browser-staging.mjs",
     "test:isolated": "node scripts/test-isolated.mjs",
-    "test:source": "node scripts/run-source-tests.mjs"
+    "test:source": "node scripts/run-source-tests.mjs",
+    "pr:handoff": "node scripts/integration-handoff.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.7.0",

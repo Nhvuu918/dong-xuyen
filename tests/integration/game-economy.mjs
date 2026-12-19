@@ -63,6 +63,8 @@ export async function testGameEconomy(connect) {
     const add = async slug => assert.equal(await rpc(first,
       'dx_store_cart_add((select product_id from public.dx_store_catalog_list() where slug=$1))', [slug]), true);
 
+    await assert.rejects(rpc(peer, 'dx_store_admin_product_review($1,true)', [randomUUID()]), { code: '42501' });
+    await assert.rejects(rpc(peer, "dx_store_coin_transfer($1,101,'QA',$2)", [alice, randomUUID()]), { code: '22023' });
     const [transfer, duplicate] = await contend(gift);
     assert.ok(transfer);
     assert.equal(duplicate, transfer);
@@ -114,9 +116,20 @@ export async function testGameEconomy(connect) {
       ]);
     }
 
+    // A revoked session must not retrieve another session's cached results, even for the same user.
+    const session = await rpc(retry, 'dx_session_active()');
+    assert.equal(session, true);
+    const { rows: [claims] } = await retry.query("select auth.jwt()->>'session_id' as id");
+    const revoked = await db.query("update auth.sessions set not_after=now()-interval '1 minute' where id=$1 and user_id=$2", [claims.id, alice]);
+    assert.equal(revoked.rowCount, 1);
+    assert.equal(await rpc(retry, 'dx_session_active()'), false);
+    await assert.rejects(gift(retry), { code: '22023' });
+    await assert.rejects(checkout(retry), { code: '42501' });
+    assert.equal((await checkout(first)).order_id, order.order_id);
+
     // A committed gift remains retryable after blocking. New gifts and peer rankings are unavailable.
     assert.equal(await rpc(peer, 'dx_block_user($1)', [alice]), true);
-    assert.equal(await gift(retry), transfer);
+    assert.equal(await gift(first), transfer);
     await assert.rejects(gift(first, randomUUID()), { code: '42501' });
     for (const [member, self, other, opening] of [[first, alice, bob, 85], [peer, bob, alice, 80]]) {
       const ranks = await member.query("select user_id from public.dx_game_leaderboard_v2(null,'xp',50)");
