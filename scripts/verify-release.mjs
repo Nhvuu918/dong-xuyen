@@ -64,7 +64,8 @@ let stagingWorkflow = '';
 try {
   stagingWorkflow = await readFile(stagingWorkflowPath, 'utf8');
   for (const marker of [
-    'workflow_dispatch', 'dong-xuyen-staging', 'supabase db push --dry-run',
+    'workflow_dispatch', 'dong-xuyen-staging', 'supabase link --project-ref "$SUPABASE_PROJECT_REF"',
+    'supabase db push --dry-run --remote --skip-vault', 'supabase db push --remote --skip-vault --yes',
     'STAGING_DATABASE_URL', 'node scripts/run-sql-acceptance.mjs --report-readiness', 'node scripts/verify-staging-target.mjs',
     'Validate dispatch confirmation and staging identity before database access',
     'node scripts/verify-staging-dispatch.mjs', 'timeout-minutes: 35',
