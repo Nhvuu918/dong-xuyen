@@ -19,8 +19,12 @@ async function run(f){let sql=fs.readFileSync('supabase/'+f,'utf8').replace(/^\\
 for(let f of fs.readdirSync('supabase/migrations').sort())if(!await run('migrations/'+f))process.exit(1)
 console.log('Ordered migrations applied')
 let status=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s;console.log(status.version,Object.entries(status.checks).filter(x=>!x[1]))
-if(status.version!=='3.0.0-alpha.61'||status.migration_level!==48||status.checks.registration_hook_grants!==true||status.checks.store_admin_seller_access!==true||Object.entries(status.checks).some(([name,ok])=>!ok&&name!=='admin_slots')) throw Error('Readiness failed before seat assignment')
+if(status.version!=='3.0.0-alpha.62'||status.migration_level!==49||status.checks.profile_cosmetic_access!==true||status.checks.registration_hook_grants!==true||status.checks.store_admin_seller_access!==true||Object.entries(status.checks).some(([name,ok])=>!ok&&name!=='admin_slots')) throw Error('Readiness failed before seat assignment')
 for(let f of SQL_ACCEPTANCE_FILES)if(await run('tests/'+f))console.log('ok',f)
+if(!await run('rollback/202612170049_profile_cosmetic_access.rollback.sql')) process.exit(1)
+const before049=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
+if(before049.version!=='3.0.0-alpha.61'||before049.migration_level!==48||'profile_cosmetic_access' in before049.checks) throw Error('049 rollback mismatch')
+console.log('049 rollback ok')
 if(!await run('rollback/202612170048_registration_hook.rollback.sql')) process.exit(1)
 const baseline=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
 if(baseline.version!=='3.0.0-alpha.60'||baseline.migration_level!==47||'registration_hook_grants' in baseline.checks) throw Error('048 rollback mismatch')
@@ -43,6 +47,10 @@ if(JSON.stringify(baseline)!==JSON.stringify(current)||!await run('tests/actor_m
 console.log('047 reapply and actor matrix ok')
 if(!await run('migrations/202612170048_registration_hook.sql')) process.exit(1)
 const restored=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
-if(JSON.stringify(status)!==JSON.stringify(restored)||!await run('tests/registration_hook.sql')) throw Error('048 reapply mismatch')
+if(JSON.stringify(before049)!==JSON.stringify(restored)||!await run('tests/registration_hook.sql')) throw Error('048 reapply mismatch')
 console.log('048 reapply and registration hook ok')
+if(!await run('migrations/202612170049_profile_cosmetic_access.sql')) process.exit(1)
+const hardened=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
+if(JSON.stringify(status)!==JSON.stringify(hardened)||!await run('tests/profile_cosmetic_access.sql')) throw Error('049 reapply mismatch')
+console.log('049 reapply and profile cosmetics ok')
 await db.close()
