@@ -1,3 +1,9 @@
+# Backend 62B · 3.0.0-alpha.62 · 049
+
+Từ 62A đã có 048 chỉ áp dụng `202612170049_profile_cosmetic_access.sql` trên DB cô lập được duyệt. Giữ nguyên hook 048. Xác nhận mức 49, `checks.profile_cosmetic_access` và 30 tệp SQL. Không đổi hợp đồng trả về. Khung hoặc chủ đề không hợp lệ trả null cho cả title và metadata.
+
+Nếu phải quay về 048, tạm ngừng truy cập hồ sơ thành viên trước khi dùng `supabase/rollback/202612170049_profile_cosmetic_access.rollback.sql` và ứng dụng alpha.61. Rollback khôi phục cả lỗi hiển thị cũ. Áp dụng lại bản sửa trước khi mở lại quyền xem.
+
 # Đông Xuyên • 东川 — Backend 62A · 3.0.0-alpha.61 · 048
 
 DB cô lập mới chạy lần lượt 001–048. Từ 61C đã có 047, chỉ áp dụng [048](supabase/migrations/202612170048_registration_hook.sql) sau khi kiểm tra lịch sử 041/046/047, bản sao dự phòng và kế hoạch nâng cấp. Dừng nếu khác lịch sử. Không cấp quyền chuyển sang vai trò quản trị Auth cho người chạy SQL.

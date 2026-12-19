@@ -23,3 +23,12 @@ export function isAllowedMemberImage(type: unknown, size: unknown): boolean {
   return typeof type === 'string' && ['image/jpeg', 'image/png', 'image/webp'].includes(type)
     && typeof size === 'number' && Number.isFinite(size) && size >= 1 && size <= MAX_MEMBER_IMAGE_BYTES;
 }
+
+// Room IDs come from the conversation target or the message row visible under RLS.
+export function communityReportPath(target: string, id: string, returnTo: unknown, messageRoom?: unknown): string {
+  if (!isCommunityUuid(id)) return '/community';
+  if (target === 'user' && returnTo === `/members/${id}`) return `/members/${id}`;
+  if (target === 'conversation') return `/community/${id}`;
+  if (target === 'message' && isCommunityUuid(messageRoom)) return `/community/${messageRoom}`;
+  return '/community';
+}

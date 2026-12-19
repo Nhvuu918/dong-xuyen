@@ -36,8 +36,8 @@ begin
     raise exception 'leaderboard backing tables must remain inaccessible directly';
   end if;
   select public.dx_platform_release_status() into v_status;
-  if v_status->>'version' is distinct from '3.0.0-alpha.61'
-    or v_status->>'migration_level' is distinct from '48'
+  if v_status->>'version' is distinct from '3.0.0-alpha.62'
+    or v_status->>'migration_level' is distinct from '49'
     or v_status->'checks'->>'game_leaderboard_privacy' is distinct from 'true' then
     raise exception 'game leaderboard privacy readiness contract failed';
   end if;

@@ -3,7 +3,7 @@ import { historyPage } from '../../lib/chat-display';
 import { authClient } from '../../lib/auth';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { isCommunityUuid, normalizeCommunityMessage } from '../../lib/community-security';
+import { communityReportPath, isCommunityUuid, normalizeCommunityMessage } from '../../lib/community-security';
 
 async function activeClient() {
   const client = await authClient(true);
@@ -142,8 +142,11 @@ export async function reportCommunityItem(form: FormData) {
   const reason = String(form.get('reason') ?? '');
   const details = String(form.get('details') ?? '');
   if (!['user', 'message', 'conversation'].includes(targetType) || !isCommunityUuid(targetId)) redirect('/community?status=invalid');
-  const returnTo = targetType === 'user' && String(form.get('return_to') ?? '') === `/members/${targetId}` ? `/members/${targetId}` : '/community';
   const { client } = await activeClient();
+  const room = targetType === 'message'
+    ? (await client.from('dx_messages').select('conversation_id').eq('id', targetId).maybeSingle()).data?.conversation_id
+    : undefined;
+  const returnTo = communityReportPath(targetType, targetId, form.get('return_to'), room);
   const { error } = await client.rpc('dx_report_community_item', { p_target_type: targetType, p_target_id: targetId, p_reason: reason, p_details: details });
   if (error) redirect(`${returnTo}?status=report_failed`);
   redirect(`${returnTo}?status=reported`);
@@ -151,7 +154,8 @@ export async function reportCommunityItem(form: FormData) {
 
 export async function editMessage(form: FormData) {
   const conversationId=String(form.get('conversation_id')??''), messageId=String(form.get('message_id')??''), body=normalizeCommunityMessage(form.get('body'));
-  if(!isCommunityUuid(conversationId)||!isCommunityUuid(messageId)||!body) redirect('/community?status=invalid');
+  if (!isCommunityUuid(conversationId)) redirect('/community?status=invalid');
+  if (!isCommunityUuid(messageId) || !body) redirect(`/community/${conversationId}?status=edit_failed`);
   const {client}=await activeClient(); const { data, error }=await client.rpc('dx_edit_message',{p_message_id:messageId,p_body:body});
   if (error || data !== true) redirect(`/community/${conversationId}?status=edit_failed`);
   revalidatePath(`/community/${conversationId}`); redirect(`/community/${conversationId}`);

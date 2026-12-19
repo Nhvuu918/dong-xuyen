@@ -1,4 +1,4 @@
 // Single application release identity. Keep package.json and database release gate in sync.
-export const RELEASE_VERSION = '3.0.0-alpha.61';
+export const RELEASE_VERSION = '3.0.0-alpha.62';
 export const RELEASE_ITERATION = 62 as const;
-export const RELEASE_MIGRATION_LEVEL = 48 as const;
+export const RELEASE_MIGRATION_LEVEL = 49 as const;
