@@ -464,3 +464,26 @@ test('Iteration 43 serializes block checks with direct conversation creation and
   assert.match(community, /direct conversation creation is not serialized with block\/unblock/);
   assert.match(community, /group invitation is not serialized with block\/unblock/);
 });
+
+test('staging CLI 3.5 plans and applies only to the verified linked project', async () => {
+  const workflow = await read('../.github/workflows/staging-acceptance.yml');
+  const steps = workflow.split(/^      - name: /m);
+  const index = phrase => steps.findIndex(step => step.includes(phrase));
+  const link = index('supabase link --project-ref "$SUPABASE_PROJECT_REF"');
+  const pushes = steps.filter(step => step.includes('supabase db push'));
+  assert.ok(index('node scripts/verify-staging-dispatch.mjs') >= 0);
+  assert.ok(index('node scripts/verify-staging-target.mjs') > index('node scripts/verify-staging-dispatch.mjs'));
+  assert.ok(link > index('node scripts/verify-staging-target.mjs') && link < steps.indexOf(pushes[0]));
+  assert.ok(steps[link].includes('SUPABASE_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}'));
+  assert.doesNotMatch(steps[link], /--password|SUPABASE_DB_PASSWORD/);
+  assert.equal(pushes.length, 2);
+  for (const step of pushes) {
+    assert.ok(step.includes('SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}'));
+    assert.ok(step.includes('SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}'));
+    assert.doesNotMatch(step, /--password|--db-url|--remote=/);
+  }
+  assert.match(pushes[0], /supabase db push --dry-run --remote --skip-vault\s*$/);
+  assert.ok(pushes[1].includes('if: ${{ inputs.apply_migrations }}'));
+  assert.match(pushes[1], /supabase db push --remote --skip-vault --yes\s*$/);
+  assert.ok(index('node scripts/run-sql-acceptance.mjs --report-readiness') > steps.indexOf(pushes[1]));
+});

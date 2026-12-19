@@ -1,3 +1,9 @@
+# Iteration 62J · Nghiệm thu staging · 3.0.0-alpha.63 · 051
+
+Trên `32f72af`, Supabase CLI 3.5.0 mặc định chọn DB local cho `db push` và bỏ qua mật khẩu ở `link`. Workflow 62J dùng `--remote --skip-vault` cho cả hai bước, chỉ cấp mật khẩu qua biến môi trường của bước push và chỉ tự xác nhận khi đã chọn áp dụng migration.
+
+**Anti** chạy `staging-acceptance.yml` trên `integration/62` sau khi 62J merge. Đối chiếu SHA và ref dự án, chạy dry-run trước, duyệt kế hoạch rồi mới bật `apply_migrations` và `browser_accounts`. Ghi URL kết quả, kiểm tra riêng HTTPS và SMTP trước khi mở PR RC. Xem [điều kiện staging](STAGING_READINESS_62G.md). Chưa thao tác trên hosted staging.
+
 # Iteration 62I · Tích hợp 62G và 62H · 3.0.0-alpha.63 · 051
 
 | PR | HEAD đã kiểm thử | Merge commit trên `integration/62` | CI trước và sau merge |
