@@ -1,3 +1,83 @@
+# Iteration 62F UI/UX, Responsive & Visual Quality Polish · 3.0.0-alpha.63 · 051
+
+Nhánh `integration/62f-ui-ux-polish` từ `integration/62e-security-performance` (`0c74efaabd2744f41e4100d7b6fda7f00e4e1648`). Không đổi DB schema, migration level (`51`), runtime version (`3.0.0-alpha.63`), RPC contracts hay business rules. Không merge `main`, không deploy Production, không mở Iteration 63.
+
+- **Chrome automated UI audit (`scripts/ui-audit-62f.mjs`):** **13 trang × 4 viewport (`320`, `390`, `768`, `1440`) = 52 lượt render** + **6 bảng màu (`pear`, `ink`, `rose`, `tea`, `lavender`, `mono`) × sáng/tối = 12 phép đo tương phản**:
+  - Trước sửa: phát hiện **5 lỗi thực tế** (`OVERFLOW [320px] /account: +63px`, `OVERFLOW + CLIP [320px] /members/[id]: +14px`, `TOUCH_TARGET [390px] /notifications: 32px`, `TOUCH_TARGET [390px] /games: 35px`).
+  - Sau sửa: **0 overflow, 0 clip, 0 input thiếu label, 0 touch target nhỏ** ở toàn bộ 13 trang; tương phản thấp nhất across 12 theme combinations: `body = 13.26:1`, `panel = 14.37:1`, `button = 7.94:1` (tất cả vượt WCAG AA 4.5:1; phạm vi kiểm tra tự động chỉ bao phủ các phần tử chính trên `/community` và kiểm tra label/focus/reduced-motion — không tuyên bố chứng nhận WCAG toàn website).
+- **Sửa lỗi đã thực hiện:**
+  - [app/globals.css](app/globals.css): `.auth-form/.auth-form label/.profile-media-picker/.profile-media-picker>div/.profile-upload` đặt `min-width: 0; max-width: 100%` + style gọn cho `input[type="file"]` (hết tràn `+63px` trên `320px` tại `/account`); `.member-result, .friend-row` hỗ trợ `flex-wrap: wrap` + `flex: 1 1 140px` cho tên dài; sửa cascade touch target `.notification-actions button` (`32px → 40px`, `44px` trên `<=620px`) và `.game-leaderboard-tabs button` (`34px → 40px`, `44px` trên `<=620px`).
+  - [app/wall.css](app/wall.css): ràng buộc `width: 100%; max-width: 100%; min-width: 0` cho `.wall input[type="file"]` và `.wall-media-picker`/`.wall-media-label`/`.wall-tools` (hết tràn & clip `+14px` tại `/members/[id]` trên `320px`).
+  - [app/account/page.tsx](app/account/page.tsx): thêm `overflowWrap: 'anywhere'` cho email dài và dùng token chuẩn `var(--border)` + `minWidth: 0`.
+- **Chẩn đoán screenshots (lưu tạm ở `/tmp`, không commit):** `/tmp/dx-ui62f-community-320.png`, `/tmp/dx-ui62f-map-320.png`, `/tmp/dx-ui62f-audit-1440.png`.
+- **Nhiệm vụ còn lại cho 62G (Release Engineering & Deployment Readiness):**
+  1. Thiết lập GitHub Environment `staging` & secrets thực tế (`STAGING_PROJECT_REF`, `STAGING_DATABASE_URL`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `STAGING_SUPABASE_ANON_KEY`, tài khoản thử A/B).
+  2. Chạy workflow `Dong Xuyen staging acceptance` (`apply_migrations=true` cho `001–051`, sau đó `browser_accounts=true`).
+  3. Bật Auth hook `dx_before_user_created`, SMTP và cấp đúng 2 ghế Admin ngang quyền trên staging.
+  4. Chạy drill rollback `051 → 050` trên staging cô lập (hoặc xác nhận lại log rollback từ CI/PG15).
+  5. Chốt tag/release note khi tách `runtime_version` (`3.0.0-alpha.63`) khỏi `engineering_iteration` (`62`) và trình chủ dự án duyệt merge `integration/62 → main`.
+
+## Lịch sử 62E Security, Performance & Database Hardening
+
+# Iteration 62E Security, Performance & Database Hardening · 3.0.0-alpha.63 · 051
+
+Nhánh `integration/62e-security-performance` từ `integration/62d-acceptance` (`bc2320569c2564cad76328b8696d34ef055b5ec2`, CI [run 50433657306](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50433657306) **PASS**). Giữ nguyên `runtime_version: 3.0.0-alpha.63`, `engineering_iteration: 62`, nâng `migration_level` lên `51`. Không merge `main`, không deploy Production, không mở Iteration 63.
+
+- **Migration `051` + rollback (`supabase/migrations/202612170051_lint_and_security_hardening.sql`):**
+  - Dọn sạch **5/5 cảnh báo PL/pgSQL** trên `public` & `dx_private` (`db lint --schema public,dx_private --fail-on error` → **0 lỗi, 0 cảnh báo**): `dx_ttt_find_winning_cell` (bỏ shadow `i`, thay `to_jsonb(p_mark)` `STABLE` bằng nhánh literal `'X'`/`'O'` để giữ thuần `IMMUTABLE`), `dx_gomoku_winner` (bỏ shadow `v_step`), `dx_game_record_completion` (bỏ `v_increment`/`v_progress` thừa), `dx_store_checkout` (bỏ `v_item` thừa), `dx_store_seller_product_save` (bỏ `v_seller` thừa).
+  - **Sửa lỗi bảo mật P2 (sale-state oracle):** `dx_store_seller_product_save` nay khóa và kiểm tra sở hữu `seller_id=v_user and status<>'archived'` *trước* khi kiểm tra bất biến `product_type` với `dx_store_entitlements`, chặn dò trạng thái đã bán của sản phẩm người bán khác (`42501` đồng nhất thay vì rò rỉ `22023`).
+  - **Upstream Supabase image:** `extensions.apply_pg_net_grants` gọi `extensions.grant_pg_net_api_access` không tồn tại trong image `postgres:15.20.0.009` — lỗi upstream, không sửa schema nội bộ hay che giấu lint.
+  - **`supabase/config.toml`:** `[auth.email] enable_signup = true` → `enabled = true` (giữ nguyên chính sách đăng ký, hết cảnh báo CLI v4). Thêm `supabase/.branches/` & `supabase/.temp/` vào `.gitignore`.
+- **EXPLAIN ANALYZE trên PostgreSQL 15 cục bộ (dữ liệu tổng hợp rollback):**
+  - `dx_notifications` feed đọc+chưa đọc (limit 50): `Sort (top-N heapsort)` `0.332 ms` (cost `140.23`) → `Index Only Scan (dx_notifications_user_feed_idx)` **`0.039 ms`** (cost `28.62`). Bỏ index tiền tố dư thừa `dx_notifications_user_created_idx`.
+  - `dx_friendships` tra theo `user_high`: `Seq Scan` (`498` rows filtered) `0.044 ms` (cost `15.72`) → `Bitmap Heap Scan / BitmapOr (dx_friendships_user_high_status_idx)` **`0.018 ms`** (cost `13.39`).
+- **E2E tách bạch (`ALL_62E_E2E_PASSED`, [scripts/browser-e2e-62e.mjs](scripts/browser-e2e-62e.mjs)):**
+  - *SQL acceptance:* **32/32 PASS** + rollback `051 → 050` + reapply `050 → 051` + tái kiểm thử `051` PASS trên PostgreSQL 15 thật.
+  - *API/RPC integration:* Map check-in (trong/ngoài bán kính/idempotent) + RSVP; Store seller save + double checkout + thiếu Coin + đóng oracle `051` (`42501`); Wall publish/non-owner edit denied/report/Admin 2 kiểm duyệt/Admin 1 đọc audit; Games unauthorized (`42501`), concurrent stale (`40001`), invalid cell (`22023`), finished (`55000`).
+  - *Browser E2E (Chrome thật, `next dev` loopback vì `NODE_ENV=production` chặn HTTP `127.0.0.1:54321`):* upload ảnh SVG MIME (`413`), PNG giả mạo magic bytes (`415`), PNG hợp lệ (`201`); trang seller giữ `category_slug=badge` & `giftable=false`; 2 ghế Admin ngang quyền vào `/studio/audit` & `/studio/community`, Member bị đẩy về `/account`, Admin 1 không thể khóa Admin 2 (`42501 protected`), thu hồi phiên Admin 2 → `/login?status=session`, thu hồi phiên Member → `/community` redirect `/login?status=session` & `dx_map_checkin` `42501`.
+- **Danh sách việc cho 62F (UI/UX & Responsive Polish):** kiểm thử trực quan 6 bảng màu ở 320/390/768/1440px cho các phần mới (`community` friend direction, `map` `<select name="country">`, `games` `outcome`, `store/seller` edit form, `studio/audit`); rà soát focus ring, tab order, contrast banner lỗi/thành công và các trạng thái empty/loading/error trên mobile.
+
+## Lịch sử 62D Acceptance
+
+# Iteration 62D Acceptance · 3.0.0-alpha.63 · 050
+
+Nhánh `integration/62d-acceptance` từ `integration/62c-hardening` (`21d0dccf5f9e2ffe898f8d2cad3b1c56c06ba926`). Không merge `main`, không deploy Production, không mở Iteration 63.
+
+- **Browser E2E 2 tài khoản thật (Chrome + local disposable Supabase 001–050):** `ALL_62D_BROWSER_E2E_PASSED` qua [scripts/browser-e2e-62d.mjs](scripts/browser-e2e-62d.mjs):
+  1. Từ chối đăng ký ngoài Gmail (`403`), xác nhận 2 tài khoản Gmail qua Mailpit, đăng nhập, `sign-out-all` cùng origin (`204`) và khác origin (`403`).
+  2. Chiều lời mời kết bạn: gửi (`pending_outgoing`), hủy thực tế (**Hủy lời mời**), gửi lại, nhận (`pending_incoming`: **Chấp nhận / Từ chối**), chấp nhận → `Bạn bè`.
+  3. Chat DM & `dx_read_through` giữ đơn điệu (gửi trễ tin cũ không làm lùi `last_read_message_id`).
+  4. `/notifications?category=messages&unread=1` giữ `return_to` qua hành động đánh dấu đã đọc.
+  5. Ví `other_display_name`, checkout thật qua `dx_store_cart_add` + `dx_store_checkout`, kiểm chứng 049 chặn frame/theme không sở hữu nhưng giữ nguyên huy hiệu đã mua trên `/members/[id]`.
+  6. Phân quyền Studio: Guest → `/login`, Member → `/account`, Admin hợp lệ → `200`, Admin bị thu hồi phiên (vẫn giữ ghế) → `/login?status=session`.
+  7. XO nhiều người chơi kết thúc hiển thị `Thắng`/`Thua` từ `outcome` (050).
+  8. Dropdown quốc gia `/map` nối `dx_map_countries_list` giữ đủ quốc gia khi đang lọc `?country=VN`, không overflow ở `390px` (`0px`).
+- **P3 hoàn thành:** [app/map/page.tsx](app/map/page.tsx) và [app/globals.css](app/globals.css) thay `<input datalist>` bằng `<select name="country">` lấy động từ `dx_map_countries_list`, giữ URL query state, có trạng thái empty/error rõ ràng và responsive mobile/desktop.
+- **Chuẩn hóa version vs iteration (giữ nguyên, không tự đổi):** `engineering_iteration: 62` là đợt phát triển tổng thể; `runtime_version` tăng theo từng hợp đồng phát hành schema/gate (`62A/048 → alpha.61`, `62B/049 → alpha.62`, `62C/050 → alpha.63`). `62D` không đổi schema hay contract nên giữ nguyên `3.0.0-alpha.63` / migration `50`.
+- **P3 chờ chủ dự án quyết định business rules (chưa sửa DB):**
+  - *Xếp hạng ngoài top N:* (A) thêm RPC `dx_game_my_rank(p_game_key, p_metric)` chỉ trả hạng người gọi; (B) hiển thị badge “Ngoài top N” ở client; (C) giữ nguyên hiện trạng.
+  - *Chính sách hủy phòng game chờ/treo:* (A) chủ phòng được hủy phòng `waiting`, tự expire `waiting` sau X phút; (B) cho phép bỏ cuộc (`forfeit`) phòng `active` và tính thua cho người bỏ cuộc; (C) giữ nguyên cho đến khi có luật thưởng/phạt rõ ràng.
+- **Danh sách bằng chứng cho các giai đoạn sau:**
+  - **62E — Security & Performance Hardening:** dọn 5 cảnh báo `plpgsql` thực tế phát hiện qua `supabase db lint` cục bộ (`dx_private.dx_ttt_find_winning_cell` đánh dấu `IMMUTABLE` nhưng có biểu thức `STABLE` + che khuất biến `i`; `dx_private.dx_gomoku_winner` che khuất `v_step`; `dx_private.dx_game_record_completion` biến `v_increment`/`v_progress` thừa; `public.dx_store_checkout` biến `v_item` thừa; `public.dx_store_seller_product_save` biến `v_seller` thừa); loại cảnh báo `auth.email.enable_signup` trong `supabase/config.toml` trước Supabase CLI v4; cân nhắc mở rộng test Browser E2E cho `dx_map_places_list` lỗi / `dx_store_seller_product_save` / kiểm duyệt Studio & bài đăng Wall có ảnh; đánh giá index cho truy vấn thông báo và tin nhắn khi dữ liệu lớn.
+  - **62F — UI/UX & Responsive Polish:** kiểm thử trực quan 6 bảng màu & màn hình 320/390/768/1440px cho các màn mới (`community` friend-request direction, `map` `<select name="country">`, `games` `outcome` badge); kiểm tra focus ring & contrast cho banner lỗi/thành công và các nút hành động trong `member-result`.
+  - **62G — Release Engineering & Deployment Readiness:** gắn GitHub Environment `staging` thật, chạy workflow `Dong Xuyen staging acceptance` (`apply_migrations=true` & `browser_accounts=true`), cấu hình Auth hook `dx_before_user_created` + SMTP + 2 ghế Admin thử, chạy drill rollback `050 → 049` trên staging cô lập, và chốt quy trình tag/release note khi tách `runtime_version` khỏi `engineering_iteration`.
+
+## Lịch sử 62C Hardening
+
+# Iteration 62C Hardening · 3.0.0-alpha.63 · 050
+
+Nhánh `integration/62c-hardening` từ `integration/62` (`8da954f433f570c53fdc5557be119070c02d79eb`), đã tích hợp `origin/backend/62c` (`2b34f47727f91060246049e93f66865e88005471`, migration `050` + rollback) không xung đột. Chưa merge `main`, chưa deploy Production.
+
+- **P0 (`markReadThrough`):** [app/community/actions.ts](app/community/actions.ts) chuyển sang `authClient(true)` + kiểm tra tường minh `dx_session_active()`, trả `false` khi phiên vô hiệu (không redirect loop); [components/use-read-through.ts](components/use-read-through.ts) khóa `confirmed` theo `${room}:${last}` và dừng retry sau 3 lần lỗi liên tiếp.
+- **P1 (`notifications` filter/pagination):** Hợp nhất `lib/notification-return.ts` và `app/notifications/actions.ts` từ `backend/62c`; [app/notifications/page.tsx](app/notifications/page.tsx) truyền `return_to` vào cả `markAllNotificationsRead` và `markNotificationRead` để giữ filter/cursor cả khi mất `Referer`.
+- **P1 (`friend request direction`):** Hợp nhất migration `050` (`dx_search_members.relationship_status`, `avatar_path` cho lời mời/đã chặn/hội thoại/bình luận tường, `giftable`/`category_slug`/`metadata`, `other_display_name`, `recipient_id`/`recipient_display_name`, `seller_id`, `outcome`, `dx_map_countries_list`); [app/community/page.tsx](app/community/page.tsx) hiển thị đúng **Chấp nhận/Từ chối** (`pending_incoming`), **Đã gửi lời mời/Hủy lời mời** (`pending_outgoing`), **Bạn bè** (`accepted`), **Kết bạn** (`none`/`rejected`) và `<AvatarImage>`.
+- **P1 (`map` session redirect):** [app/map/actions.ts](app/map/actions.ts) thêm `requireActiveClient()` để phân biệt `/login?status=session` với `/login`, kiểm tra `adminError` và thông điệp hết phiên ở `checkinAtPlace`/`rsvpMapEvent`.
+- **P2 (migration 050 & game error wiring):** Cập nhật [app/store/seller/page.tsx](app/store/seller/page.tsx), [app/store/wallet/page.tsx](app/store/wallet/page.tsx), [app/store/orders/page.tsx](app/store/orders/page.tsx), [app/store/page.tsx](app/store/page.tsx), [components/game-center.tsx](components/game-center.tsx), [components/gomoku-center.tsx](components/gomoku-center.tsx).
+- **Staging Readiness:** Xem [STAGING_READINESS_62C.md](STAGING_READINESS_62C.md). Hosted staging: `BLOCKED` (chờ secrets & dự án staging từ chủ dự án).
+- **Kiểm thử cục bộ:** `typecheck` PASS, `scan:syntax` 120/120 PASS, `test:source` 306/306 PASS, `test` 313/313 PASS, `verify:release:strict` PASS (50 migrations, 256 SECURITY DEFINER), `next build` PASS (33 routes), HTTP smoke cục bộ PASS (`/api/health` 200 `alpha.63`, `/api/ready` & 5 route protected 503). `playwright-core` chưa có trong `node_modules` nên chưa chạy browser E2E cục bộ; SQL 001–050 + lint + transaction tests chạy trên CI.
+
+## Lịch sử Integration 62 Final
+
 # Integration 62 Final · 3.0.0-alpha.62 · 049
 
 Tích hợp `backend/62-hardening` (`f8f35f8b6928923bc1aac4929b785d33df121204`) vào `integration/62` (nền `414cb558e4d494f1e276a98de458848b38ffaafb`), 0 xung đột tệp. Chưa merge `main`, chưa deploy Production.

@@ -1,24 +1,24 @@
 {
   "product": "ĐÔNG XUYÊN • 东川",
   "engineering_iteration": 62,
-  "checkpoint": "62-final",
-  "runtime_version": "3.0.0-alpha.62",
-  "migration_level": 49,
-  "integration_commit": "414cb558e4d494f1e276a98de458848b38ffaafb",
-  "tested_backend_commit": "f8f35f8b6928923bc1aac4929b785d33df121204",
-  "scope": "Integration 62 final: Backend 62B (migration 049 profile cosmetic access, safe chat paths, campaign validation) + Frontend 62 & global sign-out",
-  "migration": "supabase/migrations/202612170049_profile_cosmetic_access.sql",
-  "rollback": "supabase/rollback/202612170049_profile_cosmetic_access.rollback.sql",
+  "checkpoint": "62F-ui-ux-polish",
+  "runtime_version": "3.0.0-alpha.63",
+  "migration_level": 51,
+  "integration_commit": "0c74efaabd2744f41e4100d7b6fda7f00e4e1648",
+  "tested_backend_commit": "2b34f47727f91060246049e93f66865e88005471",
+  "scope": "Iteration 62F UI/UX & responsive polish: 13-page x 4-viewport Chrome audit, 6-palette light/dark contrast verification, 320px file-input overflow fixes (/account, /members/[id]), mobile touch-target fixes (/notifications, /games), and community member-result wrapping",
+  "migration": "supabase/migrations/202612170051_lint_and_security_hardening.sql",
+  "rollback": "supabase/rollback/202612170051_lint_and_security_hardening.rollback.sql",
   "production_ready": false,
   "verification": "CHECKPOINT.md",
   "frontend_contracts": "BACKEND_HANDOVER_62A.md",
-  "staging": "STAGING_62A.md",
+  "staging": "STAGING_READINESS_62C.md",
   "hosted_staging_status": "BLOCKED",
   "counts": {
-    "files_excluding_checksum": 554,
-    "migrations": 49,
-    "sql_acceptance_files": 30,
-    "node_tests_source_verified": 297,
-    "node_tests_total": 304
+    "files_excluding_checksum": 571,
+    "migrations": 51,
+    "sql_acceptance_files": 32,
+    "node_tests_source_verified": 312,
+    "node_tests_total": 319
   }
 }

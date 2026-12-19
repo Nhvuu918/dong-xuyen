@@ -141,7 +141,7 @@ export default async function StoreWalletPage({ searchParams }: { searchParams: 
                   <strong>{t.direction === 'sent' ? 'Đã gửi' : 'Đã nhận'}</strong>
                   <small>
                     <Link href={`/members/${t.other_user_id}`}>
-                      {friendNames.get(t.other_user_id) ?? 'Thành viên Đông Xuyên'}
+                      {t.other_display_name || friendNames.get(t.other_user_id) || 'Thành viên Đông Xuyên'}
                     </Link>
                   </small>
                 </div>

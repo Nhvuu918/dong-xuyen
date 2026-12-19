@@ -186,9 +186,6 @@ export default async function SellerPage({ searchParams }: { searchParams: Promi
                   {profile.status === 'approved' && p.status !== 'archived' && (
                     <details>
                       <summary>Chỉnh sửa</summary>
-                      <p className="muted" style={{ margin: '8px 0 0', fontSize: '.85rem' }}>
-                        Lưu ý: Khi cập nhật sản phẩm, vui lòng kiểm tra và xác nhận lại Danh mục và tùy chọn Có thể tặng trước khi lưu.
-                      </p>
                       <form action={saveSellerProduct} className="store-checkout" style={{ marginTop: '10px' }}>
                         <input type="hidden" name="product_id" value={p.product_id} />
                         <label>
@@ -201,7 +198,7 @@ export default async function SellerPage({ searchParams }: { searchParams: Promi
                         </label>
                         <label>
                           Danh mục
-                          <select name="category_slug" defaultValue={defaultCategorySlug(p.product_type)}>
+                          <select name="category_slug" defaultValue={p.category_slug || defaultCategorySlug(p.product_type)}>
                             <option value="profile-style">Diện mạo hồ sơ</option>
                             <option value="sticker-pack">Sticker</option>
                             <option value="badge">Huy hiệu</option>
@@ -224,7 +221,7 @@ export default async function SellerPage({ searchParams }: { searchParams: Promi
                         </label>
                         <label>
                           Có thể tặng
-                          <select name="giftable" defaultValue="true">
+                          <select name="giftable" defaultValue={String(p.giftable !== false)}>
                             <option value="true">Có</option>
                             <option value="false">Không</option>
                           </select>

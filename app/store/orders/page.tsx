@@ -67,6 +67,9 @@ export default async function StoreOrdersPage({ searchParams }: { searchParams: 
             <p>
               Mã đơn: <strong title={String(detail.id)}>#{String(detail.id).slice(0, 8).toUpperCase()}</strong>
             </p>
+            {detail.recipient_id && detail.recipient_id !== user.id && (
+              <p>Người nhận: <strong>{detail.recipient_display_name || 'Thành viên Đông Xuyên'}</strong></p>
+            )}
             <strong>Tổng cộng: {Number(detail.total_coins).toLocaleString('vi-VN')} Coin</strong>
             {(detail.items ?? []).map((item: any, i: number) => (
               <p key={i}>

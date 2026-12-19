@@ -215,9 +215,11 @@ export async function readHistory(room:string,cursor:string|null,query:string,in
 
 export async function markReadThrough(room:string,message:string,viewer:string) {
   if (!isCommunityUuid(room) || !isCommunityUuid(message) || !isCommunityUuid(viewer)) return false;
-  const client = await authClient();
+  const client = await authClient(true);
   const {data:{user},error} = await client.auth.getUser();
   if (error || user?.id !== viewer || !user.email_confirmed_at) return false;
+  const session = await client.rpc('dx_session_active');
+  if (session.error || session.data !== true) return false;
   const result = await client.rpc('dx_read_through',{p_room:room,p_message:message});
   return !result.error && result.data === true;
 }

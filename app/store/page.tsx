@@ -18,6 +18,7 @@ type Product = {
   category_slug: string;
   category_title: string;
   seller_name: string;
+  seller_id?: string | null;
   metadata: Record<string, unknown>;
 };
 type CartItem = {
@@ -235,6 +236,8 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
                         <a className="button-link button-subtle" href="/store/orders">Xem trong kho</a>
                       ) : inCart ? (
                         <span className="store-owned-tag">Trong giỏ</span>
+                      ) : product.seller_id && product.seller_id === userId ? (
+                        <a className="button-link button-subtle" href="/store/seller">Sản phẩm của bạn</a>
                       ) : (
                         <form action={addStoreItem}>
                           <input type="hidden" name="product_id" value={product.product_id} />

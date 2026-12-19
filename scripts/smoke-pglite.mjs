@@ -19,8 +19,16 @@ async function run(f){let sql=fs.readFileSync('supabase/'+f,'utf8').replace(/^\\
 for(let f of fs.readdirSync('supabase/migrations').sort())if(!await run('migrations/'+f))process.exit(1)
 console.log('Ordered migrations applied')
 let status=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s;console.log(status.version,Object.entries(status.checks).filter(x=>!x[1]))
-if(status.version!=='3.0.0-alpha.62'||status.migration_level!==49||status.checks.profile_cosmetic_access!==true||status.checks.registration_hook_grants!==true||status.checks.store_admin_seller_access!==true||Object.entries(status.checks).some(([name,ok])=>!ok&&name!=='admin_slots')) throw Error('Readiness failed before seat assignment')
+if(status.version!=='3.0.0-alpha.63'||status.migration_level!==51||status.checks.lint_security_hardening!==true||status.checks.data_contract_access!==true||status.checks.profile_cosmetic_access!==true||status.checks.registration_hook_grants!==true||status.checks.store_admin_seller_access!==true||Object.entries(status.checks).some(([name,ok])=>!ok&&name!=='admin_slots')) throw Error('Readiness failed before seat assignment')
 for(let f of SQL_ACCEPTANCE_FILES)if(await run('tests/'+f))console.log('ok',f)
+if(!await run('rollback/202612170051_lint_and_security_hardening.rollback.sql')) process.exit(1)
+const before051=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
+if(before051.version!=='3.0.0-alpha.63'||before051.migration_level!==50||'lint_security_hardening' in before051.checks) throw Error('051 rollback mismatch')
+console.log('051 rollback ok')
+if(!await run('rollback/202612170050_data_contracts.rollback.sql')) process.exit(1)
+const before050=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
+if(before050.version!=='3.0.0-alpha.62'||before050.migration_level!==49||'data_contract_access' in before050.checks) throw Error('050 rollback mismatch')
+console.log('050 rollback ok')
 if(!await run('rollback/202612170049_profile_cosmetic_access.rollback.sql')) process.exit(1)
 const before049=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
 if(before049.version!=='3.0.0-alpha.61'||before049.migration_level!==48||'profile_cosmetic_access' in before049.checks) throw Error('049 rollback mismatch')
@@ -51,6 +59,14 @@ if(JSON.stringify(before049)!==JSON.stringify(restored)||!await run('tests/regis
 console.log('048 reapply and registration hook ok')
 if(!await run('migrations/202612170049_profile_cosmetic_access.sql')) process.exit(1)
 const hardened=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
-if(JSON.stringify(status)!==JSON.stringify(hardened)||!await run('tests/profile_cosmetic_access.sql')) throw Error('049 reapply mismatch')
+if(JSON.stringify(before050)!==JSON.stringify(hardened)||!await run('tests/profile_cosmetic_access.sql')) throw Error('049 reapply mismatch')
 console.log('049 reapply and profile cosmetics ok')
+if(!await run('migrations/202612170050_data_contracts.sql')) process.exit(1)
+const contracts=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
+if(JSON.stringify(before051)!==JSON.stringify(contracts)||!await run('tests/data_contracts.sql')) throw Error('050 reapply mismatch')
+console.log('050 reapply and contracts ok')
+if(!await run('migrations/202612170051_lint_and_security_hardening.sql')) process.exit(1)
+const linted=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
+if(JSON.stringify(status)!==JSON.stringify(linted)||!await run('tests/lint_and_security_hardening.sql')) throw Error('051 reapply mismatch')
+console.log('051 reapply and lint/security hardening ok')
 await db.close()

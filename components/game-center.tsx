@@ -17,7 +17,7 @@ type ConnectionState = 'connected' | 'reconnecting' | 'auth_expired' | 'not_foun
 type Leader = { rank_position: number; user_id: string; display_name: string; xp: number; coins: number; games_played: number; wins: number; draws: number; losses: number; win_rate: number };
 type Leaderboards = { overall: Leader[]; ticTacToe: Leader[]; gomoku: Leader[] };
 type OpenRoom = { id: string; room_code: string; game_key: string; created_at: string };
-type History = { room_id: string; game_key: string; mode: string; status: string; winner: string | null; created_at: string };
+type History = { room_id: string; game_key: string; mode: string; status: string; winner: string | null; outcome?: 'win' | 'loss' | 'draw' | null; created_at: string };
 type GameCatalogItem = { game_key: string; title: string; description: string; solo_enabled: boolean; multiplayer_enabled: boolean; ranked: boolean; sort_order: number };
 
 const TIC_WIN_LINES: readonly (readonly [number, number, number])[] = [
@@ -38,7 +38,12 @@ function getTicTacToeWinningCells(board: readonly GameMark[] | null): Set<number
 }
 
 function formatGameHistoryStatus(item: History): string {
-  if (item.status === 'finished') return item.winner === 'draw' ? 'Hòa' : 'Đã kết thúc';
+  if (item.status === 'finished') {
+    if (item.outcome === 'win') return 'Thắng';
+    if (item.outcome === 'loss') return 'Thua';
+    if (item.outcome === 'draw' || item.winner === 'draw') return 'Hòa';
+    return 'Đã kết thúc';
+  }
   if (item.status === 'waiting') return 'Đang chờ';
   if (item.status === 'active') return 'Đang đấu';
   if (item.status === 'abandoned') return 'Đã hủy / Bỏ dở';
@@ -317,7 +322,19 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
         try {
           const result = await submitTicTacToeMove(room.id, cell, room.version);
           if (!result.ok) {
-            setNotice(result.error === 'stale' ? 'Trạng thái ván đã thay đổi. Đang tải lại dữ liệu.' : 'Nước đi không hợp lệ hoặc chưa đến lượt bạn.');
+            if (result.error === 'auth') {
+              setConnectionState('auth_expired');
+              setPollError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+              return;
+            }
+            const messages: Record<string, string> = {
+              stale: 'Trạng thái ván đã thay đổi. Đang tải lại dữ liệu.',
+              finished: 'Ván đấu đã kết thúc.',
+              inactive: 'Phòng chơi chưa sẵn sàng hoặc đã bị hủy.',
+              permission_denied: 'Bạn không có quyền thực hiện nước đi này.',
+              invalid_move: 'Nước đi không hợp lệ hoặc chưa đến lượt bạn.',
+            };
+            setNotice(messages[result.error] ?? 'Không thể gửi nước đi. Đang đồng bộ lại.');
             const refreshed = await loadTicTacToeRoom(room.id);
             if (refreshed.ok) {
               setRoom(refreshed.room as Room);

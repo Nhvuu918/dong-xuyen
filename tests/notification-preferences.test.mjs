@@ -70,7 +70,7 @@ test('all final-release SQL acceptance checks target the same version and migrat
  for (const file of files.filter((name)=>name.endsWith('.sql'))) {
   const sql = await read(`../supabase/tests/${file}`);
   if (!sql.includes('public.dx_platform_release_status()')) continue;
-  assert.match(sql,/3\.0\.0-alpha\.62/,`${file} must expect current release version`);
-  assert.match(sql,/migration_level[^\n]*(?:'49'|<> 49)/,`${file} must expect migration level 49`);
+  assert.match(sql,/3\.0\.0-alpha\.63/,`${file} must expect current release version`);
+  assert.match(sql,/migration_level[^\n]*(?:'51'|<> 51)/,`${file} must expect migration level 51`);
  }
 });

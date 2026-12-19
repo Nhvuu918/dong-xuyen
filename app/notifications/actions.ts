@@ -2,6 +2,9 @@
 
 import { authClient } from '../../lib/auth';
 import { isCommunityUuid } from '../../lib/community-security';
+import { headers } from 'next/headers';
+import { parseAppOrigin } from '../../lib/app-origin';
+import { notificationFailurePath } from '../../lib/notification-return';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 
@@ -14,20 +17,26 @@ async function activeClient() {
   return client;
 }
 
-export async function markNotificationRead(form: FormData) {
-  const id = String(form.get('notification_id') ?? '');
-  if (!isCommunityUuid(id)) redirect('/notifications?status=invalid');
-  const client = await activeClient();
-  const { error } = await client.rpc('dx_mark_notification_read', { p_id: id });
-  revalidatePath('/notifications');
-  if (error) redirect('/notifications?status=read_failed');
+async function failedRead(form: FormData | undefined, status: 'invalid' | 'read_failed') {
+  const origin = parseAppOrigin(process.env.APP_ORIGIN)?.origin;
+  const source = form?.get('return_to') ?? (await headers()).get('referer');
+  redirect(notificationFailurePath(status, source, origin));
 }
 
-export async function markAllNotificationsRead() {
+export async function markNotificationRead(form: FormData) {
+  const id = String(form.get('notification_id') ?? '');
+  if (!isCommunityUuid(id)) return failedRead(form, 'invalid');
   const client = await activeClient();
-  const { error } = await client.rpc('dx_mark_all_notifications_read');
+  const { data, error } = await client.rpc('dx_mark_notification_read', { p_id: id });
   revalidatePath('/notifications');
-  if (error) redirect('/notifications?status=read_failed');
+  if (error || data !== true) return failedRead(form, 'read_failed');
+}
+
+export async function markAllNotificationsRead(form?: FormData) {
+  const client = await activeClient();
+  const { data, error } = await client.rpc('dx_mark_all_notifications_read');
+  revalidatePath('/notifications');
+  if (error || !Number.isInteger(data) || data < 0) return failedRead(form, 'read_failed');
 }
 
 export async function saveNotificationPreferences(form: FormData) {

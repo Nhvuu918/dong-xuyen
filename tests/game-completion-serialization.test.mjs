@@ -38,10 +38,10 @@ test('release readiness fails closed unless all game completion locks are presen
   const migration = await read('../supabase/migrations/202612170032_game_completion_serialization.sql');
   const release = await read('../lib/release.ts');
   const pkg = JSON.parse(await read('../package.json'));
-  assert.match(release, /RELEASE_VERSION = '3\.0\.0-alpha\.62'/);
+  assert.match(release, /RELEASE_VERSION = '3\.0\.0-alpha\.63'/);
   assert.match(release, /RELEASE_ITERATION = 62/);
-  assert.match(release, /RELEASE_MIGRATION_LEVEL = 49/);
-  assert.equal(pkg.version, '3.0.0-alpha.62');
+  assert.match(release, /RELEASE_MIGRATION_LEVEL = 51/);
+  assert.equal(pkg.version, '3.0.0-alpha.63');
   assert.match(migration, /game_completion_serialization/);
   assert.match(migration, /v_ready:=.*v_completion_lock_ok.*v_ttt_order_ok.*v_gomoku_order_ok/s);
 });

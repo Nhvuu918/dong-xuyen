@@ -33,7 +33,7 @@ jwt_expiry = 3600
 enable_signup = true
 
 [auth.email]
-enable_signup = true
+enabled = true
 enable_confirmations = true
 secure_password_change = true
 max_frequency = "60s"
