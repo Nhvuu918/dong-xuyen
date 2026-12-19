@@ -55,10 +55,10 @@ test('Iteration 51 release identity and SQL acceptance are synchronized', async 
   const pkg = JSON.parse(await read('../package.json'));
   const runner = await read('../scripts/run-sql-acceptance.mjs');
   const sql = await read('../supabase/tests/admin_audit_access.sql');
-  assert.match(release, /RELEASE_VERSION = '3\.0\.0-alpha\.62'/);
+  assert.match(release, /RELEASE_VERSION = '3\.0\.0-alpha\.63'/);
   assert.match(release, /RELEASE_ITERATION = 62/);
-  assert.match(release, /RELEASE_MIGRATION_LEVEL = 49/);
-  assert.equal(pkg.version, '3.0.0-alpha.62');
+  assert.match(release, /RELEASE_MIGRATION_LEVEL = 50/);
+  assert.equal(pkg.version, '3.0.0-alpha.63');
   assert.match(runner, /admin_audit_access\.sql/);
   assert.match(sql, /admin_audit_immutable/);
 });
