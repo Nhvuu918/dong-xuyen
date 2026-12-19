@@ -11,7 +11,7 @@ type Mark = 'X' | 'O' | null;
 type GomokuMove = { move_no: number; mark: 'X' | 'O'; cell: number; player_id: string; created_at: string };
 type Room = { id: string; room_code: string; visibility: 'private' | 'public'; status: 'waiting' | 'active' | 'finished' | 'abandoned'; player_x: string; player_o: string | null; board: Mark[]; current_turn: 'X' | 'O'; winner: 'X' | 'O' | 'draw' | null; version: number; moves?: GomokuMove[] };
 type OpenRoom = { id: string; room_code: string; created_at: string };
-type GomokuHistory = { id: string; status: string; winner: string | null; created_at: string; finished_at: string | null };
+type GomokuHistory = { id: string; status: string; winner: string | null; outcome?: 'win' | 'loss' | 'draw' | null; created_at: string; finished_at: string | null };
 type Quest = { quest_key: string; title: string; description: string; period: 'daily' | 'weekly'; target: number; current_progress: number; completed_at: string | null; reward_xp: number; reward_coins: number };
 type Achievement = { achievement_key: string; title: string; description: string; target: number; reward_xp: number; reward_coins: number; unlocked_at: string | null };
 
@@ -53,7 +53,12 @@ function getGomokuWinningCells(board: readonly Mark[] | undefined, winner: 'X' |
 }
 
 function formatGomokuHistoryStatus(item: GomokuHistory): string {
-  if (item.status === 'finished') return item.winner === 'draw' ? 'Hòa' : 'Đã kết thúc';
+  if (item.status === 'finished') {
+    if (item.outcome === 'win') return 'Thắng';
+    if (item.outcome === 'loss') return 'Thua';
+    if (item.outcome === 'draw' || item.winner === 'draw') return 'Hòa';
+    return 'Đã kết thúc';
+  }
   if (item.status === 'waiting') return 'Đang chờ';
   if (item.status === 'active') return 'Đang đấu';
   if (item.status === 'abandoned') return 'Đã hủy / Bỏ dở';
@@ -226,7 +231,19 @@ export default function GomokuCenter({ enabled, userId, openRooms, history, ques
       try {
         const result = await submitGomokuMove(room.id, cell, room.version);
         if (!result.ok) {
-          setNotice(result.error === 'stale' ? 'Ván đấu vừa được cập nhật. Đang đồng bộ lại.' : 'Nước đi không hợp lệ hoặc chưa đến lượt bạn.');
+          if (result.error === 'auth') {
+            setConnectionState('auth_expired');
+            setPollError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+            return;
+          }
+          const messages: Record<string, string> = {
+            stale: 'Ván đấu vừa được cập nhật. Đang đồng bộ lại.',
+            finished: 'Ván đấu đã kết thúc.',
+            inactive: 'Phòng chơi chưa sẵn sàng hoặc đã bị hủy.',
+            permission_denied: 'Bạn không có quyền thực hiện nước đi này.',
+            invalid_move: 'Nước đi không hợp lệ hoặc chưa đến lượt bạn.',
+          };
+          setNotice(messages[result.error] ?? 'Không thể gửi nước đi. Đang đồng bộ lại.');
           const fresh = await loadGomokuRoom(room.id);
           if (fresh.ok) {
             setRoom(fresh.room as Room);
