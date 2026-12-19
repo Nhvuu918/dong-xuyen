@@ -34,7 +34,7 @@ test('Iteration 45 migration retains its historical release identity and economy
   assert.match(migration, /pg_catalog.to_jsonb\(31\)/);
   assert.match(release, /RELEASE_VERSION = '3\.0\.0-alpha\.63'/);
   assert.match(release, /RELEASE_ITERATION = 62/);
-  assert.match(release, /RELEASE_MIGRATION_LEVEL = 50/);
+  assert.match(release, /RELEASE_MIGRATION_LEVEL = 51/);
   assert.equal(pkg.version, '3.0.0-alpha.63');
   assert.match(migration, /coin_transfer_block_locking/);
   assert.match(migration, /coin_ledger_append_only/);

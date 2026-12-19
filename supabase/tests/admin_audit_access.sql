@@ -39,7 +39,7 @@ begin
   end if;
   v_status:=public.dx_platform_release_status();
   v_checks:=v_status->'checks';
-  if v_status->>'version'<>'3.0.0-alpha.63' or (v_status->>'migration_level')::integer <> 50 then
+  if v_status->>'version'<>'3.0.0-alpha.63' or (v_status->>'migration_level')::integer <> 51 then
     raise exception 'Iteration 51 release identity mismatch';
   end if;
   if v_checks->'admin_audit_table' is distinct from 'true'::jsonb
