@@ -3,14 +3,24 @@ import { authClient } from '../../../lib/auth';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 
+// Empty fields must not silently clear existing rewards. Bounds match the Admin RPCs.
+function requiredInteger(form: FormData, key: string, min: number, max: number) {
+  const entries = form.getAll(key);
+  const value = entries[0];
+  if (entries.length !== 1 || typeof value !== 'string' || !/^\d+$/.test(value)) redirect('/studio/games?status=invalid');
+  const number = Number(value);
+  if (number < min || number > max) redirect('/studio/games?status=invalid');
+  return number;
+}
+
 export async function updateGameConfig(form: FormData) {
   const key = String(form.get('game_key') ?? '');
   const enabled = String(form.get('enabled') ?? '') === 'true';
   const solo = String(form.get('solo_enabled') ?? '') === 'true';
   const multi = String(form.get('multiplayer_enabled') ?? '') === 'true';
-  const xp = Number(form.get('reward_xp'));
-  const coins = Number(form.get('reward_coins'));
-  if (!['tic-tac-toe','memory-pairs','gomoku'].includes(key) || !Number.isInteger(xp) || !Number.isInteger(coins)) redirect('/studio/games?status=invalid');
+  const xp = requiredInteger(form, 'reward_xp', 0, 100);
+  const coins = requiredInteger(form, 'reward_coins', 0, 50);
+  if (!['tic-tac-toe','memory-pairs','gomoku'].includes(key)) redirect('/studio/games?status=invalid');
   const client = await authClient(true);
   const { data: { user }, error } = await client.auth.getUser();
   if (error || !user?.email_confirmed_at) redirect('/login');
@@ -32,10 +42,10 @@ export async function updateGameConfig(form: FormData) {
 export async function updateQuestConfig(form: FormData) {
   const key = String(form.get('quest_key') ?? '');
   const enabled = String(form.get('enabled') ?? '') === 'true';
-  const target = Number(form.get('target'));
-  const xp = Number(form.get('reward_xp'));
-  const coins = Number(form.get('reward_coins'));
-  if (!/^[a-z0-9-]{2,48}$/.test(key) || !Number.isInteger(target) || !Number.isInteger(xp) || !Number.isInteger(coins)) redirect('/studio/games?status=invalid');
+  const target = requiredInteger(form, 'target', 1, 100);
+  const xp = requiredInteger(form, 'reward_xp', 0, 100);
+  const coins = requiredInteger(form, 'reward_coins', 0, 50);
+  if (!/^[a-z0-9-]{2,48}$/.test(key)) redirect('/studio/games?status=invalid');
   const client = await authClient(true);
   const { data: { user }, error } = await client.auth.getUser();
   if (error || !user?.email_confirmed_at) redirect('/login');
@@ -52,10 +62,10 @@ export async function updateQuestConfig(form: FormData) {
 export async function updateAchievementConfig(form: FormData) {
   const key = String(form.get('achievement_key') ?? '');
   const enabled = String(form.get('enabled') ?? '') === 'true';
-  const target = Number(form.get('target'));
-  const xp = Number(form.get('reward_xp'));
-  const coins = Number(form.get('reward_coins'));
-  if (!/^[a-z0-9-]{2,48}$/.test(key) || !Number.isInteger(target) || !Number.isInteger(xp) || !Number.isInteger(coins)) redirect('/studio/games?status=invalid');
+  const target = requiredInteger(form, 'target', 1, 100000);
+  const xp = requiredInteger(form, 'reward_xp', 0, 100);
+  const coins = requiredInteger(form, 'reward_coins', 0, 50);
+  if (!/^[a-z0-9-]{2,48}$/.test(key)) redirect('/studio/games?status=invalid');
   const client = await authClient(true);
   const { data: { user }, error } = await client.auth.getUser();
   if (error || !user?.email_confirmed_at) redirect('/login');

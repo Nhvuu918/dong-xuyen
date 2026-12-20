@@ -1,3 +1,10 @@
+import { createHash } from 'node:crypto';
+
+// Freeze a public identifier at build time. Never include arbitrary environment values.
+const source = process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.DX_BUILD_COMMIT;
+const build = source && /^[a-f0-9]{40}$/.test(source)
+  ? createHash('sha256').update(source).digest('hex') : '';
+
 const securityHeaders = [
   { key: 'X-DNS-Prefetch-Control', value: 'off' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -11,6 +18,7 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  env: { DX_RELEASE_BUILD: build },
   poweredByHeader: false,
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

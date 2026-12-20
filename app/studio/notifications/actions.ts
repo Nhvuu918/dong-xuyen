@@ -19,7 +19,7 @@ export async function broadcastAnnouncement(form: FormData) {
   const message = String(form.get('message') ?? '').trim();
   const campaignKey = String(form.get('campaign_key') ?? '').trim();
   if (title.length < 2 || title.length > 120 || message.length < 2 || message.length > 1200
-    || !/^[A-Za-z0-9._:-]{8,120}$/.test(campaignKey)) {
+    || !/^[A-Za-z0-9._:-]{8,100}$/.test(campaignKey)) {
     redirect('/studio/notifications?status=invalid');
   }
   const client = await requireAdmin();

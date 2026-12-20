@@ -1,4 +1,5 @@
 'use server';
+import { gameMoveError } from '../../lib/game-move-error';
 
 import { authClient } from '../../lib/auth';
 import { isCommunityUuid } from '../../lib/community-security';
@@ -54,6 +55,12 @@ export async function submitGomokuMove(roomId: string, cell: number, version: nu
   const { data, error } = await active.client.rpc('dx_gomoku_play_move', {
     p_room_id: roomId, p_cell: cell, p_expected_version: version,
   });
-  if (error || !data) return { ok: false as const, error: error?.code === '40001' ? 'stale' : 'move_failed' };
+  if (error || !data) {
+    const reason = await gameMoveError(error, async () => {
+      const room = await active.client.rpc('dx_gomoku_room_get', { p_room_id: roomId });
+      return room.error ? null : room.data?.status;
+    });
+    return { ok: false as const, error: reason };
+  }
   return { ok: true as const, room: data };
 }

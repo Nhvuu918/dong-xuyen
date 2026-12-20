@@ -1,6 +1,6 @@
-# ĐÔNG XUYÊN • 东川 — Iteration 61 (backend)
+# ĐÔNG XUYÊN • 东川 — Backend 62A
 
-Read CHECKPOINT.md, AGENTS.md and MIGRATION_ORDER.md before integration. See QA_ITERATION_61.md for evidence and limits.
+Read CHECKPOINT.md, AGENTS.md and MIGRATION_ORDER.md before integration. See [QA 62A](QA_ITERATION_62A.md) for the 20-module review and test evidence, [API and RPC contracts](BACKEND_HANDOVER_62A.md) for client integration, and [staging](STAGING_62A.md) for the isolated two-account procedure.
 
 ## Stack
 - Next.js 15 / React 19 / TypeScript
@@ -10,8 +10,8 @@ Read CHECKPOINT.md, AGENTS.md and MIGRATION_ORDER.md before integration. See QA_
 1. Use Node.js `22.16.0` (see `.nvmrc`).
 2. Install exact dependencies with `npm ci`.
 3. Copy `.env.example` to `.env.local` and configure the documented values.
-4. Start local Supabase and apply migrations with `supabase db reset`.
-5. Run `npm run acceptance` for full gates, or `npm run acceptance -- --source-only` for the explicitly limited source-only lane.
+4. Use a disposable local Supabase instance. Run `supabase start`, then `supabase db reset` only on that local instance. The local Auth hook requires migration 048. Verify hosted Auth separately.
+5. Run `npm run acceptance -- --strict` for application gates, or `npm run acceptance -- --source-only` for the explicitly limited source-only lane.
 6. Run `npm run dev`.
 
 ## Iteration 59 highlights

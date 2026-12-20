@@ -13,7 +13,7 @@ begin
   if v_count <> 2 then raise exception 'chat and notification tables must be in supabase_realtime'; end if;
   v_status := public.dx_platform_release_status();
   v_checks := v_status->'checks';
-  if v_status->>'version' <> '3.0.0-alpha.60' or (v_status->>'migration_level')::integer <> 47 then
+  if v_status->>'version' <> '3.0.0-alpha.63' or (v_status->>'migration_level')::integer <> 51 then
     raise exception 'release identity mismatch';
   end if;
   if v_checks->'realtime_publication' is distinct from 'true'::jsonb then

@@ -60,7 +60,7 @@ test('global security headers are configured without weakening framing and refer
 
 test('middleware refreshes sessions for all authenticated product modules and disables caching', async () => {
   const source = await readFile(new URL('../middleware.ts', import.meta.url), 'utf8');
-  for (const route of ['/account/:path*', '/studio/:path*', '/community/:path*', '/members/:path*', '/games/:path*', '/store/:path*', '/map/:path*', '/api/profile/:path*', '/api/studio/:path*']) {
+  for (const route of ['/account/:path*', '/studio/:path*', '/community/:path*', '/members/:path*', '/notifications/:path*', '/games/:path*', '/store/:path*', '/map/:path*', '/api/profile/:path*', '/api/studio/:path*']) {
     assert.ok(source.includes(route), `middleware missing ${route}`);
   }
   assert.match(source, /private, no-store/);

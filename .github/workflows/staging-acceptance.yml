@@ -10,6 +10,11 @@ on:
         description: Expected Supabase project ref; must match the STAGING_PROJECT_REF secret.
         required: true
         type: string
+      browser_accounts:
+        description: Sign in with the two existing verified staging fixtures and check both notification routes.
+        required: true
+        default: false
+        type: boolean
       apply_migrations:
         description: Apply pending migrations to the confirmed staging project after dry-run.
         required: true
@@ -26,11 +31,15 @@ jobs:
     timeout-minutes: 35
     environment: staging
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: '.nvmrc'
-      - uses: supabase/setup-cli@v1
+          package-manager-cache: false
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: 3.5.0
       - name: Install PostgreSQL client
@@ -57,21 +66,40 @@ jobs:
       - name: Link only the confirmed staging project
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
           SUPABASE_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
-        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - name: Show migration plan
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase db push --dry-run
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        # CLI 3.5 defaults to a local stack. Keep both operations on the verified link.
+        run: |
+          : "${SUPABASE_DB_PASSWORD:?Missing staging database password}"
+          supabase db push --dry-run --remote --skip-vault
       - name: Apply migrations to staging only
         if: ${{ inputs.apply_migrations }}
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase db push
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          : "${SUPABASE_DB_PASSWORD:?Missing staging database password}"
+          supabase db push --remote --skip-vault --yes
       - name: Run ordered SQL acceptance and report sanitized readiness
         if: ${{ inputs.apply_migrations }}
         env:
           STAGING_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
           STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
         run: node scripts/run-sql-acceptance.mjs --report-readiness
+      - name: Check two independent staging accounts in Chromium
+        if: ${{ inputs.browser_accounts }}
+        env:
+          EXPECTED_PROJECT_REF: ${{ inputs.expected_project_ref }}
+          TARGET_CONFIRMATION: ${{ inputs.target_confirmation }}
+          STAGING_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          STAGING_TEST_EMAIL_A: ${{ secrets.STAGING_TEST_EMAIL_A }}
+          STAGING_TEST_EMAIL_B: ${{ secrets.STAGING_TEST_EMAIL_B }}
+          STAGING_TEST_PASSWORD_A: ${{ secrets.STAGING_TEST_PASSWORD_A }}
+          STAGING_TEST_PASSWORD_B: ${{ secrets.STAGING_TEST_PASSWORD_B }}
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: npm run test:browser:staging

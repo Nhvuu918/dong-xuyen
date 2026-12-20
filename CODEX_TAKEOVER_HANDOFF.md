@@ -1,0 +1,66 @@
+# Bàn giao 62K · Codex và Anti
+
+1. Chạy `git fetch origin` rồi dùng worktree sạch của `origin/integration/62`. Từ checkout tin cậy có Git đầy đủ, gh đã xác thực và curl, chạy `npm run --silent release:readiness -- --live`. Đọc JSON trên stdout. Mã 1 báo lỗi nguồn, mã 2 báo thiếu bằng chứng và mã 0 yêu cầu đủ cả điều kiện ghi trong manifest và bằng chứng trực tiếp. Không có `--live`, lệnh chỉ kiểm tra nguồn và luôn chặn kết luận READY. Lệnh chỉ đọc, không cấp quyền triển khai.
+2. Xem `work`, PR mở và bình luận RC. Nhận việc bằng một bình luận tại RC ghi người phụ trách, phạm vi, nhánh và SHA gốc. Mỗi phạm vi chỉ có một người sửa. Dùng nhánh kỹ thuật riêng, cập nhật `handoff` của manifest với nhánh, tiêu đề, chủ việc và PR tiền đề đã merge. Khi base đổi, fetch và merge base trên nhánh riêng, giữ thay đổi của cả hai bên, xử lý xung đột nguồn trước rồi chạy `npm run release:sync`. Không tự chọn một phía khi xung đột nghiệp vụ.
+3. Sau kiểm thử, commit và push nhánh. `npm run pr:handoff -- --open` chỉ tạo Draft nếu chưa từng có PR cho nhánh và đã tích hợp đúng base. Dùng lại lệnh không có `--open` để kiểm tra. Chỉ tích hợp sau review, cả hai job trên đúng cặp SHA và xác minh lại đầu nhánh. Khi xong hoặc bị chặn, trả phạm vi ở bình luận RC, ghi SHA, link CI, blocker và người tiếp tục. Không bật auto-merge nếu integration thiếu bảo vệ.
+4. Anti giữ staging, SMTP và RC. Theo [hướng dẫn nghiệm thu](STAGING_READINESS_62G.md), cập nhật bằng chứng tại RC sau mỗi lần đổi SHA. Chỉ sau khi đã xác minh HTTPS, email xác nhận và đặt lại mật khẩu, rollback và áp lại, ghi kết quả kèm liên kết và một dòng riêng `HTTPS + SMTP + rollback verified @ <SHA đủ 40 ký tự>` trong mô tả RC. Đây là xác nhận thủ công của người phụ trách. Bỏ HOLD và Draft chỉ khi đủ điều kiện. Không tự suy ra phê duyệt Production từ CI. Hai quyết định P3 và việc mở Iteration 63 vẫn chờ chủ dự án.
+
+# Bàn giao 62I · Codex → Anti
+
+- Lấy `origin/integration/62` mới nhất sau khi PR 62I đã merge và CI push đạt. [Bình luận tại #8](https://github.com/Nhvuu918/dong-xuyen/pull/8) ghi SHA cuối. [Checkpoint](CHECKPOINT.md) lưu hai merge #7, #8 và bốn lượt CI. Đã giữ commit bằng chứng 62G `eed8816`, không cần đưa lại các commit này vào PR mới.
+- Trước khi tích hợp, thống nhất một người phụ trách trên PR. Chạy `git fetch origin`, kiểm tra SHA, đồng bộ base bằng merge commit nếu thay đổi, chạy `npm run release:sync` rồi xác minh lại. Với nhánh 62H/62I, `npm run pr:handoff -- --open` chỉ tạo Draft khi chưa có PR. Lệnh không có `--open` chỉ đọc trạng thái. Chỉ merge sau khi tất cả check đã đạt trên đúng SHA và không còn review chưa giải quyết. Không bật tự động merge trên nhánh chưa buộc check.
+- Giữ `3.0.0-alpha.63` và migration 051. Xem [bằng chứng staging 62G](STAGING_READINESS_62G.md). Anti đối chiếu ba secret còn thiếu qua kênh an toàn, hoàn tất SMTP và HTTPS, chạy workflow staging trên SHA cuối và ghi URL kết quả. Kiểm tra lại `npm run release:readiness` trước khi xét RC. Chưa merge main hoặc triển khai Production.
+
+## Lịch sử bàn giao 62H
+
+# Bàn giao 62H · Codex → Anti
+
+- Nhánh `integration/62h-engineering-automation` từ `44bfc09320b46ba097e952d36ec42b0983390719`. [PR 62H và kết quả theo HEAD](https://github.com/Nhvuu918/dong-xuyen/pulls?q=is%3Apr+head%3Aintegration%2F62h-engineering-automation). Đích `integration/62` ở `602b761f7c195f33fb726127f2ece8b6d180325f` khi tách nhánh. [#7](https://github.com/Nhvuu918/dong-xuyen/pull/7) của Anti đã merge tại `fcc8f1f`.
+- Phạm vi gồm Studio, kiểm thử RPC và rollback trên DB dùng một lần, tự động kiểm tra gói phát hành và PR. Không đổi schema 051. Source 325/325. [PR #8](https://github.com/Nhvuu918/dong-xuyen/pull/8) ghi head SHA, build, SQL và CI theo từng lần chạy. Lần khởi động Supabase trong Cloud bị chặn do Docker thiếu dung lượng.
+- Bản ZIP hỗ trợ kiểm tra strict ở chế độ chỉ đọc. Sau khi thêm các tệp nguồn mới vào Git, chạy `npm run release:sync`, kiểm tra diff của manifest và checksum, đưa cả hai vào cùng commit. Chạy `npm run acceptance -- --strict`. Đối chiếu số test trong manifest với kết quả thực tế. `npm run release:readiness` trả 1 khi kiểm tra thất bại, 2 khi thiếu bằng chứng, 0 khi hồ sơ đầy đủ. Lệnh không cấp quyền deploy.
+- Sau push, chạy `git fetch origin` và `npm run pr:handoff -- --open` từ checkout sạch đã xác thực gh. Lệnh chỉ tạo Draft khi thiếu PR. Chạy lại không có `--open` để đọc head, base, PR, CI và blockers. Mã 2 yêu cầu xem blockers. Nếu base thay đổi, tích hợp base, tạo lại checksum và kiểm tra lại. Không dùng `gh pr merge --auto` trên nhánh thiếu bảo vệ vì lệnh có thể merge ngay.
+- Anti xác minh [staging](STAGING_READINESS_62G.md), đăng nhập hai tài khoản, SMTP, Auth hook, hai Admin và rollback 051 → 050 → 051. Chỉ xem xét tích hợp 62H sau #7 khi cả hai job CI xanh trên đúng SHA, đã xử lý review, không còn P0/P1 hoặc nguy cơ lộ bí mật. Chưa cho phép lên main hoặc Production.
+
+## Lịch sử bàn giao 62B
+
+# Đông Xuyên • 东川 — Codex Takeover Handoff (Iteration 62B)
+
+Tài liệu ngắn dành cho phiên Codex mới tiếp quản Backend (không có lịch sử hội thoại cũ). Toàn bộ hợp đồng chi tiết và danh sách 17 mục Backend được ghi tại [`FRONTEND_BACKEND_INTEGRATION_62.md`](./FRONTEND_BACKEND_INTEGRATION_62.md).
+
+## 1. Trạng thái Repository & Nhánh
+
+- **Repository:** `https://github.com/Nhvuu918/dong-xuyen`
+- **Main SHA hiện tại:** `c37f05b` (`Merge pull request #1 from Nhvuu918/backend/61`)
+- **PR #1 status:** `MERGED` (`2026-12-18T14:17:41Z`, [`pull/1`](https://github.com/Nhvuu918/dong-xuyen/pull/1)) — đã hợp nhất `origin/backend/61` (`9413860`) và migration `047`.
+- **CI `main` status:** `success` (`Platform quality gates`, [`runs/50313648216`](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50313648216))
+- **Backend branch gần nhất:** `origin/backend/61` (`9413860`)
+- **Frontend branch:** `frontend/62-wip` (tách từ `036570c`; 0 xung đột tệp với `036570c..c37f05b`, commit nền 62A `d8069fd`, 62B `82858ad` + commit bàn giao này)
+- **Frontend Draft PR:** [`pull/3`](https://github.com/Nhvuu918/dong-xuyen/pull/3) (`frontend/62-wip` -> `main`, giữ ở trạng thái `Draft` chờ Integration QA)
+
+## 2. Tài liệu cần đọc theo thứ tự
+
+1. [`AGENTS.md`](./AGENTS.md) — quy tắc phối hợp Backend (`Codex`) / Frontend (`Antigravity`) / Lead.
+2. [`CHECKPOINT.md`](./CHECKPOINT.md), [`MIGRATION_ORDER.md`](./MIGRATION_ORDER.md), [`QA_ITERATION_61C.md`](./QA_ITERATION_61C.md) — nền Backend & migration `047`.
+3. [`FRONTEND_CHECKPOINT_62.md`](./FRONTEND_CHECKPOINT_62.md) & [`FRONTEND_CHECKPOINT_62B.md`](./FRONTEND_CHECKPOINT_62B.md) — trạng thái Frontend, kiểm thử `286/286`, `next build` 32 route, bằng chứng tại [`docs/qa/frontend-62/`](./docs/qa/frontend-62/).
+4. [`FRONTEND_BACKEND_INTEGRATION_62.md`](./FRONTEND_BACKEND_INTEGRATION_62.md) — hợp đồng RPC/Action/FormData/Realtime (mục 3), 17 vấn đề Backend P0–P3 (mục 4), và kịch bản E2E tích hợp (mục 5).
+
+## 3. Tóm tắt trọng tâm kỹ thuật cho Codex
+
+- **Migration `047`, PR #1 & Database lint:** PR #1 đã merge lên `main` (`c37f05b`). Khi rà soát/tích hợp tiếp, giữ nguyên `001–047` theo `MIGRATION_ORDER.md`, chạy database lint và SQL acceptance trên môi trường Supabase staging cô lập.
+- **Coin Transfer & Store Checkout `idempotency_key`:** Frontend (`components/coin-transfer-form.tsx`, `components/store-checkout-form.tsx`) lưu `{ key, fingerprint }` trong `sessionStorage`, xoay key khi payload/giỏ hàng thay đổi và dọn key đồng bộ sau khi submit hoặc gặp `paid` / `key_conflict`. Backend cần bảo đảm tính lũy đẳng theo `idempotency_key` ở `dx_store_coin_transfer` và `dx_store_checkout`.
+- **Chat & Realtime Synchronization:** Frontend giữ nguyên `dx_messages` (`conversation_id=eq.<id>`), `dx_send_message_idempotent`, `dx_chat_history`, `dx_read_through`. Cần Codex rà soát `markReadThrough` (`activeClient()` + `dx_session_active()` + tăng đơn điệu trong DB), `editMessage` redirect khi nội dung rỗng và `reportCommunityItem` `return_to` ([chi tiết mục 4](./FRONTEND_BACKEND_INTEGRATION_62.md#4-danh-sách-lỗi--thiếu-sót-backend-đề-xuất-codex-xử-lý)).
+- **Notifications:** Bổ sung `/notifications/:path*` vào `middleware.ts` `matcher` (trả `503` khi thiếu Supabase như `/account` và `/community`), giữ filter/pagination query khi `notifications/actions.ts` redirect lỗi, giữ đồng bộ `dx_notifications` realtime và `campaign_key` `8..100` ký tự.
+- **OC Wall & Profile Cosmetics:** `dx_get_member_profile` hiện mới kiểm tra `dx_store_entitlements.status = 'active'` cho `badge`; cần bổ sung kiểm tra tương tự cho `profile_frame` và `profile_theme`. Xem thêm thiếu sót `avatar_path`/`other_user_id` ở `dx_wall_thread`, `dx_list_conversations`, `dx_list_friend_requests`, `dx_list_blocked_users`.
+- **Games & Sơn Hà Đồ:** Giữ nguyên luật server-authoritative XO/Gomoku và bán kính GPS check-in; xem đề xuất P2/P3 về `player_x`/`player_o`/`outcome` trong lịch sử đấu và `dx_map_countries_list`.
+- **Studio Authorization:** `app/studio/members/page.tsx` cần kiểm tra đủ `email_confirmed_at` + `dx_session_active()` đồng bộ với các trang Studio khác; `app/studio/store/page.tsx` cần redirect `/login?status=session` khi phiên hết hạn.
+- **Routes đang `BLOCKED` (thiếu Supabase staging):** `/community/*`, `/members/[id]`, `/account`, `/notifications/*`, `/store/wallet`, `/store/orders`, `/store/seller`, `/studio/*`, `/auth/update-password`.
+
+## 4. Ưu tiên & Điều kiện tích hợp (Codex thực hiện trước tiên)
+
+1. **P0 (Bảo mật & Middleware):** Sửa `middleware.ts` (`/notifications/:path*`), `app/studio/members/page.tsx` (`email_confirmed_at` + `dx_session_active`), `markReadThrough` (`activeClient` + monotonic DB check), `dx_get_member_profile` entitlement check cho `profile_frame` & `profile_theme`.
+2. **P1 (Hành vi Action & Tìm kiếm):** Sửa redirect lỗi ở `editMessage`, `reportCommunityItem`, `app/notifications/actions.ts`, `app/studio/store/page.tsx`; đồng bộ độ dài `campaign_key`; phân biệt `pending_outgoing`/`pending_incoming` ở `dx_search_members`.
+3. **P2/P3 (Trường hiển thị RPC):** Bổ sung các trường còn thiếu ở `dx_store_seller_products_list` (`giftable`, `category_slug`), `dx_store_coin_transfer_history` (`other_display_name`), `dx_game_history`/`dx_gomoku_history`, và `avatar_path`.
+4. **Cổng tích hợp trước khi bỏ Draft PR #3:**
+   - Rebase/sync nhánh `frontend/62` lên `origin/main` (`c37f05b` hoặc mới hơn) — hiện tại `0` xung đột tệp.
+   - Chạy SQL lint + SQL acceptance tới migration `047` trên Supabase staging.
+   - Chạy đủ `npm ci`, `npm run typecheck`, `npm test`, `npm run verify:release:strict`, `npm run build` và kịch bản E2E hai phiên trình duyệt tại mục 5 của [`FRONTEND_BACKEND_INTEGRATION_62.md`](./FRONTEND_BACKEND_INTEGRATION_62.md).

@@ -74,10 +74,14 @@ export async function sendStoreCoins(form: FormData) {
   const key = String(form.get('idempotency_key') ?? '');
   if (!isCommunityUuid(recipient) || !isCommunityUuid(key) || !Number.isInteger(amount) || amount < 1 || amount > 100 || note.length > 120) redirect('/store/wallet?status=invalid');
   const { client } = await activeClient();
-  const { error } = await client.rpc('dx_store_coin_transfer', { p_recipient: recipient, p_amount: amount, p_note: note, p_idempotency_key: key });
+  const { data, error } = await client.rpc('dx_store_coin_transfer', { p_recipient: recipient, p_amount: amount, p_note: note, p_idempotency_key: key });
   revalidatePath('/store/wallet');
   if (error?.message === 'transfer key conflict') redirect('/store/wallet?status=key_conflict');
-  redirect(error ? `/store/wallet?status=${error.message.includes('insufficient') ? 'insufficient' : 'transfer_failed'}` : '/store/wallet?status=sent');
+  if (error?.message === 'insufficient coins') redirect('/store/wallet?status=insufficient');
+  if (error && ['42501', '22023', '54000'].includes(error.code)) redirect('/store/wallet?status=transfer_failed');
+  // A transport failure may arrive after commit. Only a receipt proves success.
+  if (error || !isCommunityUuid(data)) return { status: 'unconfirmed' as const };
+  redirect('/store/wallet?status=sent');
 }
 
 export async function applySeller(form: FormData) {
@@ -116,21 +120,22 @@ export async function reviewSeller(form: FormData) {
   const { client } = await activeClient();
   const { data: admin } = await client.rpc('dx_is_admin');
   if (admin !== true) redirect('/account');
-  const { error } = await client.rpc('dx_store_admin_seller_review', { p_user_id: userId, p_status: status });
+  const { data: updated, error } = await client.rpc('dx_store_admin_seller_review', { p_user_id: userId, p_status: status });
   revalidatePath('/studio/store'); revalidatePath('/store/seller');
-  redirect(error ? '/studio/store?status=review_failed' : '/studio/store?status=reviewed');
+  redirect(error || updated !== true ? '/studio/store?status=review_failed' : '/studio/store?status=reviewed');
 }
 
 export async function reviewStoreProduct(form: FormData) {
   const productId = String(form.get('product_id') ?? '');
-  const approve = String(form.get('approve') ?? '') === 'true';
-  if (!isCommunityUuid(productId)) redirect('/studio/store?status=invalid');
+  const decisions = form.getAll('approve');
+  const approve = decisions[0];
+  if (!isCommunityUuid(productId) || decisions.length !== 1 || (approve !== 'true' && approve !== 'false')) redirect('/studio/store?status=invalid');
   const { client } = await activeClient();
   const { data: admin } = await client.rpc('dx_is_admin');
   if (admin !== true) redirect('/account');
-  const { error } = await client.rpc('dx_store_admin_product_review', { p_product_id: productId, p_approve: approve });
+  const { data: updated, error } = await client.rpc('dx_store_admin_product_review', { p_product_id: productId, p_approve: approve === 'true' });
   revalidatePath('/studio/store'); revalidatePath('/store');
-  redirect(error ? '/studio/store?status=review_failed' : '/studio/store?status=reviewed');
+  redirect(error || updated !== true ? '/studio/store?status=review_failed' : '/studio/store?status=reviewed');
 }
 
 export async function savePlatformProduct(form: FormData) {
