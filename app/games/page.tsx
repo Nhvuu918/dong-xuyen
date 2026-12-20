@@ -1,6 +1,7 @@
 import './play.css';
 import { authClient } from '../../lib/auth';
 import GameCenter from '../../components/game-center';
+import SudokuCenter from '../../components/sudoku-center';
 import GomokuCenter from '../../components/gomoku-center';
 import { SubNav } from '../../components/sub-nav';
 
@@ -69,12 +70,14 @@ export default async function GamesPage() {
         label="Điều hướng trò chơi"
         items={[
           { href: '#gomoku-board', label: 'Caro 15×15' },
+          { href: '#sudoku-board', label: 'Sudoku' },
           { href: '#xo-board', label: 'Cờ XO & Hoa lê' },
           { href: '#leaderboard', label: 'Bảng xếp hạng' },
           { href: '/store/wallet', label: 'Ví Coin' },
         ]}
       />
       <GomokuCenter enabled={gomokuEnabled} userId={userId} openRooms={gomokuRooms} history={gomokuHistory} quests={quests} achievements={achievements}/>
+      <SudokuCenter />
       <GameCenter userId={userId} wallet={wallet} leaderboards={leaderboards} openRooms={rooms} history={history} catalog={catalog}/>
     </main>
     <footer className="muted" style={{ maxWidth: '1240px', paddingInline: 'clamp(20px,3vw,44px)', paddingBottom: '28px' }}>
