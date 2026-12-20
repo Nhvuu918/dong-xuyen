@@ -30,7 +30,7 @@ c0bca25aabd9cbc8ece0df1475c5ee62c874d48a5cc2bbc2bcd2f05192d4cab7  ./MIGRATION_OR
 ffebfbf38698771dc8bcdbccf439c067bbd52cb92745a011036d000b22c9b073  ./QA_ITERATION_61C.md
 f2ef71162c6ad12c2e45b72b243d48fdb320d8c597c3110a8deb82cf391959f6  ./QA_ITERATION_62A.md
 fd8c32d17645ed36665690d25bacad1c3dc964f6f594299cf8723b4641419a89  ./README.md
-4ad9b6335ac0adfeb5a92574c7e6a7de280307a42190551c592e5ee47940a37a  ./RELEASE_MANIFEST.json
+c51980f5503db7a42671e3ec1da1b2430e006a846c2f89ca30eea5271acd30b3  ./RELEASE_MANIFEST.json
 bd666c0bf4d53479842ffd1804662326fafe2f698e4869f8ab4cc8466ef24754  ./RELEASE_NOTES.md
 30aa97f3f35f46185b64ed8faa012f4478da0d97457f0ccfffec00468a7b7465  ./STAGING_62A.md
 482ea1ba1653d5d2c6a1e34d4cbea07bcde5a76987fb7bc7e89ec4265ee645a0  ./STAGING_READINESS_62C.md
@@ -86,12 +86,12 @@ d07738f6839e081638486f88db2bd5848466e6841140b023f6e8a46be3eebca2  ./app/notifica
 25f68a03bf94d1483f4a71390b9df791b9dfb40a8e9f7968dea6b10fcaf2cb6d  ./app/notifications/page.tsx
 c9b6b5e7381004f15512ced86777be6779c8f298528439410fd27a08e3844028  ./app/notifications/settings/page.tsx
 c15a5504c03724060540b928558c4e84f89e9f69222c1643b72577ea3472b7a1  ./app/page.tsx
-d9ecbae11ad9258519b66546a6f17829601cccdc9bc32e4ec2cdbc348560ebb2  ./app/store/actions.ts
+5c09d622bc6c093c5b801e1b206ea45e8528377e0d295b97a08fdf1e03b06634  ./app/store/actions.ts
 78c5ee288a8ceb446823633dfd431ab15c062bdf840ae54b723550a67ed4bc1a  ./app/store/loading.tsx
 bfc5a63d668e544518897b55b5d118262a2e2ce1daa61689c043076e4ebf423b  ./app/store/orders/page.tsx
 e44a52540fdb5f17061548524dca5c8f745ef72c1d2dfda4f1d3fdc568d811c6  ./app/store/page.tsx
 951b1df9b689ad14077e66a102d490941483b728e1ab436c7bb50b135f2d9c5f  ./app/store/seller/page.tsx
-38c7167240a6830afcb8d663a2f9a3a9eab8644fc7f77ac1a4cf5ec367199750  ./app/store/wallet/page.tsx
+541ffbbf7f5e496a5c3e1c05125ae7072581852249a0293710f2084cfaaf315c  ./app/store/wallet/page.tsx
 ecd3d7e8f038cceef0aab0f9de51bd18af856b97acbaad9a6b9cde528cb042a7  ./app/studio/actions.ts
 f686b48d459687f3bb313a8a5cf0d59c7d597a94510b6ef7835dea647c14b353  ./app/studio/audit/page.tsx
 33d144c43bb2e54d9b41c13e26577da0aef2be04e89ea4e4d7db9c016704b4c3  ./app/studio/community/actions.ts
@@ -147,7 +147,7 @@ d739dde6c1a69e8646664feb538949e655c5dc13d065309ae3afdbf1d4353c2b  ./archive/iter
 4389c75c31097e0d32c484461a1872ee478dd5292f7d81036cd87919c12d94f4  ./components/auth-forms.tsx
 7cfd7103649a2d0650e87d4c81130ad1d8e29ed6358ae694bb683c7af9c55edb  ./components/avatar-image.tsx
 042d5ded9a83930b782ca5a3528269f13aa77963ebefb3323dbd48025c0f9c16  ./components/chat-history.tsx
-a7f111ff025dedb6c6df844f4b9181eb4216192a7975afd2c85c5fb93502296b  ./components/coin-transfer-form.tsx
+d32e53e9992d6a778823519a57e50a2ff59d29cd0f493bcd35a804a30161eb47  ./components/coin-transfer-form.tsx
 35d0803a95752bffcde75a913af16b65158ff4ffe419fa9a137342c162c82e17  ./components/community-chat.tsx
 9b21604e7d368255611ca91355dcab13146818029a704edb04d904c3f05db1f1  ./components/community-conversation-filter.tsx
 a5fa1ee25b127d643869d301c343388b7c24796e285c79bf2b6b7cc867fc305b  ./components/community-sync.tsx
@@ -530,11 +530,12 @@ e11cbab45228548c4d35e935b38a1f7ae879a216306334451c1e22a2092e2b50  ./tests/chat-c
 4e0fa3b06493175cbecddeb9b82b9ee61e91d49f0989eece14b43d717b85ad23  ./tests/chat-drafts.test.mjs
 301324b54ac14dfa016ef8fbbc855ab2368af0b17f4f93249ba358049cf71373  ./tests/chat-sync.test.mjs
 af94e94df1381918ca7b6a4a52e14399508bde514731aee5af50616e216a692a  ./tests/coin-economy-integrity.test.mjs
+79087c7bfbb454b73a4fa544650829b5603c0908a01b68b0ba9340de755609f3  ./tests/coin-retry.test.mjs
 e0893863e5b1bf12272ce9e987ed2c07a92ddf55bc3f32a7d85c89a5c362fb4e  ./tests/community.test.mjs
 f7dc829c1bca2aab17dd984b6322dd67b3f7f8c4db08e2f18a1c38eb6f94ffef  ./tests/content.test.mjs
 366728e0bf0375e1099a59d1cfcf29efe24715ba6e898837a216bbe4f7e2406b  ./tests/dependency-contract.test.mjs
 d04532c6534bd426839852b1a4290d5f5955b2f2f8daf5247d5e181944de4e98  ./tests/friend-notifications.test.mjs
-38cf7a88567a07a80e04fa4f19cce09806a44293fd4eda782269086d10e9937b  ./tests/frontend-62.test.mjs
+5b0a70052c431b4a10564ae8e169e2413e7adce753a359e2d243bc0f8ece9070  ./tests/frontend-62.test.mjs
 41b58f61cc99a768e4eb6a01048babf05f44d1c7e084ffbca4eaeb1702641029  ./tests/frontend-foundation.test.mjs
 530548adf56457b47993e09a55a63d7973d4f30242b7264bf06bf7f96df150c5  ./tests/frontend-polish.test.mjs
 2d7331342453d849cb12bf163296b82b197a25886ba7ee0d6c397b46db090ffd  ./tests/game-block-locking.test.mjs

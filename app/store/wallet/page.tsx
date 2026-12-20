@@ -128,7 +128,7 @@ export default async function StoreWalletPage({ searchParams }: { searchParams: 
           {friendsRes.error && (
             <p role="status" className="dx-status-banner is-error">Không tải được danh sách bạn bè để chọn nhanh.</p>
           )}
-          <CoinTransferForm result={status ?? ''} friends={friends} initialRecipient={initialRecipient} />
+          <CoinTransferForm friends={friends} initialRecipient={initialRecipient} />
           <h3>Giao dịch gần đây</h3>
           {transfers.error ? (
             <p role="alert" className="dx-status-banner is-error">Không tải được giao dịch chuyển Coin gần đây.</p>
