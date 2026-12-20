@@ -81,6 +81,11 @@ test('sync refuses a production claim without hosted rollback evidence', async t
   const manifest = JSON.parse(await get('RELEASE_MANIFEST.json'));
   await put('RELEASE_MANIFEST.json', JSON.stringify({ ...manifest, production_ready: true, hosted_staging_status: 'PASS' }));
   await assert.rejects(run(true), /Invalid production claim/);
+  await put('RELEASE_MANIFEST.json', JSON.stringify({ ...manifest, production_ready: true,
+    hosted_staging_status: 'PASS', hosted_rollback_status: 'PASS' }));
+  await assert.rejects(run(true), /Invalid production claim/);
+  await put('RELEASE_MANIFEST.json', JSON.stringify({ ...manifest, hosted_rollback_status: 'PASS' }));
+  await assert.rejects(run(true), /Missing rollback evidence commit/);
 });
 
 test('an extracted source archive is verifiable but cannot regenerate checksums without Git', async t => {

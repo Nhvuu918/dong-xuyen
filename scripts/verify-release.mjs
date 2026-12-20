@@ -1,6 +1,7 @@
 import { readdir, readFile, access } from 'node:fs/promises';
 import path from 'node:path';
 import { releaseInventory } from './release-inventory.mjs';
+import { liveReadiness, releaseBlockers } from './release-evidence.mjs';
 import { fileURLToPath } from 'node:url';
 
 const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -514,6 +515,8 @@ if (!friendNotifAcceptance.includes('friend notification hardening readiness con
 
 const sync = process.argv.includes('--sync');
 const report = process.argv.includes('--readiness');
+const live = report && process.argv.includes('--live');
+const log = live ? console.error : console.log;
 let inventory;
 if (!failures.length && process.argv.includes('--strict')) {
   try {
@@ -522,15 +525,15 @@ if (!failures.length && process.argv.includes('--strict')) {
       level: expectedLevel, migrations: files, write: sync,
     });
     const { counts } = inventory;
-    console.log(`SHA256SUMS.txt ${sync ? 'updated' : 'verified'}: ${counts.files_excluding_checksum} files, ${counts.rollbacks} rollbacks, ${counts.sql_acceptance_files} SQL suites. Credential patterns: clean.`);
+    log(`SHA256SUMS.txt ${sync ? 'updated' : 'verified'}: ${counts.files_excluding_checksum} files, ${counts.rollbacks} rollbacks, ${counts.sql_acceptance_files} SQL suites. Credential patterns: clean.`);
   } catch (error) {
     failures.push(error.message);
   }
 }
 
-console.log(`Release source verification: ${failures.length ? 'FAIL' : 'PASS'}`);
-console.log(`Migrations inspected: ${files.length}`);
-console.log(`SECURITY DEFINER functions inspected: ${inspectedSecurityDefiners}`);
+log(`Release source verification: ${failures.length ? 'FAIL' : 'PASS'}`);
+log(`Migrations inspected: ${files.length}`);
+log(`SECURITY DEFINER functions inspected: ${inspectedSecurityDefiners}`);
 for (const warning of warnings) console.warn(`WARNING: ${warning}`);
 for (const failure of failures) console.error(`ERROR: ${failure}`);
 if (failures.length) process.exitCode = 1;
@@ -539,15 +542,17 @@ if (report) {
   if (failures.length || !inventory) {
     console.error('FAILED — Resolve the verification errors above and rerun npm run release:readiness.');
     process.exitCode = 1;
-  } else {
-    const { manifest } = inventory;
-    const blockers = [];
-    if (manifest.hosted_staging_status !== 'PASS') blockers.push('Run hosted SQL and two-account acceptance on the approved staging RC.');
-    if (manifest.hosted_rollback_status !== 'PASS') blockers.push('Verify rollback and reapply on isolated staging.');
-    if (!manifest.production_ready) blockers.push('Review CI, protection, staging evidence and deployment scope before promotion.');
-    if (blockers.length) {
-      console.log('BLOCKED — ' + blockers.join(' '));
+  } else if (live) {
+    try {
+      const result = liveReadiness(inventory.manifest);
+      console.log(JSON.stringify(result, null, 2));
+      if (result.blockers.length) process.exitCode = 2;
+    } catch {
+      console.log(JSON.stringify({ readiness: 'BLOCKED', blockers: ['Verify the Git checkout, gh access and current GitHub refs.'] }));
       process.exitCode = 2;
-    } else console.log('READY — Source and recorded release metadata only. Verify live PR checks before promotion.');
+    }
+  } else {
+    console.log('BLOCKED — ' + releaseBlockers(inventory.manifest).join(' '));
+    process.exitCode = 2;
   }
 }

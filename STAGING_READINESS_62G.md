@@ -1,8 +1,8 @@
 # Đông Xuyên • 东川 — Staging & Release Readiness 62G (`3.0.0-alpha.63` · Migration `051`)
 
-Tài liệu nghiệm thu staging và điều kiện phát hành duy nhất cho release candidate hiện tại (`integration/62` sau PR #6: `602b761f7c195f33fb726127f2ece8b6d180325f`). Không sử dụng dữ liệu Production, tài khoản thật hoặc `service_role` key trên client.
+Đọc [checkpoint](CHECKPOINT.md) và [bàn giao](CODEX_TAKEOVER_HANDOFF.md) để xác định RC hiện tại. Không sử dụng dữ liệu Production, tài khoản thật hoặc `service_role` key trên client.
 
-> Trạng thái hiện tại (2026-12-19): **Supabase `dong-xuyen-staging` (`akvjdiolnqlrjlvzxqyo`, `ap-northeast-1`, PG `17.12`) = `READY` (`43/43` checks `true`, `001–051`, Auth hook `403`, 32/32 SQL acceptance, rollback drill `051 → 050 → 051` PASS, hosted Chrome E2E PASS).** Ruleset `protect-main` (ID `29964063`) đã **Active**, `allow_auto_merge: true`. GitHub Environment `staging` đã có **6/9 secrets**. Còn chờ chủ dự án: 3 secrets (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `STAGING_DATABASE_URL`), SMTP thật, đăng nhập Vercel Hobby (`hnd1`), và xác nhận Codex 62H trước khi chạy `staging-acceptance.yml` / merge `main`. Chưa deploy Production, chưa mở Iteration 63.
+> Lịch sử 62G sau PR #6 (2026-12-19): **Supabase `dong-xuyen-staging` (`akvjdiolnqlrjlvzxqyo`, `ap-northeast-1`, PG `17.12`) = `READY` (`43/43` checks `true`, `001–051`, Auth hook `403`, 32/32 SQL acceptance, rollback drill `051 → 050 → 051` PASS, hosted Chrome E2E PASS).** Ruleset `protect-main` (ID `29964063`) đã **Active**, `allow_auto_merge: true`. GitHub Environment `staging` đã có **6/9 secrets**. Còn chờ chủ dự án: 3 secrets (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `STAGING_DATABASE_URL`), SMTP thật, đăng nhập Vercel Hobby (`hnd1`), và xác nhận Codex 62H trước khi chạy `staging-acceptance.yml` / merge `main`. Chưa deploy Production, chưa mở Iteration 63.
 
 ## 1. Cấu hình GitHub Environment `staging`
 
@@ -50,7 +50,8 @@ Phương án hosting HTTPS miễn phí cho staging (Next.js 15.5 SSR + Server Ac
 7. Bật xác nhận email, SMTP thật và Auth hook **Before User Created** trỏ tới `public.dx_before_user_created`.
 8. Cấp đúng **2 ghế Admin ngang quyền** bằng `supabase/bootstrap/assign_two_admins.sql` (operator DB, không dùng fixture CI).
 9. Triển khai ứng dụng `3.0.0-alpha.63` từ commit RC đã PASS CI; xác minh `GET /api/health` và `GET /api/ready` (`ready: true`, `version: "3.0.0-alpha.63"`, `migration_level: 51`).
-10. Dispatch `browser_accounts=true` (hai tài khoản Member độc lập) và chạy smoke test chéo 2 phiên (bao gồm Realtime, email thật, GPS check-in, Seller edit & chặn oracle `42501`, Studio 2 Admin và thu hồi phiên).
+   - Vercel dùng `VERCEL_GIT_COMMIT_SHA`. Nếu build thủ công thiếu biến này, truyền `DX_BUILD_COMMIT=$(git rev-parse HEAD)` vào **môi trường build** từ checkout sạch đúng SHA. Hai API trả `build` là SHA-256 của chuỗi SHA đầy đủ, hoặc null nếu thiếu định danh hợp lệ. So sánh bằng lệnh live trước khi chốt RC.
+10. Sau khi xem kế hoạch, chạy nghiệm thu cuối với cả `apply_migrations=true` và `browser_accounts=true` trên cùng SHA và cùng lượt chạy của `integration/62`. Chromium trong workflow dùng Next trên loopback và Supabase staging. Ghi nhận HTTPS riêng tại RC (hai tài khoản Member độc lập) và chạy smoke test chéo 2 phiên (bao gồm Realtime, email thật, GPS check-in, Seller edit & chặn oracle `42501`, Studio 2 Admin và thu hồi phiên).
 
 ## 3. Drill rollback `051 → 050` (và dây chuyền `050 → 047`)
 

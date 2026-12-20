@@ -1,3 +1,11 @@
+# Iteration 62K · Kiểm chứng release · 3.0.0-alpha.63 · 051
+
+**Release BLOCKED.** Anti giữ [RC #11](https://github.com/Nhvuu918/dong-xuyen/pull/11), staging và main. Codex phụ trách kiểm chứng kỹ thuật trên `integration/62k-release-evidence`. [Bàn giao](CODEX_TAKEOVER_HANDOFF.md) hướng dẫn đọc SHA, PR, CI và blockers hiện tại bằng `npm run --silent release:readiness -- --live`. Trường `integration_commit` là commit nền khi tách nhánh. Dùng đầu nhánh GitHub để xác định ứng viên đang xét.
+
+- [#10](https://github.com/Nhvuu918/dong-xuyen/pull/10) đã merge vào `integration/62` tại `47213455268f933b1ae2e17eb7abbecc6d50895b`. Hai job đạt ở [push](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50444235100) và [RC](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50457025204) với main `c37f05b`. Anti ghi nhận E2E HTTPS tại #11. Khi tách nhánh, hai API trả 200, đúng phiên bản và mức DB, chưa có định danh build hoặc [run staging](https://github.com/Nhvuu918/dong-xuyen/actions/workflows/staging-acceptance.yml). Các bằng chứng này chỉ áp dụng cho mốc 62J.
+- Trên bản sao 62J, chỉ cần đặt các cờ PASS và production_ready rồi đồng bộ checksum là lệnh readiness trả 0 dù thiếu bằng chứng. 62K yêu cầu kiểm tra trực tiếp, từ chối dry-run, job bỏ qua, sai lượt chạy, sai SHA và thiếu xác nhận. Node 22.16.0 đạt 335/335 ca nguồn, 342/342 ca tổng, acceptance strict, build và Chromium cục bộ ở 390 và 1440 px. Đã kiểm tra mã build trên /api/health bằng SHA giả lập. Kiểm tra tên secret của Environment bị GitHub trả 403 nên chưa xác minh số lượng hiện tại. Không đổi nghiệp vụ, schema, hai quyết định P3 hay quyền triển khai.
+- Sau merge, xem bình luận bàn giao tại #11 và chạy lại lệnh trên từ bản tích hợp sạch. Anti xác minh cấu hình môi trường, luồng xác nhận email và đặt lại mật khẩu, bản dựng HTTPS và nghiệm thu staging trên SHA cuối. Không suy ra kết quả gửi thư từ việc đã lưu cấu hình SMTP. Các mục dưới đây là lịch sử.
+
 # Iteration 62J · Nghiệm thu staging · 3.0.0-alpha.63 · 051
 
 Trên `32f72af`, Supabase CLI 3.5.0 mặc định chọn DB local cho `db push` và bỏ qua mật khẩu ở `link`. Workflow 62J dùng `--remote --skip-vault` cho cả hai bước, chỉ cấp mật khẩu qua biến môi trường của bước push và chỉ tự xác nhận khi đã chọn áp dụng migration.

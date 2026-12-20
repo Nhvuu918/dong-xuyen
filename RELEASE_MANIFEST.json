@@ -1,12 +1,19 @@
 {
   "product": "ĐÔNG XUYÊN • 东川",
   "engineering_iteration": 62,
-  "checkpoint": "62J-staging-target",
+  "checkpoint": "62K-release-evidence",
   "runtime_version": "3.0.0-alpha.63",
   "migration_level": 51,
-  "integration_commit": "32f72af025b26247e80fbfb1a1075753ee45f302",
+  "integration_commit": "47213455268f933b1ae2e17eb7abbecc6d50895b",
   "tested_backend_commit": "2b34f471e1cbf91ed47d03bbb737bf576a3fd702",
-  "scope": "Staging workflow only. Select the verified linked database in both Supabase CLI 3.5 migration steps. Hosted acceptance remains pending.",
+  "scope": "Bind release readiness to current GitHub refs, complete workflow attempts and the deployed HTTPS build.",
+  "handoff": {
+    "branch": "integration/62k-release-evidence",
+    "title": "62K — Verify current RC, workflow and deployed build evidence",
+    "prerequisite": 10,
+    "owner": "Codex",
+    "rc_owner": "Anti"
+  },
   "migration": "supabase/migrations/202612170051_lint_and_security_hardening.sql",
   "rollback": "supabase/rollback/202612170051_lint_and_security_hardening.rollback.sql",
   "production_ready": false,
@@ -15,11 +22,11 @@
   "staging": "STAGING_READINESS_62G.md",
   "hosted_staging_status": "BLOCKED",
   "counts": {
-    "files_excluding_checksum": 577,
+    "files_excluding_checksum": 579,
     "migrations": 51,
     "sql_acceptance_files": 32,
-    "node_tests_source_verified": 329,
-    "node_tests_total": 336,
+    "node_tests_source_verified": 335,
+    "node_tests_total": 342,
     "rollbacks": 45
   },
   "source_base_commit": "4d0f76975a2ae4f1e022e1ccdea0eb571a663b26",
