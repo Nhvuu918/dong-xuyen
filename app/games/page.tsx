@@ -1,3 +1,4 @@
+import './play.css';
 import { authClient } from '../../lib/auth';
 import GameCenter from '../../components/game-center';
 import GomokuCenter from '../../components/gomoku-center';
@@ -63,18 +64,18 @@ export default async function GamesPage() {
   }
   return <>
     <main>
+      <h1 className="hub-title">Trung tâm trò chơi</h1>
       <SubNav
         label="Điều hướng trò chơi"
         items={[
-          { href: '/games', label: 'Trung tâm trò chơi', active: true },
+          { href: '#gomoku-board', label: 'Caro 15×15' },
           { href: '#xo-board', label: 'Cờ XO & Hoa lê' },
-          ...(gomokuEnabled ? [{ href: '#gomoku-board', label: 'Cờ Caro 15×15' }] : []),
           { href: '#leaderboard', label: 'Bảng xếp hạng' },
           { href: '/store/wallet', label: 'Ví Coin' },
         ]}
       />
-      <GameCenter userId={userId} wallet={wallet} leaderboards={leaderboards} openRooms={rooms} history={history} catalog={catalog}/>
       <GomokuCenter enabled={gomokuEnabled} userId={userId} openRooms={gomokuRooms} history={gomokuHistory} quests={quests} achievements={achievements}/>
+      <GameCenter userId={userId} wallet={wallet} leaderboards={leaderboards} openRooms={rooms} history={history} catalog={catalog}/>
     </main>
     <footer className="muted" style={{ maxWidth: '1240px', paddingInline: 'clamp(20px,3vw,44px)', paddingBottom: '28px' }}>
       <a href="/notifications">Thông báo trò chơi &amp; thành tựu ↗</a>

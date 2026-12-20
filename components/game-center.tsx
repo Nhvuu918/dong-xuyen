@@ -433,17 +433,10 @@ export default function GameCenter({ userId, wallet, leaderboards, openRooms, hi
       : 'is-info';
 
   return <>
-    <section className="game-heading">
-      <p className="eyebrow">东川 · TRUNG TÂM TRÒ CHƠI</p>
-      <h1>Trung tâm trò chơi</h1>
-      <p>Chơi cùng bạn bè, thử thách trí nhớ và tích lũy thành tích trong Đông Xuyên.</p>
-      {!userId && <p className="game-guest-note">Khách vãng lai có thể xem trò chơi và chơi các chế độ đơn đang được mở. Đăng nhập để lưu thành tích và tham gia phòng nhiều người.</p>}
-    </section>
-
     <section className="game-stats">
       <article><span className="game-stat-icon">✿</span><small>Kinh nghiệm XP</small><strong>{wallet ? wallet.xp.toLocaleString('vi-VN') : (userId ? '—' : 'Khách')}</strong></article>
       <article><span className="game-stat-icon">◈</span><small>Đông Xuyên Coin</small><strong>{wallet ? wallet.coins.toLocaleString('vi-VN') : (userId ? '—' : 'Khách')}</strong></article>
-      <article><span className="game-stat-icon">♟</span><small>Trò chơi</small><strong>{catalog.length.toString().padStart(2, '0')}</strong></article>
+      <article><span className="game-stat-icon">♟</span><small>Trong danh mục</small><strong>{catalog.length.toString().padStart(2, '0')}</strong></article>
     </section>
 
     <div className="game-layout" id="xo-board">

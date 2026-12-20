@@ -1,0 +1,36 @@
+.dx-workspace .hub-title { margin:0 0 12px; font-size:clamp(1.4rem,3vw,2rem) }
+.dx-workspace .gomoku-section, .dx-workspace .sudoku {
+  grid-template-columns:minmax(0,1fr); margin-block:16px 28px; scroll-margin-top:12px; min-width:0;
+}
+.board-title, .play-switch { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px }
+.dx-workspace .board-title h2, .play-tools p { margin:0 }
+.board-title h2 small { color:var(--muted); font:600 .88rem var(--font-body) }
+.play-area { display:grid; gap:clamp(16px,3vw,36px); grid-template-columns:minmax(0,550px) minmax(260px,1fr); align-items:start }
+.play-tools { display:grid; gap:14px; order:2; padding-block:10px; font-variant-numeric:tabular-nums }
+.play-switch { background:var(--surface-soft); padding:4px; border-radius:14px; gap:4px }
+.dx-workspace .play-switch button { flex:1; padding:6px; opacity:1; font-size:.9rem }
+.dx-workspace .play-switch [aria-pressed=false] { background:transparent; color:var(--text); border-color:transparent; box-shadow:none }
+.dx-workspace .play-switch [aria-pressed=true] { background:var(--primary); color:var(--on-primary); cursor:default }
+.dx-workspace .gomoku-board-scroll { padding:5px; background:var(--surface-alt); max-height:max(60dvh,340px); overscroll-behavior:contain; container-type:inline-size }
+.dx-workspace .gomoku-board {
+  width:100%; margin:auto; aspect-ratio:1; padding:0; gap:1px; border:0; border-radius:6px;
+  grid-template-columns:repeat(15,1fr); grid-template-rows:repeat(15,1fr); overflow:hidden;
+  background:color-mix(in srgb,var(--border) 58%,var(--surface));
+}
+.dx-workspace .gomoku-board.is-large { width:max(674px,100%); grid-template-columns:repeat(15,1fr); grid-template-rows:repeat(15,1fr) }
+.dx-workspace .gomoku-board button.gomoku-cell {
+  width:100%; height:100%; min-height:0; min-width:0; padding:0; border:none; border-radius:0; box-shadow:none;
+  font:700 5cqw/1 Arial,sans-serif; background:var(--surface); touch-action:manipulation; transition:none;
+}
+.dx-workspace .gomoku-board.is-large button.gomoku-cell { font-size:32px }
+.dx-workspace .gomoku-board .gomoku-cell:is(:hover,:focus-visible) { background:var(--surface-soft); outline:2px solid var(--primary); outline-offset:-2px }
+.dx-workspace .gomoku-board .gomoku-cell[aria-disabled] { cursor:default }
+.dx-workspace .gomoku-board .gomoku-cell.is-last-move { box-shadow:inset 0 0 0 2px var(--primary); background:var(--surface-soft) }
+.dx-workspace .gomoku-board .gomoku-cell.is-winning-cell { background:color-mix(in srgb,var(--gold) 32%,var(--surface)) }
+.dx-workspace .gomoku-board .gomoku-cell:nth-child(113):empty { background:radial-gradient(circle,var(--border) 10%,var(--surface) 12%) }
+@media(max-width:970px) {
+  .play-area { grid-template-columns:minmax(0,550px); justify-content:center; gap:12px }
+  .play-tools { order:0; gap:8px; padding:0; font-size:.9rem }
+  .play-tools small { font-size:.8rem }
+  .dx-workspace .gomoku-section, .dx-workspace .sudoku { padding:12px; gap:10px }
+}
