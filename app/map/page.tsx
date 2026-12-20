@@ -107,9 +107,9 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
           {params.status && statusText[params.status] && (
             <p role="status" className="dx-status-banner is-error">{statusText[params.status]}</p>
           )}
-          <p className="eyebrow">东川 · BẢN ĐỒ ĐÔNG XUYÊN</p>
           <h1>Bản đồ Đông Xuyên</h1>
-        <p>Khám phá địa điểm văn hóa, thiên nhiên, ẩm thực và những cuộc gặp gỡ cộng đồng.</p>
+          <details open={hasActiveFilters}>
+            <summary>Tìm kiếm và lọc địa điểm</summary>
         <form action="/map" method="get" className="map-search">
           <input name="q" maxLength={80} defaultValue={query} placeholder="Tìm địa điểm, khu vực…" aria-label="Tìm địa điểm" />
           <select name="category" defaultValue={selectedCategory} aria-label="Lọc theo danh mục">
@@ -142,6 +142,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
             Chưa có quốc gia nào có địa điểm đã xuất bản.
           </p>
         )}
+          </details>
         {placesError && (
           <p role="alert" className="dx-status-banner is-error">
             Không thể tải danh sách địa điểm lúc này. Vui lòng thử lại sau.
@@ -149,13 +150,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
         )}
       </section>
       <section className="map-section">
-        <div className="section-heading">
-          <div>
-            <h2>Địa điểm khám phá</h2>
-            <p>{places.length} địa điểm {hasActiveFilters ? 'khớp bộ lọc hiện tại' : 'đang được xuất bản'}.</p>
-          </div>
-        </div>
-        <MapExplorer places={places} hasActiveFilters={hasActiveFilters} />
+        <MapExplorer places={places} hasActiveFilters={hasActiveFilters} unavailable={placesError} />
       </section>
       {userId && (
         <section className="panel map-checkin-history" id="lich-su-checkin">

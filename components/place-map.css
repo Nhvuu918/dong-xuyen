@@ -1,0 +1,19 @@
+.dx-workspace .map-canvas-panel { height:auto; min-height:0 }
+.atlas { position:relative; isolation:isolate }
+.atlas .atlas-view { width:100%; height:clamp(400px,55dvh,560px); background:#cce6ef; font:500 .85rem var(--font-body) }
+.atlas .atlas-land { fill:#f3f2df; stroke:#93ada3 }
+.atlas .atlas-pin { fill:var(--seal); stroke:var(--surface) }
+.atlas .atlas-label { color:#354b40; text-shadow:0 0 3px white,0 0 4px white; white-space:nowrap; font-size:12px; line-height:1 }
+.atlas .atlas-label::before { content:""; display:inline-block; width:6px; height:6px; margin:-3px 4px 3px -3px; border-radius:50%; background:currentColor }
+[data-theme=dark] .atlas .atlas-view { background:#1c3548 }
+[data-theme=dark] .atlas .atlas-land { fill:#375449; stroke:#799788 }
+[data-theme=dark] .atlas .atlas-label { color:#fcf7de; text-shadow:0 0 4px #101d23 }
+.atlas > :is([role=status],[role=alert]) { position:absolute; inset:0; z-index:1100; margin:0; display:grid; place-content:center; text-align:center; padding:16px; background:var(--surface-soft) }
+.atlas .leaflet-control-zoom a { height:44px; width:44px; line-height:44px; color:#243f3a }
+.atlas .leaflet-popup-content { overflow-wrap:anywhere; font:400 .9rem/1.55 var(--font-body) }
+.atlas .leaflet-control-attribution { font-size:12px }
+.dx-workspace .map-hero { padding-block:16px; margin-bottom:16px }
+.dx-workspace .map-hero h1 { margin-block:0 10px }
+.dx-workspace .map-hero details summary { cursor:pointer; font-weight:600; color:var(--primary) }
+.dx-workspace .map-section { margin-top:12px }
+.map-canvas-panel .atlas-note { display:block; padding:8px 14px; line-height:1.5 }
