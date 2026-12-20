@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react';
 import type { KeyboardEvent } from 'react';
+import { GOMOKU_SIZE, applyGomokuMove, createGomokuBoard, chooseGomokuComputerMove, getGomokuWinner, getGomokuWinningCells } from '../lib/gomoku-engine';
 import { useRouter } from 'next/navigation';
 import { loadGomokuRoom, createGomokuRoom, joinGomokuRoom, submitGomokuMove } from '../app/games/gomoku-actions';
 
@@ -14,8 +15,6 @@ type OpenRoom = { id: string; room_code: string; created_at: string };
 type GomokuHistory = { id: string; status: string; winner: string | null; outcome?: 'win' | 'loss' | 'draw' | null; created_at: string; finished_at: string | null };
 type Quest = { quest_key: string; title: string; description: string; period: 'daily' | 'weekly'; target: number; current_progress: number; completed_at: string | null; reward_xp: number; reward_coins: number };
 type Achievement = { achievement_key: string; title: string; description: string; target: number; reward_xp: number; reward_coins: number; unlocked_at: string | null };
-
-import { GOMOKU_SIZE, applyGomokuMove, createGomokuBoard, chooseGomokuComputerMove, getGomokuWinner, getGomokuWinningCells } from '../lib/gomoku-engine';
 
 function practice(versusAI = true) {
   return { board: createGomokuBoard(), turn: 'X' as 'X' | 'O', last: -1, moves: 0, versusAI };
@@ -61,7 +60,7 @@ export default function GomokuCenter({ enabled, userId, openRooms, history, ques
   const [connectionState, setConnectionState] = useState<ConnectionState>('connected');
   const [copied, setCopied] = useState(false);
   const [largeBoard, setLargeBoard] = useState(false);
-  const [focusedCell, setFocusedCell] = useState(112);
+  const [focusedCell, setFocusedCell] = useState(Math.floor(GOMOKU_SIZE ** 2 / 2));
   const [local, setLocal] = useState(() => practice());
   const winner = getGomokuWinner(local.board, local.last < 0 ? undefined : local.last);
   const computerTurn = !room && !winner && local.versusAI && local.turn === 'O';
@@ -136,7 +135,7 @@ export default function GomokuCenter({ enabled, userId, openRooms, history, ques
     startTransition(async () => {
       try {
         const result = await createGomokuRoom(visibility);
-        if (!result.ok) { setNotice('Không thể tạo phòng. Hãy thử lại sau.'); return; }
+        if (!result.ok) { setNotice(result.error === 'auth' ? 'Phiên đã hết hạn. Hãy đăng nhập lại.' : 'Chưa xác nhận được phòng. Hãy kiểm tra lịch sử trước khi thử lại.'); return; }
         setRoom(result.room as Room);
         setFocusedCell(Math.floor((GOMOKU_SIZE * GOMOKU_SIZE) / 2));
         router.refresh();
@@ -158,7 +157,7 @@ export default function GomokuCenter({ enabled, userId, openRooms, history, ques
     startTransition(async () => {
       try {
         const result = await joinGomokuRoom(roomCode);
-        if (!result.ok) { setNotice(result.error === 'invalid_code' ? 'Mã phòng phải gồm 12 ký tự A–F hoặc 0–9.' : 'Không thể tham gia. Phòng có thể đã đầy, hết hạn hoặc không khả dụng.'); return; }
+        if (!result.ok) { setNotice(result.error === 'auth' ? 'Phiên đã hết hạn. Hãy đăng nhập lại.' : result.error === 'invalid_code' ? 'Mã phòng phải gồm 12 ký tự A–F hoặc 0–9.' : 'Không thể tham gia. Phòng có thể đã đầy, hết hạn hoặc không khả dụng.'); return; }
         setRoom(result.room as Room); setCode('');
         setFocusedCell(Math.floor((GOMOKU_SIZE * GOMOKU_SIZE) / 2));
         router.refresh();
@@ -222,7 +221,7 @@ export default function GomokuCenter({ enabled, userId, openRooms, history, ques
   }
 
   function move(cell: number) {
-    if (!room || room.status !== 'active' || room.current_turn !== (room.player_x === userId ? 'X' : 'O') || room.board[cell] !== null || pending || submittingRef.current) return;
+    if (!room || room.status !== 'active' || room.current_turn !== mySide || room.board[cell] !== null || pending || submittingRef.current) return;
     submittingRef.current = true;
     startTransition(async () => {
       try {
@@ -294,7 +293,7 @@ export default function GomokuCenter({ enabled, userId, openRooms, history, ques
     }
   }
 
-  const mySide = room ? (room.player_x === userId ? 'X' : 'O') : null;
+  const mySide = room && userId ? (room.player_x === userId ? 'X' : room.player_o === userId ? 'O' : null) : null;
   const turnText = !room
     ? 'Tạo phòng hoặc nhập mã mời để bắt đầu.'
     : room.status === 'waiting'
@@ -327,7 +326,7 @@ export default function GomokuCenter({ enabled, userId, openRooms, history, ques
 
   const lastMoveCell = room ? room.moves?.at(-1)?.cell : local.last;
   const board = room?.board ?? local.board;
-  const winningCells = room?.winner || (!room && winner) ? getGomokuWinningCells(board) : new Set<number>();
+  const winningCells = (room ? room.winner : winner) ? getGomokuWinningCells(board) : new Set<number>();
   const message = winner === 'draw' ? 'Ván đấu hòa' : winner ? winner + ' thắng!' :
     computerTurn ? 'Máy đang nghĩ…' : 'Lượt ' + local.turn;
 

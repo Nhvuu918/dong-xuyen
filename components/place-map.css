@@ -17,3 +17,8 @@
 .dx-workspace .map-hero details summary { cursor:pointer; font-weight:600; color:var(--primary) }
 .dx-workspace .map-section { margin-top:12px }
 .map-canvas-panel .atlas-note { display:block; padding:8px 14px; line-height:1.5 }
+.dx-workspace .map-canvas-panel .map-selected-card {
+  position:static; margin:10px; flex-wrap:wrap; overflow-wrap:anywhere;
+}
+.dx-workspace .map-selected-card > div { flex-basis:150px }
+.dx-workspace .map-place-panel .map-place-row { margin:0 }

@@ -1,3 +1,11 @@
+# Iteration 62M · POST-RELEASE CANDIDATE · 3.0.0-alpha.63 · 051
+
+Codex làm việc trên `engineering/62m-product-completion`, nối tiếp [#14](https://github.com/Nhvuu918/dong-xuyen/pull/14) tại `9d30d80`. [#12](https://github.com/Nhvuu918/dong-xuyen/pull/12) đã vào `integration/62` tại `6d74757`. [#13](https://github.com/Nhvuu918/dong-xuyen/pull/13) vẫn riêng. Anti giữ RC #11, staging và quyền quyết định tích hợp.
+
+- `/games` mở Caro 15×15 cho khách, vẫn có XO 3×3 và Ghép cặp. Sudoku lưu một ván cục bộ, phân cấp theo 44/35/27 ô cho sẵn. Hai chế độ luyện tập mới không ghi Coin hoặc XP.
+- `/account` chỉnh ảnh trước khi tải. Lưu hồ sơ sau khi máy chủ xác nhận. `/map` hiển thị nền Natural Earth độc lập với RPC. Đây là bản đồ tổng quan, mức thu phóng 2–8. Đường phố xem qua liên kết OpenStreetMap ở từng địa điểm. Không tải tile hàng loạt hoặc yêu cầu vị trí.
+- Dùng font OFL có sẵn và giữ lựa chọn của người đọc. Chromium phát hiện lệch ô 16 px do margin chung của nút. Kiểm tra hình học và thao tác nằm trong `scripts/browser-local.mjs`. Xem bằng chứng theo SHA trong PR 62M và [bàn giao](CODEX_TAKEOVER_HANDOFF.md).
+
 # Iteration 62K · Kiểm chứng release · 3.0.0-alpha.63 · 051
 
 **Release BLOCKED.** Anti giữ [RC #11](https://github.com/Nhvuu918/dong-xuyen/pull/11), staging và main. Codex phụ trách kiểm chứng kỹ thuật trên `integration/62k-release-evidence`. [Bàn giao](CODEX_TAKEOVER_HANDOFF.md) hướng dẫn đọc SHA, PR, CI và blockers hiện tại bằng `npm run --silent release:readiness -- --live`. Trường `integration_commit` là commit nền khi tách nhánh. Dùng đầu nhánh GitHub để xác định ứng viên đang xét.

@@ -1,4 +1,5 @@
 import './play.css';
+import { authFetch } from '../../lib/session-access';
 import { authClient } from '../../lib/auth';
 import GameCenter from '../../components/game-center';
 import SudokuCenter from '../../components/sudoku-center';
@@ -24,13 +25,14 @@ export default async function GamesPage() {
   let achievements: Array<{ achievement_key: string; title: string; description: string; target: number; reward_xp: number; reward_coins: number; unlocked_at: string | null }> = [];
   let gomokuEnabled = false;
   try {
-    const client = await authClient();
-    const listedGames = await client.rpc('dx_game_catalog_list');
+    const client = await authClient(false, authFetch(AbortSignal.timeout(10000)));
+    const [listedGames, { data: { user } }] = await Promise.all([
+      client.rpc('dx_game_catalog_list'), client.auth.getUser(),
+    ]);
     if (!listedGames.error && Array.isArray(listedGames.data)) catalog = listedGames.data as typeof catalog;
     else catalog = [];
     const gomokuConfig = catalog.find((game) => game.game_key === 'gomoku');
     gomokuEnabled = gomokuConfig?.multiplayer_enabled === true;
-    const { data: { user } } = await client.auth.getUser();
     if (user?.email_confirmed_at) {
       const session = await client.rpc('dx_session_active');
       if (!session.error && session.data === true) {

@@ -1,22 +1,23 @@
 'use server';
 import { gameMoveError } from '../../lib/game-move-error';
 
+import { authFetch, sessionAccess } from '../../lib/session-access';
 import { authClient } from '../../lib/auth';
 import { isCommunityUuid } from '../../lib/community-security';
 
 async function activeGomokuClient() {
-  const client = await authClient(true);
-  const { data: { user }, error } = await client.auth.getUser();
-  if (error || !user?.email_confirmed_at) return null;
-  const session = await client.rpc('dx_session_active');
-  if (session.error || session.data !== true) return null;
-  return { client, user };
+  const deadline = AbortSignal.timeout(12000);
+  const client = await authClient(true, authFetch(deadline));
+  const access = await sessionAccess(client, () => false, deadline);
+  if (access === 'unavailable') return { ok:false as const, error:'unavailable' as const };
+  if (access !== 'active') return { ok:false as const, error:'auth' as const };
+  return { ok:true as const, client };
 }
 
 export async function createGomokuRoom(visibility: 'private' | 'public' = 'private') {
   if (!['private', 'public'].includes(visibility)) return { ok: false as const, error: 'invalid' };
   const active = await activeGomokuClient();
-  if (!active) return { ok: false as const, error: 'auth' };
+  if (!active.ok) return active;
   const { data, error } = await active.client.rpc('dx_gomoku_create_room', { p_visibility: visibility });
   if (error || !isCommunityUuid(data)) return { ok: false as const, error: 'create_failed' };
   const room = await active.client.rpc('dx_gomoku_room_get', { p_room_id: data });
@@ -29,7 +30,7 @@ export async function joinGomokuRoom(roomCode: string) {
   const normalized = roomCode.trim().toUpperCase();
   if (!/^[A-F0-9]{12}$/.test(normalized)) return { ok: false as const, error: 'invalid_code' };
   const active = await activeGomokuClient();
-  if (!active) return { ok: false as const, error: 'auth' };
+  if (!active.ok) return active;
   const joined = await active.client.rpc('dx_gomoku_join_by_code', { p_room_code: normalized });
   if (joined.error || !isCommunityUuid(joined.data)) return { ok: false as const, error: 'join_failed' };
   const room = await active.client.rpc('dx_gomoku_room_get', { p_room_id: joined.data });
@@ -40,7 +41,7 @@ export async function joinGomokuRoom(roomCode: string) {
 export async function loadGomokuRoom(roomId: string) {
   if (!isCommunityUuid(roomId)) return { ok: false as const, error: 'invalid_room' };
   const active = await activeGomokuClient();
-  if (!active) return { ok: false as const, error: 'auth' };
+  if (!active.ok) return active;
   const { data, error } = await active.client.rpc('dx_gomoku_room_get', { p_room_id: roomId });
   if (error || !data) return { ok: false as const, error: 'load_failed' };
   return { ok: true as const, room: data };
@@ -51,7 +52,7 @@ export async function submitGomokuMove(roomId: string, cell: number, version: nu
     return { ok: false as const, error: 'invalid_move' };
   }
   const active = await activeGomokuClient();
-  if (!active) return { ok: false as const, error: 'auth' };
+  if (!active.ok) return active;
   const { data, error } = await active.client.rpc('dx_gomoku_play_move', {
     p_room_id: roomId, p_cell: cell, p_expected_version: version,
   });

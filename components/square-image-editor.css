@@ -17,3 +17,4 @@ html:has(.square-editor[open]) { overflow:hidden }
 .square-editor .crop-samples canvas { border-radius:50% }
 .square-editor h2,.square-editor p { margin:4px auto; text-align:center }
 .square-editor p { font-size:.84rem }
+.square-editor .crop-controls button { margin:0 }

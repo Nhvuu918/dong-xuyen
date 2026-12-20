@@ -1,16 +1,16 @@
 {
   "product": "ĐÔNG XUYÊN • 东川",
   "engineering_iteration": 62,
-  "checkpoint": "62K-release-evidence",
+  "checkpoint": "62M-product-completion",
   "runtime_version": "3.0.0-alpha.63",
   "migration_level": 51,
-  "integration_commit": "47213455268f933b1ae2e17eb7abbecc6d50895b",
+  "integration_commit": "6d747578c2943dd90a83f78490e98d310d090958",
   "tested_backend_commit": "2b34f471e1cbf91ed47d03bbb737bf576a3fd702",
-  "scope": "Bind release readiness to current GitHub refs, complete workflow attempts and the deployed HTTPS build.",
+  "scope": "Post-release candidate for Caro, avatar editing, typography, a self-hosted map and Sudoku. Stacked on PR #14.",
   "handoff": {
-    "branch": "integration/62k-release-evidence",
-    "title": "62K — Verify current RC, workflow and deployed build evidence",
-    "prerequisite": 10,
+    "branch": "engineering/62m-product-completion",
+    "title": "62M — Caro, avatar, typography, map and Sudoku",
+    "prerequisite": 14,
     "owner": "Codex",
     "rc_owner": "Anti"
   },
@@ -22,14 +22,14 @@
   "staging": "STAGING_READINESS_62G.md",
   "hosted_staging_status": "BLOCKED",
   "counts": {
-    "files_excluding_checksum": 580,
+    "files_excluding_checksum": 593,
     "migrations": 51,
     "sql_acceptance_files": 32,
-    "node_tests_source_verified": 337,
-    "node_tests_total": 344,
+    "node_tests_source_verified": 346,
+    "node_tests_total": 353,
     "rollbacks": 45
   },
-  "source_base_commit": "4d0f76975a2ae4f1e022e1ccdea0eb571a663b26",
+  "source_base_commit": "9d30d80006d5bc85061ca07f8fae74e83adb9e40",
   "hosted_rollback_status": "PASS",
   "hosted_rollback_evidence_commit": "eed881671f378f8f3caab21bdac890d0499a111a"
 }

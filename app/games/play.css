@@ -60,3 +60,14 @@
 .sudoku-actions { grid-template-columns:1fr 1fr; gap:8px }
 .dx-workspace .sudoku-actions button { padding:6px; min-height:44px }
 @media(max-width:970px) { .sudoku-area .play-tools { order:2 } }
+
+/* Cancel the shared form submit margin on board cells, including the last row. */
+.dx-workspace :is(.play-area,.play-tools,.board-title) button { margin:0 }
+.dx-workspace .gomoku-board button.gomoku-cell { font-size:6cqw }
+.dx-workspace .gomoku-board button.gomoku-o { font-size:7cqw; color:var(--seal) }
+.dx-workspace .gomoku-board.is-large button.gomoku-o { font-size:38px }
+.dx-workspace .gomoku-board button.gomoku-cell { overflow:hidden }
+.dx-workspace .gomoku-board-scroll:not(:has(.is-large)) { max-height:none }
+@media(max-width:700px) {
+  .dx-workspace :is(.sudoku,.gomoku-section,#xo-board,#leaderboard) { scroll-margin-top:122px }
+}

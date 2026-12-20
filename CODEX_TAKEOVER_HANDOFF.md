@@ -1,3 +1,9 @@
+# Bàn giao 62M · Hậu release
+
+1. Codex giữ Draft 62M trên nhánh của #14. Sau khi Anti kết thúc Release 62 và #14 đã tích hợp, kiểm tra lại cả hai đầu nhánh, đối chiếu phần thay đổi của #14 nếu squash, chuyển đích PR theo chính sách mới rồi xác minh lại CI. Không gộp vào RC #11. Các bước 62K bên dưới chỉ áp dụng cho luồng release cũ.
+2. Xem hai job `application-acceptance` và `database-migrations` trong PR 62M. Bài thử avatar trên Supabase dùng một lần chặn phản hồi upload để kiểm tra lỗi và khóa lưu. Luồng lưu thành công cục bộ dùng API Next, Sharp và Server Action thật với dịch vụ Supabase mô phỏng. Khi có môi trường hậu release được duyệt, xác nhận lưu vào Storage thật và popup của địa điểm đã xuất bản.
+3. Nền bản đồ do ứng dụng tự phục vụ từ `public/geography`. Nguồn và giấy phép ở NOTICE.txt. Dữ liệu 1:50 triệu chỉ phù hợp cho xem tổng quan. Không suy ra trạng thái staging, SMTP hay Production từ kết quả 62M.
+
 # Bàn giao 62K · Codex và Anti
 
 1. Chạy `git fetch origin` rồi dùng worktree sạch của `origin/integration/62`. Từ checkout tin cậy có Git đầy đủ, gh đã xác thực và curl, chạy `npm run --silent release:readiness -- --live`. Đọc JSON trên stdout. Mã 1 báo lỗi nguồn, mã 2 báo thiếu bằng chứng và mã 0 yêu cầu đủ cả điều kiện ghi trong manifest và bằng chứng trực tiếp. Không có `--live`, lệnh chỉ kiểm tra nguồn và luôn chặn kết luận READY. Lệnh chỉ đọc, không cấp quyền triển khai.

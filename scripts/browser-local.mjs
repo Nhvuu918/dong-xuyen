@@ -3,6 +3,60 @@ import assert from 'node:assert/strict';
 
 // Run against the local production build without Supabase configuration.
 const gated = new Set(['/community', '/account', '/notifications', '/notifications/settings']);
+async function checkGames(page) {
+  const board = page.locator('#gomoku-board');
+  const pieces = board.locator('.gomoku-cell');
+  const byName = (section, name) => section.getByRole('button', { name, exact: true });
+  assert.equal(await pieces.count(), 225);
+  await byName(board, 'Hai người').click();
+  await page.waitForSelector('#gomoku-board button[aria-pressed=true]:disabled');
+  for (const i of [78, 95, 79, 96, 80, 97, 81, 98, 82]) await pieces.nth(i).click();
+  await board.getByText(/X thắng/).waitFor();
+  assert.equal(await board.locator('.is-winning-cell').count(), 5);
+  assert.equal(await board.locator('[aria-disabled=true].gomoku-cell').count(), 225);
+  assert.ok(await board.locator('.gomoku-board').evaluate(el =>
+    el.lastElementChild.getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom + 1));
+  await byName(board, 'Chơi lại').click();
+  await byName(board, 'Đấu với máy').click();
+  await pieces.nth(112).click();
+  await board.locator('.gomoku-o').waitFor();
+  assert.equal(await board.locator('.is-last-move.gomoku-o').count(), 1);
+  const sudoku = page.locator('#sudoku-board');
+  await byName(sudoku, 'Bắt đầu').click();
+  const editable = sudoku.locator('[role=gridcell][aria-readonly=false]');
+  assert.equal(await editable.count(), 37);
+  await editable.first().click();
+  await byName(sudoku, 'Ghi chú').click();
+  await byName(sudoku, '3').click();
+  await byName(sudoku, '5').click();
+  await byName(sudoku, 'Hoàn tác').click();
+  assert.equal(await sudoku.locator('.pencil').textContent(), '3');
+  await byName(sudoku, 'Ghi chú').click();
+  await editable.nth(1).press('4');
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('dx.sudoku.v1'))?.values.filter(Boolean).length === 45);
+  await page.reload({ waitUntil: 'load' });
+  await byName(sudoku, 'Tiếp tục').click();
+  assert.equal(await editable.nth(1).textContent(), '4');
+  assert.equal(await sudoku.locator('.pencil').textContent(), '3');
+  const box = await editable.first().boundingBox();
+  assert.ok(Math.abs(box.height - box.width) < 1);
+  console.log('PASS Caro win, restart, AI, Sudoku keyboard, notes, undo, restore');
+}
+
+async function checkMap(page) {
+  const atlas = page.locator('.atlas');
+  await atlas.locator('.atlas-land').first().waitFor({ state: 'attached' });
+  const visible = await atlas.locator('.atlas-land').evaluateAll(paths =>
+    paths.filter(path => path.getBoundingClientRect().width > 30).length);
+  assert.ok(visible > 1, 'real projected polygons must render even without published places');
+  assert.equal(await atlas.locator('.atlas-pin').count(), 0);
+  const label = atlas.locator('.atlas-label').nth(1);
+  const before = await label.evaluate(el => el.getBoundingClientRect().x);
+  await atlas.locator('.leaflet-control-zoom-in').click();
+  await page.waitForFunction(x => Math.abs(document.querySelectorAll('.atlas-label')[1].getBoundingClientRect().x - x) > 5, before);
+  console.log('PASS local basemap geometry and zoom without Auth');
+}
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium' });
 try {
   for (const width of [390, 1440]) {
@@ -22,6 +76,8 @@ try {
         assert.match(response.headers()['content-type'], /^text\/plain/);
         assert.match(await response.text(), /^Dịch vụ tài khoản tạm thời chưa sẵn sàng\. Vui lòng thử lại sau\.$/);
       }
+      if (route === '/games') await checkGames(page);
+      if (route === '/map') await checkMap(page);
       if (route === '/') {
         await page.screenshot({ path: '/tmp/dx-home' + width + '.png' });
         await page.getByRole('button', { name: 'Diện mạo' }).click();

@@ -1,3 +1,4 @@
+import { authFetch } from '../../lib/session-access';
 import { authClient } from '../../lib/auth';
 import { MAP_CATEGORIES } from '../../lib/map-security';
 import { SubNav } from '../../components/sub-nav';
@@ -49,7 +50,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
   let checkins: CheckinRow[] = [];
   let userId: string | null = null;
   try {
-    const client = await authClient();
+    const client = await authClient(false, authFetch(AbortSignal.timeout(10000)));
     const [p, c, e, a] = await Promise.all([
       client.rpc('dx_map_places_list', {
         p_query: query || null,

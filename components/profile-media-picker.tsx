@@ -69,7 +69,10 @@ export default function ProfileMediaPicker({
       if (!response.ok) {
         const payload = (await response.json().catch(() => ({}))) as { error?: string };
         const codes: Record<number,string> = { 401:'unauthorized', 403:'forbidden', 429:'upload_rate_limited' };
-        setStatus(response.status === 503 ? 'Dịch vụ ảnh tạm gián đoạn. Hãy thử lại sau.' : uploadFeedback(codes[response.status] ?? payload?.error));
+        const message = response.status === 503 ? 'Dịch vụ ảnh tạm gián đoạn. Hãy thử lại sau.' : uploadFeedback(codes[response.status] ?? payload?.error);
+        const requestId = response.headers.get('x-request-id');
+        setStatus(response.status >= 500 && requestId && /^[0-9a-f-]{36}$/i.test(requestId)
+          ? message + ' Mã yêu cầu ' + requestId : message);
         return;
       }
       const uploaded = profileUploadResult(await response.json().catch(() => null), userId);
