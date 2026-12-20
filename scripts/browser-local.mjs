@@ -76,6 +76,13 @@ try {
         assert.match(response.headers()['content-type'], /^text\/plain/);
         assert.match(await response.text(), /^Dịch vụ tài khoản tạm thời chưa sẵn sàng\. Vui lòng thử lại sau\.$/);
       }
+      if (route === '/login') {
+        const brand = await page.evaluate(async () => {
+          await document.fonts.ready;
+          return performance.getEntriesByType('resource').filter(r => r.name.endsWith('/dx-han.woff2')).length;
+        });
+        assert.equal(brand, 1, 'load one small local brand subset for the login heading');
+      }
       if (route === '/games') await checkGames(page);
       if (route === '/map') await checkMap(page);
       if (route === '/') {

@@ -22,3 +22,6 @@
 }
 .dx-workspace .map-selected-card > div { flex-basis:150px }
 .dx-workspace .map-place-panel .map-place-row { margin:0 }
+.map-explorer.overview-only { grid-template-columns:minmax(0,1fr) }
+.overview-only .map-place-list > div { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px; padding-inline:6px }
+.overview-only .map-place-list :is(p,button) { margin:0 }

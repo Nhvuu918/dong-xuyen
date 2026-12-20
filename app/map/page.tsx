@@ -111,47 +111,43 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
           <h1>Bản đồ Đông Xuyên</h1>
           <details open={hasActiveFilters}>
             <summary>Tìm kiếm và lọc địa điểm</summary>
-        <form action="/map" method="get" className="map-search">
-          <input name="q" maxLength={80} defaultValue={query} placeholder="Tìm địa điểm, khu vực…" aria-label="Tìm địa điểm" />
-          <select name="category" defaultValue={selectedCategory} aria-label="Lọc theo danh mục">
-            <option value="all">Tất cả danh mục</option>
-            {MAP_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>{categoryNames[cat] ?? cat}</option>
-            ))}
-          </select>
-          <select name="country" defaultValue={countryCode ?? ''} aria-label="Lọc theo quốc gia">
-            <option value="">Tất cả quốc gia</option>
-            {countryCode && !hasSelectedCountry && (
-              <option value={countryCode}>{countryCode}</option>
+            <form action="/map" method="get" className="map-search">
+              <input name="q" maxLength={80} defaultValue={query} placeholder="Tìm địa điểm, khu vực…" aria-label="Tìm địa điểm" />
+              <select name="category" defaultValue={selectedCategory} aria-label="Lọc theo danh mục">
+                <option value="all">Tất cả danh mục</option>
+                {MAP_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>{categoryNames[cat] ?? cat}</option>
+                ))}
+              </select>
+              <select name="country" defaultValue={countryCode ?? ''} aria-label="Lọc theo quốc gia">
+                <option value="">Tất cả quốc gia</option>
+                {countryCode && !hasSelectedCountry && (
+                  <option value={countryCode}>{countryCode}</option>
+                )}
+                {countryOptions.map((item) => (
+                  <option key={item.country_code} value={item.country_code}>
+                    {item.country_name} ({item.country_code})
+                  </option>
+                ))}
+              </select>
+              <button type="submit">Tìm kiếm</button>
+              {hasActiveFilters && <a className="button-link button-subtle" href="/map">Xóa bộ lọc</a>}
+            </form>
+            {countriesError && (
+              <p role="status" className="muted map-filter-hint">
+                Chưa tải được danh sách quốc gia. Bạn vẫn có thể lọc theo từ khóa hoặc danh mục.
+              </p>
             )}
-            {countryOptions.map((item) => (
-              <option key={item.country_code} value={item.country_code}>
-                {item.country_name} ({item.country_code})
-              </option>
-            ))}
-          </select>
-          <button type="submit">Tìm kiếm</button>
-          {hasActiveFilters && <a className="button-link button-subtle" href="/map">Xóa bộ lọc</a>}
-        </form>
-        {countriesError && (
-          <p role="status" className="muted map-filter-hint">
-            Chưa tải được danh sách quốc gia. Bạn vẫn có thể lọc theo từ khóa hoặc danh mục.
-          </p>
-        )}
-        {!countriesError && countryOptions.length === 0 && (
-          <p role="status" className="muted map-filter-hint">
-            Chưa có quốc gia nào có địa điểm đã xuất bản.
-          </p>
-        )}
+            {!countriesError && countryOptions.length === 0 && (
+              <p role="status" className="muted map-filter-hint">
+                Chưa có quốc gia nào có địa điểm đã xuất bản.
+              </p>
+            )}
           </details>
-        {placesError && (
-          <p role="alert" className="dx-status-banner is-error">
-            Không thể tải danh sách địa điểm lúc này. Vui lòng thử lại sau.
-          </p>
-        )}
       </section>
       <section className="map-section">
-        <MapExplorer places={places} hasActiveFilters={hasActiveFilters} unavailable={placesError} />
+        <MapExplorer places={places} hasActiveFilters={hasActiveFilters}
+          errorMessage={placesError ? 'Không thể tải danh sách địa điểm lúc này.' : undefined} />
       </section>
       {userId && (
         <section className="panel map-checkin-history" id="lich-su-checkin">

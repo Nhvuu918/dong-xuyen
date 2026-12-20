@@ -3,7 +3,7 @@
   --space-0:0px; --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px; --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px; --space-16:64px;
   --radius-sm:10px; --radius:12px; --radius-lg:18px; --radius-xl:26px;
   --motion:160ms;
-  --font-han:'Noto Serif SC',serif;
+  --font-han:'DX Han','Noto Serif SC',serif;
   --font-body:'Be Vietnam Pro',system-ui,sans-serif;
   --font-display:'Noto Serif',Georgia,serif;
   --gutter:16px; --section-gap:32px; --sidebar:240px; --content-max:1200px; --control-min:44px;

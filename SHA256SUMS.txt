@@ -31,7 +31,7 @@ c0bca25aabd9cbc8ece0df1475c5ee62c874d48a5cc2bbc2bcd2f05192d4cab7  ./MIGRATION_OR
 ffebfbf38698771dc8bcdbccf439c067bbd52cb92745a011036d000b22c9b073  ./QA_ITERATION_61C.md
 f2ef71162c6ad12c2e45b72b243d48fdb320d8c597c3110a8deb82cf391959f6  ./QA_ITERATION_62A.md
 fd8c32d17645ed36665690d25bacad1c3dc964f6f594299cf8723b4641419a89  ./README.md
-0501f850489bef428638bce85a27426dd78ce4e4abfc23da41bbad1e1d585b6a  ./RELEASE_MANIFEST.json
+4a8063954939fe8a51d0d82934ed0304b717bf7dac826e7601c42cf7a82d3cb2  ./RELEASE_MANIFEST.json
 bd666c0bf4d53479842ffd1804662326fafe2f698e4869f8ab4cc8466ef24754  ./RELEASE_NOTES.md
 30aa97f3f35f46185b64ed8faa012f4478da0d97457f0ccfffec00468a7b7465  ./STAGING_62A.md
 482ea1ba1653d5d2c6a1e34d4cbea07bcde5a76987fb7bc7e89ec4265ee645a0  ./STAGING_READINESS_62C.md
@@ -54,7 +54,7 @@ fb571663ced42aa9aaf57ed083708beb373a52ac91d9a4d611c3db288ada87cd  ./app/communit
 6566ab1a76911316bd9df7c9d3f52dfbb619428e331b3338f6d512a80fd698dd  ./app/community/loading.tsx
 a2f778e7d337e000c524c386c408df7965a316dbc66207a3286673e7f1dc4526  ./app/community/page.tsx
 31c634f2a7b4502fc033042d870912976fdd30b5047fd8579168bbb31a0e3e4a  ./app/error.tsx
-d5560ed8c924b94c39fc50fafa8f447be7c5f6722240298808595286000f67aa  ./app/fonts.css
+45a40b33235206b941a32dd2e2a498cabd1712c18e68aadc33c0b1beee3fb899  ./app/fonts.css
 b3b60eacab32a4db9617bc47119395171303ae32876c2ab9d8c6df14c7da75d6  ./app/forgot-password/actions.ts
 383ef9a8ea3bbaedd41243b48fd2b1dd6de45c72b12cb7e26a55dce4733ff5db  ./app/forgot-password/page.tsx
 7d53c0f21fc706e26aef184a8249a999508eb75bac1d9ebf2f37fb1911dc8005  ./app/frontend-brand.css
@@ -79,7 +79,7 @@ fea1dfa9292b727f823463bc054b630573ca9a65a88294d5b967671a37bec7d4  ./app/login/ac
 e86ddc7a755d37ec9acab96c2d1fe2a7ad4903ae91f1d22c425e473877223975  ./app/map/[slug]/page.tsx
 1a3776f183e4c9641eadb0d551a9a672f715791ffcd5bbdcefa600224c8b0e5a  ./app/map/actions.ts
 25bf6dfb6f79a0dbb904de060415785c8bd931cddee53a2fa1e47bb92d3398d0  ./app/map/loading.tsx
-0dde91a67c1ba7426503d91eb8606c2a2c4041f9bd7619e0e7c40829fd529fc6  ./app/map/page.tsx
+9c9cfdc6521e0116675f887b167ed25bc77a1e0d75833369265ef85d2831cc88  ./app/map/page.tsx
 3ea11da3952db887f6d5bf74b1dd2ea0bcbc3955dfd85433b4742083fc426106  ./app/members/[id]/page.tsx
 47da9928460ec346f1cbc6f692cbb9b8368008237807b0b556705e9dcaf447d5  ./app/members/actions.ts
 cd543e57bbd194064ae7ca770b3185fe6c27a45e4b4873dddd3f1a23a9094fb2  ./app/not-found.tsx
@@ -112,7 +112,7 @@ dd64a839d524598c643f73327c402dcd7b55961560886631d2a1ddf49e08004c  ./app/studio/n
 5f4854e8b88a33c59d721f41fe5d573ac6e2d1c6eb1573dfec2bd7a869049b46  ./app/studio/notifications/page.tsx
 be82ce176b3b38f612944279bda17ae869e48c3ecab8b5c42a9c2a565ca1781f  ./app/studio/page.tsx
 8171fa99d463aa4cd9a1e71c447495b0a574de450be3348c94dc01427b9f4968  ./app/studio/store/page.tsx
-6729dd405ff9717cdedea263d2d366f86932a4dc6728b305d568723a6e624eb3  ./app/tokens.css
+f2e8890b87e4d234f1dc557d67f5f1bd00b76b021e124713a627872e8f41ca65  ./app/tokens.css
 bdba017b9d8d721447cc4d9d2aca27b4df5cedecfffe12be6a28f8f9ea0dddcd  ./app/typography.css
 6550e11a5754857bd004eaeb805afdc23303e1440ab83c3fffefe3fe303959fa  ./app/wall.css
 c56e529b8afd33d62000a43712394dc42be48de9a51586090289e7c8ec80fe30  ./archive/iteration-44/QA_ITERATION_43.md
@@ -159,11 +159,11 @@ a5fa1ee25b127d643869d301c343388b7c24796e285c79bf2b6b7cc867fc305b  ./components/c
 4bf46bea43a1ac53b39bb674b97803bb45aa8c687eab746c106dde44c90d3a84  ./components/gomoku-center.tsx
 e47f3789ce90c0eaefa97805969a4da54ff5aab4516a7459eab6d213c45a2227  ./components/map-checkin.tsx
 6abce7c7ef3cabfd80d827410c16e3bbda2053c91281bf65166b785fc272626b  ./components/map-event-rsvp.tsx
-5f8c3fc16b6f38a453a849965604b64c55ad223bbe65b70fc31051baeb3036f6  ./components/map-explorer.tsx
+454290c2551e26e49d4554782bd964f1a3b8c8ed68d84286fe9710d2fa171451  ./components/map-explorer.tsx
 b52467be02cd8c073946ebdfefd3f9b11947d93e4903e9f15d354ee377c41ebc  ./components/memory-art.tsx
 9f05023066367907a6171d2429423ee53ab9e1df2b95233928aa7efb0bf91930  ./components/notification-settings-toggle.tsx
-9f1b4e9190b81300c60e083b372ae409017ce941548515e27cb1cf3c2492f8ae  ./components/place-map.css
-6a0430d70cc941033f398c1009552874e413b8854e0adec74800eed9f857ce58  ./components/place-map.tsx
+c722db8a8679eb9348cc0bd93fd4c6cbf8e93a0d37adc5bd37274a84e69bdbef  ./components/place-map.css
+b038164384118c9d8c4013dae5be3077c60e06148f7e2bdf08ae3246731b180d  ./components/place-map.tsx
 641b1e49bc8ebf2d806134b40ea0c10d4ac9a6a98f305232b5d4e76ae4a1dfa0  ./components/presence-heartbeat.tsx
 39df54ff1f01b3eea23f1dbc2c4b7bcb236f2983e544085292918f3d6426ce09  ./components/profile-cover.tsx
 242143a64b2d6f43adb0e5069b770ca2fbc507339fa8129c8d1975f0ef485d50  ./components/profile-media-picker.tsx
@@ -254,7 +254,7 @@ f2ba40dc55a6d101c2f414a7f42ad5c474583873adb375d107e843a4210a8a4a  ./middleware.t
 72545a68904446bbf0ae6751fb923357ee6469a432566c1b571e3b7cdba39d69  ./package-lock.json
 a0378ce107450d8b9cb97f7a42c948d0f21cbee276173cdc314b289781fa923d  ./package.json
 73096927b7f97c53d7002a540900e559167a27997d3adfe5c26726420ae15949  ./public/east-asian-horizon.svg
-432d77327bc1c30fdc9c1c339993775d69d58b8b8a56e5f8c4e0a085749b8abd  ./public/fonts/LICENSES.txt
+06bdc15fc61ba9574e67b2350382fce346335c89a3a0a9afaece825587f025fd  ./public/fonts/LICENSES.txt
 14950d0af319bbc1f7a26ed08bf1ba7a9e18324111056bb0c81eef0983a931c0  ./public/fonts/be-vietnam-pro-latin-12.woff2
 cf841d2b615f068e77a918114f44c17d51d0b73314fdff81eae95f528387c391  ./public/fonts/be-vietnam-pro-latin-15.woff2
 1e676b71d3b4feaad2cb224e6ee41fb1686360f73ec8a7681ff5c39a0ce86a59  ./public/fonts/be-vietnam-pro-latin-3.woff2
@@ -270,6 +270,7 @@ c2ae124f149371e1b6209cbba234852310caeee3c32990a56ccb93ac1c7edb9a  ./public/fonts
 141f6c45010274d7d3625d0554476ec1161274d9eb09a38135977ea1b2b84895  ./public/fonts/be-vietnam-pro-vietnamese-13.woff2
 b0d9b8aec7f47207ce4065be34286203e0741c8329be6d05986b149f991f84c1  ./public/fonts/be-vietnam-pro-vietnamese-4.woff2
 e83829fe40a88cff1c6ee213801661468bfed922771d1c382b4c1fdc269a5648  ./public/fonts/be-vietnam-pro-vietnamese-7.woff2
+bb30537372b9d5afd12f4444a08599b56c2cb2645ab3584953e56793414ff9b6  ./public/fonts/dx-han.woff2
 b7d69bafd0704aab5f420a560e89d7d1d9794670d298c0f9c643313cc15fbe38  ./public/fonts/inter-latin-3.woff2
 67278d9f80ca49fbd23c1be15a0e541eb8fd4480ef4b48a4594ee48cf181039b  ./public/fonts/inter-latin-ext-2.woff2
 aa031584c23259a29684cd3a10827d44864fbcf3e1d60752e967ae296752a0dc  ./public/fonts/inter-vietnamese-1.woff2
@@ -386,7 +387,7 @@ e8a3140f0919c24915fdf5cc54a2dfde881220297b22e92fb714759d1b68ed33  ./public/geogr
 786000902990abce976921561db7d35edef8a694599c499fc5a77b5bd00a9540  ./scripts/acceptance.mjs
 756cd0f91a845c6f09580eae5312de1706e316ff52e0ef1afd94b42c58772009  ./scripts/browser-e2e-62d.mjs
 0d456928c92ecd9a91784eb91087e624e97ee0d5e06ab4a58958e9f0b2b6703a  ./scripts/browser-e2e-62e.mjs
-88ebbbc61d329c43095b9f52c83f0e254ee63be307a61cea2777b743100a9985  ./scripts/browser-local.mjs
+4eea8dc694d376aa183165a5f3e3ef682ff6344e123919317fd0fd4f12eb8241  ./scripts/browser-local.mjs
 2861baaeeb0822e6f656d0c9db3c4c89d7cf7f97fb356a52be0b2eb37fad3534  ./scripts/browser-memory.mjs
 4001a8192fe03d7b24baad6d74a3398a8bbb54770c409956c5a5952e50c7a052  ./scripts/browser-staging.mjs
 09315522aacdac72263eb8aa08ca413de6cc5747ffadee2d601f741b7fcb2722  ./scripts/check-dependencies.mjs

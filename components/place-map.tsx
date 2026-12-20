@@ -7,7 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import './place-map.css';
 
 type Location = { place_id: string; latitude: number; longitude: number; slug: string; title: string; location_label: string };
-type Props = { places: Location[]; selectedId: string; select: (id: string) => void };
+type Props = { places: Location[]; selection: { id:string }; select: (id: string) => void };
 
 // Geographic labels on the overview only. Only published places get interactive markers.
 const labels = [
@@ -15,7 +15,7 @@ const labels = [
   [17.9757,102.6331,'Viêng Chăn'], [13.7563,100.5018,'Bangkok'], [11.5564,104.9282,'Phnom Penh'],
 ] as const;
 
-export default function PlaceMap({ places, selectedId, select }: Props) {
+export default function PlaceMap({ places, selection, select }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
   const pins = useRef(new Map<string, CircleMarker>());
@@ -98,12 +98,12 @@ export default function PlaceMap({ places, selectedId, select }: Props) {
   }, [places, attempt, select]);
 
   useEffect(() => {
-    const pin = pins.current.get(selectedId);
+    const pin = pins.current.get(selection.id);
     if (pin && state === 'ready') {
       map.current?.setView(pin.getLatLng(), 7, { animate:false });
       pin.openPopup();
     }
-  }, [selectedId, state]);
+  }, [selection, state]);
 
   return <div className="atlas">
     <div className="atlas-view" role="region" aria-label="Bản đồ tương tác" ref={host} />
