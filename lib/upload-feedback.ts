@@ -1,3 +1,19 @@
+import { isOwnedMemberMediaPath } from './runtime-config.ts';
+
+export function profileUploadResult(payload: unknown, userId: string) {
+  if (!payload || typeof payload !== 'object') return null;
+  const { path, publicUrl } = payload as { path?: unknown; publicUrl?: unknown };
+  if (!isOwnedMemberMediaPath(path, userId) || typeof publicUrl !== 'string') return null;
+  try {
+    const url = new URL(publicUrl);
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password ||
+        !url.pathname.endsWith('/dx-member-media/' + path)) return null;
+    return { path, publicUrl };
+  } catch {
+    return null;
+  }
+}
+
 export function uploadFeedback(code: unknown) {
   switch (code) {
     case 'invalid_image':

@@ -8,6 +8,7 @@ import CommunitySync from './community-sync';
 import { AvatarImage } from './avatar-image';
 import { SubmitButton } from './submit-button';
 import { matchesMember, incomingSince } from '../lib/chat-sync';
+import { browserStorage } from '../lib/client-privacy';
 import {
   transferGroupOwner,
   sendMessage,
@@ -20,6 +21,7 @@ import {
 import { papers, safePaper, paperKey, excerpt, type Paper, type ChatMessage as Message } from '../lib/chat-display';
 import {
   claimChatDraftTabIdentity,
+  CHAT_DRAFT_TAB_SESSION_KEY,
   chatDraftKey,
   listChatDrafts,
   readChatDraft,
@@ -168,8 +170,16 @@ export default function CommunityChat({
     setDraftKey('');
     setDraftTabId('');
     setRecoverableDrafts([]);
+    setPendingMessageId('');
+    setReply('');
+    const session = browserStorage('sessionStorage');
+    if (!session) {
+      setDraftStorageError(true);
+      setDraftScope(draftScopeKey);
+      return;
+    }
     void claimChatDraftTabIdentity(
-      sessionStorage,
+      session,
       (name) => new BroadcastChannel(name),
       () => crypto.randomUUID(),
     )
@@ -209,7 +219,7 @@ export default function CommunityChat({
     };
   }, [currentUserId, conversationId, draftScopeKey]);
 
-  const flushDraftSave = useCallback(() => {
+  const flushDraftSave = useCallback((leaving = false) => {
     if (draftTimerRef.current) {
       clearTimeout(draftTimerRef.current);
       draftTimerRef.current = null;
@@ -218,6 +228,8 @@ export default function CommunityChat({
     if (!state.draftReady || !state.draftKey || !state.draftTabId || state.draftStorageError) return;
     const pendingMessageId = state.pendingMessageId;
     try {
+      // Logout clears the tab key. Never recreate private data during teardown.
+      if (sessionStorage.getItem(CHAT_DRAFT_TAB_SESSION_KEY) !== state.draftTabId) return;
       const saved = saveChatDraft(localStorage, state.draftKey, {
         version: 1,
         userId: currentUserId,
@@ -228,10 +240,11 @@ export default function CommunityChat({
         ...(pendingMessageId ? {clientMessageId:pendingMessageId} : {}),
         replyTo: state.reply || null,
       });
+      if (leaving) return;
       if (!saved) setDraftStorageError(true);
       setRecoverableDrafts(listChatDrafts(localStorage, currentUserId, conversationId, state.draftTabId));
     } catch {
-      setDraftStorageError(true);
+      if (!leaving) setDraftStorageError(true);
     }
   }, [currentUserId, conversationId]);
 
@@ -245,18 +258,13 @@ export default function CommunityChat({
       pendingMessageId,
       reply,
     };
-    if (!draftReady || !draftKey || !draftTabId || draftStorageError) return;
     if (draftTimerRef.current) clearTimeout(draftTimerRef.current);
+    draftTimerRef.current = null;
+    if (!draftReady || !draftKey || !draftTabId || draftStorageError) return;
     draftTimerRef.current = setTimeout(() => {
       draftTimerRef.current = null;
       flushDraftSave();
     }, DRAFT_DEBOUNCE_MS);
-    return () => {
-      if (draftTimerRef.current) {
-        clearTimeout(draftTimerRef.current);
-        draftTimerRef.current = null;
-      }
-    };
   }, [
     draft,
     draftReady,
@@ -269,12 +277,16 @@ export default function CommunityChat({
   ]);
 
   useEffect(() => {
-    const onBeforeUnload = () => {
-      flushDraftSave();
+    // App Router navigation unmounts the composer without a beforeunload event.
+    const savePending = () => {
+      if (draftTimerRef.current) flushDraftSave(true);
     };
-    window.addEventListener('beforeunload', onBeforeUnload);
+    window.addEventListener('beforeunload', savePending);
+    window.addEventListener('pagehide', savePending);
     return () => {
-      window.removeEventListener('beforeunload', onBeforeUnload);
+      window.removeEventListener('beforeunload', savePending);
+      window.removeEventListener('pagehide', savePending);
+      savePending();
     };
   }, [flushDraftSave]);
 

@@ -1,9 +1,12 @@
 'use client';
 
-import { uploadFeedback } from '../lib/upload-feedback';
+import { profileUploadResult, uploadFeedback } from '../lib/upload-feedback';
 import { useState } from 'react';
+import { useFormStatus } from 'react-dom';
+import { SubmitButton } from './submit-button';
 
 type Props = {
+  userId: string;
   initialAvatarPath: string | null;
   initialCoverPath: string | null;
   initialAvatarUrl: string | null;
@@ -11,6 +14,7 @@ type Props = {
 };
 
 export default function ProfileMediaPicker({
+  userId,
   initialAvatarPath,
   initialCoverPath,
   initialAvatarUrl,
@@ -22,6 +26,8 @@ export default function ProfileMediaPicker({
   const [coverUrl, setCoverUrl] = useState(initialCoverUrl ?? '');
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const { pending } = useFormStatus();
+  const locked = busy || pending;
 
   async function upload(file: File, kind: 'avatar' | 'cover') {
     if (
@@ -47,7 +53,11 @@ export default function ProfileMediaPicker({
         setStatus(uploadFeedback(payload?.error));
         return;
       }
-      const uploaded = (await response.json()) as { path: string; publicUrl: string };
+      const uploaded = profileUploadResult(await response.json().catch(() => null), userId);
+      if (!uploaded) {
+        setStatus('Chưa xác nhận được ảnh đã tải lên. Ảnh cũ vẫn được giữ. Vui lòng thử lại.');
+        return;
+      }
       if (kind === 'avatar') {
         setAvatarPath(uploaded.path);
         setAvatarUrl(uploaded.publicUrl);
@@ -63,7 +73,7 @@ export default function ProfileMediaPicker({
     }
   }
 
-  return (
+  const picker = (
     <div className="profile-media-picker">
       <input type="hidden" name="avatar_path" value={avatarPath} />
       <input type="hidden" name="cover_path" value={coverPath} />
@@ -91,7 +101,7 @@ export default function ProfileMediaPicker({
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            disabled={busy}
+            disabled={locked}
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) void upload(f, 'avatar');
@@ -103,7 +113,7 @@ export default function ProfileMediaPicker({
           <button
             type="button"
             className="button-subtle"
-            disabled={busy}
+            disabled={locked}
             onClick={() => {
               setAvatarPath('');
               setAvatarUrl('');
@@ -137,7 +147,7 @@ export default function ProfileMediaPicker({
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            disabled={busy}
+            disabled={locked}
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) void upload(f, 'cover');
@@ -149,7 +159,7 @@ export default function ProfileMediaPicker({
           <button
             type="button"
             className="button-subtle"
-            disabled={busy}
+            disabled={locked}
             onClick={() => {
               setCoverPath('');
               setCoverUrl('');
@@ -166,5 +176,11 @@ export default function ProfileMediaPicker({
         </p>
       )}
     </div>
+  );
+  return (
+    <>
+      {picker}
+      <SubmitButton disabled={busy} pendingText="Đang lưu…">Lưu hồ sơ</SubmitButton>
+    </>
   );
 }

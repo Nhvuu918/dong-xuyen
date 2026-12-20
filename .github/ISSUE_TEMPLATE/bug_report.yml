@@ -1,0 +1,63 @@
+name: Báo lỗi sản phẩm
+description: Ghi nhận lỗi có thể tái hiện để kiểm tra và sửa.
+title: "[Lỗi] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tìm Issue và PR liên quan trước khi tạo mới. Nếu trùng, bổ sung bằng chứng vào Issue hiện có.
+        Đây là kho công khai. Loại bỏ email, dữ liệu cá nhân, cookie, khóa và nội dung riêng tư. Không đăng chi tiết lỗ hổng bảo mật.
+  - type: dropdown
+    id: module
+    attributes:
+      label: Chức năng
+      options:
+        - Đăng nhập và phiên
+        - Hồ sơ và tải ảnh
+        - Bạn bè và chặn
+        - Trò chuyện
+        - Thông báo
+        - Ví và Coin
+        - Cửa hàng
+        - Studio
+        - Trò chơi
+        - Khác
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Mức độ ảnh hưởng dự kiến
+      options:
+        - P0 — Mất dữ liệu, sai quyền, sai số dư hoặc ngừng dịch vụ
+        - P1 — Luồng chính bị lỗi hoặc có nguy cơ lặp giao dịch
+        - P2 — Gián đoạn có cách khắc phục
+        - Chưa xác định
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Commit hoặc phiên bản gặp lỗi
+      placeholder: SHA, phiên bản hoặc môi trường nếu chưa biết SHA
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Cách tái hiện và bằng chứng
+      value: |
+        Thiết bị, trình duyệt và điều kiện mạng
+        Các bước tái hiện
+        Kết quả mong đợi
+        Kết quả thực tế và bằng chứng đã ẩn dữ liệu riêng tư
+    validations:
+      required: true
+  - type: textarea
+    id: tracking
+    attributes:
+      label: Theo dõi xử lý
+      description: Người tiếp nhận cập nhật mục này và Assignees. Chỉ đóng Issue khi đã xác minh bản sửa.
+      value: |
+        Phụ trách — Chưa nhận
+        Trạng thái — Mới
+        Kiểm thử hồi quy và kết quả trước/sau —
+        PR và commit sửa lỗi —

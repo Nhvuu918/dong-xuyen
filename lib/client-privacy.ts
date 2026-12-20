@@ -11,13 +11,22 @@ const PRIVATE_LOCAL_PREFIXES = [
   'dx.chat.paper.v1.',
 ] as const;
 
+// Accessing the storage property itself may throw before any method is called.
+export function browserStorage(name: 'sessionStorage' | 'localStorage'): Storage | undefined {
+  try {
+    return typeof window === 'undefined' ? undefined : window[name];
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Remove account-scoped drafts, paper choices, and payment/transfer idempotency
  * keys from browser storage. Public appearance preferences are preserved.
  */
 export function clearPrivateClientState(
-  sessionStore: Storage | undefined = typeof window !== 'undefined' ? window.sessionStorage : undefined,
-  localStore: Storage | undefined = typeof window !== 'undefined' ? window.localStorage : undefined,
+  sessionStore: Storage | undefined = browserStorage('sessionStorage'),
+  localStore: Storage | undefined = browserStorage('localStorage'),
 ): void {
   try {
     if (sessionStore) {

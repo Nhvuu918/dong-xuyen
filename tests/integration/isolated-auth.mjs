@@ -49,8 +49,54 @@ async function setDirectAlerts(page, client, enabled) {
   assert.equal((await rpc(client, 'dx_notification_preferences_get')).direct_messages, enabled);
 }
 
+// Run only on the disposable stack. No uploaded media or messages are persisted.
+async function checkDraftAndUpload(page, member, dm) {
+  await page.goto('/community/' + dm);
+  const editor = page.locator('textarea[name="body"]:not([readonly])');
+  await editor.fill('QA pending edit');
+  const saved = await page.evaluate(({ member, dm }) => {
+    window.dispatchEvent(new Event('pagehide'));
+    const tab = sessionStorage.getItem('dx.chat.draft.tab.v1');
+    const key = 'dx.chat.draft.v1.' + member + '.' + dm + '.' + tab;
+    const draft = JSON.parse(localStorage.getItem(key) || 'null');
+    const id = document.querySelector('input[name="client_message_id"]').value;
+    return Boolean(id && draft?.clientMessageId === id && draft.body === 'QA pending edit');
+  }, { member, dm });
+  assert.ok(saved, 'pagehide must save the latest edit and its retry id');
+  await editor.fill('');
+  console.log('PASS draft and retry id survive pagehide');
+
+  await page.goto('/account', { waitUntil: 'networkidle' });
+  const picker = page.locator('.profile-media-picker');
+  const previous = await picker.locator('[name="avatar_path"]').inputValue();
+  const save = page.getByRole('button', { name: 'Lưu hồ sơ', exact: true });
+  const endpoint = '**/api/profile/media';
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route(endpoint, async route => {
+    await pending;
+    await route.fulfill({ status: 201, json: {} });
+  });
+  try {
+    const request = page.waitForRequest(endpoint);
+    await picker.locator('input[type=file]').first().setInputFiles({
+      name: 'fixture.png', mimeType: 'image/png', buffer: Buffer.from('mock upload'),
+    });
+    await request;
+    assert.ok(await save.isDisabled(), 'cannot submit the old path during upload');
+  } finally {
+    release();
+  }
+  await picker.getByRole('status').filter({ hasText: 'Chưa xác nhận' }).waitFor();
+  assert.equal(await picker.locator('[name="avatar_path"]').inputValue(), previous);
+  assert.ok(await save.isEnabled());
+  await page.unroute(endpoint);
+  console.log('PASS pending profile upload blocks save, invalid result preserves previous media');
+}
+
 async function checkRevocation([a, b], member, page) {
   const dm = await rpc(a, 'dx_start_direct', { p_other_user: member });
+  await checkDraftAndUpload(page, member, dm);
   const received = [new Set(), new Set()];
   const notices = new Set();
   const live = [false, false, false];
