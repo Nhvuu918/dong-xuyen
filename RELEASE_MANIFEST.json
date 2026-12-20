@@ -22,11 +22,11 @@
   "staging": "STAGING_READINESS_62G.md",
   "hosted_staging_status": "BLOCKED",
   "counts": {
-    "files_excluding_checksum": 579,
+    "files_excluding_checksum": 580,
     "migrations": 51,
     "sql_acceptance_files": 32,
-    "node_tests_source_verified": 335,
-    "node_tests_total": 342,
+    "node_tests_source_verified": 337,
+    "node_tests_total": 344,
     "rollbacks": 45
   },
   "source_base_commit": "4d0f76975a2ae4f1e022e1ccdea0eb571a663b26",

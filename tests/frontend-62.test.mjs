@@ -131,12 +131,15 @@ test('Iteration 62B StoreCheckoutForm, /store, /store/wallet, and CoinTransferFo
   assert.match(coinForm, /if \(submittingRef\.current\) return;\s*submittingRef\.current = true;/);
   assert.match(
     coinForm,
-    /async function submitTransfer\([\s\S]*?await sendStoreCoins\(data\);\s*try \{\s*sessionStorage\.removeItem\(STORAGE_KEY\);/,
+    /async function submitTransfer\([\s\S]*?await sendStoreCoins\(data\);\s*if \(!outcome \|\| outcome\.status === 'unconfirmed'\) \{\s*setUnconfirmed\(true\);\s*return;/,
   );
   assert.match(
     coinForm,
-    /if \(isRedirect\) \{\s*try \{\s*sessionStorage\.removeItem\(STORAGE_KEY\);/,
+    /if \(isRedirect\) \{[\s\S]*?if \(!result\) throw error;\s*pendingRef\.current = null;\s*setUnconfirmed\(false\);\s*try \{\s*sessionStorage\.removeItem\(STORAGE_KEY\);/,
   );
+  assert.equal(coinForm.match(/sessionStorage\.removeItem\(STORAGE_KEY\)/g)?.length, 1);
+  assert.match(coinForm, /const pending = pendingRef\.current \?\? readPending\(\)/);
+  assert.match(coinForm, /if \(result === 'sent'\) \{\s*setAmount\(''\);\s*setNote\(''\);/);
 });
 
 test('Iteration 62B Wall and Chat components harden reset, focused post errors, draft clearing, and passive listeners', () => {

@@ -31,11 +31,9 @@ function readPending(): PendingTransfer | null {
 }
 
 export default function CoinTransferForm({
-  result,
   friends = [],
   initialRecipient = '',
 }: {
-  result?: string;
   friends?: FriendOption[];
   initialRecipient?: string;
 }) {
@@ -43,6 +41,10 @@ export default function CoinTransferForm({
   const [ready, setReady] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
+  const pendingRef = useRef<PendingTransfer | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const [amount, setAmount] = useState('');
+  const [note, setNote] = useState('');
   const [recipientId, setRecipientId] = useState(initialRecipient);
 
   useEffect(() => {
@@ -50,32 +52,27 @@ export default function CoinTransferForm({
   }, [initialRecipient]);
 
   useEffect(() => {
-    const clearPending = result === 'sent' || result === 'key_conflict';
-    const pending = clearPending ? null : readPending();
-    if (clearPending) {
-      try {
-        sessionStorage.removeItem(STORAGE_KEY);
-      } catch {
-        /* optional persistence */
-      }
-    }
-    const next = pending?.key ?? makeKey();
-    setKey(next);
+    // A bookmarked success URL may describe an older transfer.
+    const pending = pendingRef.current ?? readPending();
+    pendingRef.current = pending;
+    setUnconfirmed(Boolean(pending));
+    setKey(pending?.key ?? makeKey());
     setReady(true);
-  }, [result]);
+  }, []);
 
   async function submitTransfer(data: FormData) {
     if (submittingRef.current) return;
     submittingRef.current = true;
     const fingerprint = JSON.stringify([
-      String(data.get('recipient_id') ?? '').trim(),
-      String(data.get('amount') ?? '').trim(),
+      String(data.get('recipient_id') ?? '').trim().toLowerCase(),
+      String(Number(data.get('amount'))),
       String(data.get('note') ?? '').trim(),
     ]);
-    const pending = readPending();
+    const pending = pendingRef.current ?? readPending();
     const nextKey = pending && pending.fingerprint === fingerprint ? pending.key : makeKey();
     data.set('idempotency_key', nextKey);
     setKey(nextKey);
+    pendingRef.current = { key: nextKey, fingerprint };
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ key: nextKey, fingerprint }));
     } catch {
@@ -83,13 +80,11 @@ export default function CoinTransferForm({
     }
     setSubmitting(true);
     try {
-      await sendStoreCoins(data);
-      try {
-        sessionStorage.removeItem(STORAGE_KEY);
-      } catch {
-        /* optional persistence */
+      const outcome = await sendStoreCoins(data);
+      if (!outcome || outcome.status === 'unconfirmed') {
+        setUnconfirmed(true);
+        return;
       }
-      setKey(makeKey());
     } catch (error) {
       const isRedirect =
         typeof error === 'object' &&
@@ -98,14 +93,24 @@ export default function CoinTransferForm({
         typeof (error as { digest?: unknown }).digest === 'string' &&
         (error as { digest: string }).digest.startsWith('NEXT_REDIRECT');
       if (isRedirect) {
+        const destination = (error as { digest: string }).digest.split(';')[2];
+        const result = destination?.match(/^\/store\/wallet\?status=(sent|key_conflict|insufficient|transfer_failed|invalid)$/)?.[1];
+        if (!result) throw error;
+        pendingRef.current = null;
+        setUnconfirmed(false);
         try {
           sessionStorage.removeItem(STORAGE_KEY);
         } catch {
           /* optional persistence */
         }
         setKey(makeKey());
+        if (result === 'sent') {
+          setAmount('');
+          setNote('');
+        }
+        throw error;
       }
-      throw error;
+      setUnconfirmed(true);
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -156,16 +161,21 @@ export default function CoinTransferForm({
       )}
       <label>
         Số Coin
-        <input name="amount" type="number" min="1" max="100" required />
+        <input name="amount" type="number" min="1" max="100" required value={amount} onChange={e => setAmount(e.target.value)} />
       </label>
       <label>
         Lời nhắn
-        <input name="note" maxLength={120} placeholder="Gửi bạn một chút may mắn" />
+        <input name="note" maxLength={120} placeholder="Gửi bạn một chút may mắn" value={note} onChange={e => setNote(e.target.value)} />
       </label>
       <SubmitButton disabled={!ready || submitting} pendingText="Đang gửi…">
         Gửi Coin
       </SubmitButton>
-      <small>Mã giao dịch được giữ trong tab để có thể thử lại an toàn nếu kết nối gián đoạn.</small>
+      {unconfirmed && (
+        <p role="alert" className="dx-status-banner is-error">
+          Chưa xác nhận được giao dịch. Hãy kiểm tra lịch sử ví trước khi thử lại với cùng người nhận, số Coin và lời nhắn.
+        </p>
+      )}
+      <small>Giữ nguyên thông tin trong tab này để dùng lại mã giao dịch khi kết nối gián đoạn.</small>
     </form>
   );
 }
