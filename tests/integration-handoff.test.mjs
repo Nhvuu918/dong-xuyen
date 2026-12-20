@@ -1,6 +1,21 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { assessIntegration, matchesRun } from '../scripts/integration-handoff.mjs';
+import { assessIntegration, matchesRun, handoffTask } from '../scripts/integration-handoff.mjs';
+
+test('only the designated iteration 62 task can open a technical PR from the manifest', () => {
+  const branch = 'integration/62k-release-evidence';
+  const handoff = { branch, title: 'Check release evidence', prerequisite: 10 };
+  const manifest = { engineering_iteration: 62, handoff };
+  assert.deepEqual(handoffTask(branch, manifest), handoff);
+  assert.equal(handoffTask('integration/62h-engineering-automation', manifest).prerequisite, 7);
+  assert.equal(handoffTask('integration/62x-other', manifest), undefined);
+  for (const name of ['main', 'integration/62', 'integration/63x-other', 'backend/62']) {
+    assert.equal(handoffTask(name, { ...manifest, handoff: { ...handoff, branch: name } }), undefined);
+  }
+  for (const patch of [{ prerequisite: 0 }, { title: '--help' }, { title: 'test\ninvalid' }]) {
+    assert.equal(handoffTask(branch, { ...manifest, handoff: { ...handoff, ...patch } }), undefined);
+  }
+});
 
 function job(name, databaseId = 10, event = 'pull_request') {
   return { name, status: 'COMPLETED', conclusion: 'SUCCESS',

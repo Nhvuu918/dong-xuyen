@@ -101,8 +101,12 @@ export async function releaseInventory(root, { version, iteration, level, migrat
     }
   }
   if (manifest.production_ready !== false && (manifest.production_ready !== true ||
-      manifest.hosted_staging_status !== 'PASS' || manifest.hosted_rollback_status !== 'PASS')) {
+      manifest.hosted_staging_status !== 'PASS' || manifest.hosted_rollback_status !== 'PASS' ||
+      !manifest.hosted_rollback_evidence_commit)) {
     throw new Error('Invalid production claim. Require hosted acceptance and rollback evidence.');
+  }
+  if (manifest.hosted_rollback_status === 'PASS' && !manifest.hosted_rollback_evidence_commit) {
+    throw new Error('Missing rollback evidence commit.');
   }
   const updated = JSON.stringify(manifest, null, 2) + '\n';
   const lines = [];

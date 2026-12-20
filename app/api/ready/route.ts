@@ -32,7 +32,8 @@ export async function GET() {
       release_contract: releaseContractMatches,
     };
     return NextResponse.json(
-      { status: schemaReady ? 'ready' : 'not_ready', version: data?.version ?? null, expected_version: RELEASE_VERSION, migration_level: data?.migration_level ?? null, checks },
+      { status: schemaReady ? 'ready' : 'not_ready', version: data?.version ?? null, expected_version: RELEASE_VERSION,
+        build: process.env.DX_RELEASE_BUILD || null, migration_level: data?.migration_level ?? null, checks },
       { status: schemaReady ? 200 : 503, headers: { 'Cache-Control': 'no-store' } },
     );
   } catch {
