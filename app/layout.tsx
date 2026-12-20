@@ -11,6 +11,7 @@ import './frontend-workspace.css';
 import './frontend-detail.css';
 import './frontend-polish.css';
 import './frontend-brand.css';
+import './typography.css';
 import FrontendShell from './frontend-shell';
 import AppearanceSync from './appearance-sync';
 import appearanceConfig from '../lib/appearance.json';

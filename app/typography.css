@@ -1,0 +1,49 @@
+/* Keep the reader's selected family for workspace titles and controls. Reserve
+   the serif display face for editorial artwork and the Han face for Chinese. */
+:root {
+  --type-title:clamp(1.65rem,1.25rem + 1.35vw,2.45rem);
+  --type-section:clamp(1.2rem,1.05rem + .65vw,1.6rem);
+  --type-label:.9rem;
+  --type-caption:.8125rem;
+  --type-reading:1.68;
+}
+body { line-height:var(--type-reading); text-rendering:optimizeLegibility }
+.dx-app-shell { --font-display:var(--font-body) }
+.dx-app-shell .dx-rail-brand { letter-spacing:-.025em; font-weight:700; line-height:1.4 }
+.dx-app-shell .dx-rail-brand small, :lang(zh) { font-family:var(--font-han); line-height:1.55 }
+.dx-workspace :is(h1,h2,h3,h4), .dx-theme-head h2, dialog :is(h1,h2,h3) {
+  font-family:var(--font-body); line-height:1.34; letter-spacing:-.018em;
+  font-weight:600; text-wrap:balance; overflow-wrap:anywhere;
+}
+.dx-workspace h1 { font-size:var(--type-title); font-weight:700; letter-spacing:-.028em }
+.dx-workspace h2 { font-size:var(--type-section) }
+.dx-workspace h3 { font-size:1.08rem; line-height:1.45; letter-spacing:-.01em }
+.dx-workspace .eyebrow, .dx-login-art .eyebrow { font-size:.75rem; letter-spacing:.105em; line-height:1.6; font-weight:600 }
+.dx-workspace :where(article,section,dialog) p, .member-bio, .chat-message .bubble-body {
+  line-height:var(--type-reading); overflow-wrap:anywhere; text-wrap:pretty;
+}
+.dx-workspace :is(.dx-status-banner,.chat-send-error,.game-notice,[role=alert],[role=tooltip]) {
+  font:500 var(--type-label)/1.6 var(--font-body); overflow-wrap:anywhere;
+}
+.dx-app-shell :is(.dx-rail nav,.dx-subnav,.studio-nav) a, header nav a {
+  font:500 var(--type-label)/1.45 var(--font-body); letter-spacing:0;
+}
+.dx-app-shell :is(.dx-rail nav,.dx-subnav) a[aria-current] { font-weight:600 }
+body :where(button,.button-link,label,summary) { font-family:var(--font-body); line-height:1.45 }
+.dx-workspace :where(button,.button-link):not([role=gridcell]), .dx-theme-toggle {
+  font-family:var(--font-body); font-weight:600; line-height:1.45; letter-spacing:0;
+}
+.dx-workspace :is(label,th,.bubble-head) { font-size:var(--type-label); line-height:1.5; font-weight:600 }
+.dx-workspace :is(input:not([type=checkbox],[type=radio],[type=range]),textarea,select) {
+  font:400 1rem/1.5 var(--font-body); letter-spacing:0; scroll-margin-block:16dvh;
+}
+.dx-workspace :is(table,.game-stats,time,output,input[type=number],.wallet-balance) { font-variant-numeric:tabular-nums }
+.dx-workspace td { font-size:.9375rem; line-height:1.55; overflow-wrap:anywhere }
+.dx-workspace :is(.chat-connection,.bubble-head time,.member-result-copy small,.game-stats small,.map-place-row small) {
+  font-size:var(--type-caption); line-height:1.5;
+}
+@media(max-width:760px) {
+  .dx-app-shell :is(.dx-rail nav,.dx-subnav) a { font-size:.84375rem }
+  .dx-workspace .chat-main .message-list { min-height:min(260px,40dvh); max-height:52dvh }
+  .dx-workspace .chat-composer { padding-bottom:max(8px,env(safe-area-inset-bottom)) }
+}
