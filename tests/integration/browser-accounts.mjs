@@ -66,7 +66,8 @@ export async function testAccounts({ api, anon, accounts, afterLogin, afterSignO
     const pages = [];
     const members = new Set();
     for (const { email, password } of accounts) {
-      const page = await browser.newPage({ baseURL, viewport: { width: pages.length ? 390 : 1440, height: 880 } });
+      const context = await browser.newContext({ baseURL, viewport: { width: pages.length ? 390 : 1440, height: 880 } });
+      const page = await context.newPage();
       page.setDefaultTimeout(60000);
       pages.push(page);
       await checkRedirect(page, '/login');

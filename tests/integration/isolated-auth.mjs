@@ -50,7 +50,7 @@ async function setDirectAlerts(page, client, enabled) {
 }
 
 // Run only on the disposable stack. No uploaded media or messages are persisted.
-async function checkDraftAndUpload(page, member, dm) {
+async function checkDraft(page, member, dm) {
   await page.goto('/community/' + dm);
   const editor = page.locator('textarea[name="body"]:not([readonly])');
   await editor.fill('QA pending edit');
@@ -65,7 +65,9 @@ async function checkDraftAndUpload(page, member, dm) {
   assert.ok(saved, 'pagehide must save the latest edit and its retry id');
   await editor.fill('');
   console.log('PASS draft and retry id survive pagehide');
+}
 
+async function checkUpload(page) {
   await page.goto('/account', { waitUntil: 'networkidle' });
   const picker = page.locator('.profile-media-picker');
   const previous = await picker.locator('[name="avatar_path"]').inputValue();
@@ -96,7 +98,16 @@ async function checkDraftAndUpload(page, member, dm) {
 
 async function checkRevocation([a, b], member, page) {
   const dm = await rpc(a, 'dx_start_direct', { p_other_user: member });
-  await checkDraftAndUpload(page, member, dm);
+  // A live chat schedules router.refresh(). Avoid racing that navigation with
+  // another route, and leave the original notification session untouched.
+  for (const check of [checkDraft, checkUpload]) {
+    const tab = await page.context().newPage();
+    try {
+      await check(tab, member, dm);
+    } finally {
+      await tab.close();
+    }
+  }
   const received = [new Set(), new Set()];
   const notices = new Set();
   const live = [false, false, false];

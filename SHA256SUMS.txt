@@ -553,9 +553,9 @@ f1616f6513cf5bb2d5751e0c2935572ed106d8f4032997cf088be8523b163cab  ./tests/integr
 89ec27152eaf159de9623d8d898c21369a512cd7043c8dc735876d949a10117b  ./tests/integration-62e.test.mjs
 e6260e63e98a768ba47018c55a9ade5fc940de66c450683a379004f4d6e23ec6  ./tests/integration-62f.test.mjs
 5522316a07e68559c6625cf4ab758be1c6bca2c5e98335b25cab863eaa2ed53a  ./tests/integration-handoff.test.mjs
-e827cd74776df1bebe694780dec5b0308324ae91494bf9cd7c8a1781cc2cd1df  ./tests/integration/browser-accounts.mjs
+faf71bdbf03902830196082eb5787336bb181cd67a311a6b25fc54ab9cb9cd00  ./tests/integration/browser-accounts.mjs
 3dee3d7bee7b448e045f8a9e22da672d65eb916dba9650dd19b0407af8e32c50  ./tests/integration/game-economy.mjs
-285b1cb83e277e96dad1e4b52bd28c469da7a81b1ebe00a317b7db3584db911f  ./tests/integration/isolated-auth.mjs
+92847e6c0d77fe18129f911b91ecb676b74ee6439973ae1949e245f109502005  ./tests/integration/isolated-auth.mjs
 1494384bae9c3325de0546d0d7aa9b49fa207c625b7a442827ef6e1d297ce93d  ./tests/map-platform.test.mjs
 3ee14993e8ee07150153ac2b540fa2d2e47dcb72b83042d0f0e8fa66b1344de3  ./tests/media-security.test.mjs
 914a23df447fee017e0b06f6d37d6c8fca724447e05a218235f038a40e866fe5  ./tests/notification-auth.test.mjs
