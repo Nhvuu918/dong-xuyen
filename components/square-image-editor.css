@@ -1,0 +1,19 @@
+dialog.square-editor {
+  box-sizing:border-box; width:min(94vw,440px); padding:clamp(12px,4vw,24px);
+  max-height:calc(98dvh - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  background:var(--surface); color:var(--text); border:1px solid var(--border);
+  border-radius:20px; margin:auto; overscroll-behavior:contain; overflow:auto;
+}
+.square-editor::backdrop { background:rgb(12 22 18 / .62) }
+html:has(.square-editor[open]) { overflow:hidden }
+.square-editor .crop-frame { display:block; width:min(100%,42dvh); aspect-ratio:1; margin:auto; touch-action:none; cursor:grab; background:var(--surface-soft) }
+.square-editor .crop-frame:active { cursor:grabbing }
+.square-editor .crop-controls,.square-editor .crop-samples { display:flex; align-items:center; gap:8px; margin-top:10px; font-size:.86rem; font-variant-numeric:tabular-nums }
+.square-editor .crop-controls input { flex:1; min-width:0; accent-color:var(--primary); padding:0; width:auto }
+.square-editor .crop-controls button { flex:auto; min-width:44px; padding:8px }
+.square-editor .crop-samples { margin-bottom:12px }
+.square-editor .crop-samples span { margin-left:auto }
+.square-editor .crop-samples :is(img,canvas) { width:60px; height:60px; object-fit:contain; background:var(--surface-soft); border-radius:6px }
+.square-editor .crop-samples canvas { border-radius:50% }
+.square-editor h2,.square-editor p { margin:4px auto; text-align:center }
+.square-editor p { font-size:.84rem }

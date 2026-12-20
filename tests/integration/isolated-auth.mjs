@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import sharp from 'sharp';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createClient } from '@supabase/supabase-js';
@@ -80,17 +81,32 @@ async function checkUpload(page) {
     await route.fulfill({ status: 201, json: {} });
   });
   try {
-    const request = page.waitForRequest(endpoint);
+    const input = await sharp({ create: { width: 900, height: 600, channels: 3, background: '#acf' } }).png().toBuffer();
     await picker.locator('input[type=file]').first().setInputFiles({
-      name: 'fixture.png', mimeType: 'image/png', buffer: Buffer.from('mock upload'),
+      name: 'fixture.png', mimeType: 'image/png', buffer: input,
     });
-    await request;
+    const editor = picker.getByRole('dialog');
+    await editor.locator('.crop-frame').waitFor();
+    await editor.getByRole('button', { name: 'Phóng to' }).click();
+    await editor.locator('.crop-frame').press('ArrowRight');
+    await editor.getByRole('button', { name: 'Xoay 90°' }).click();
+    const request = page.waitForRequest(endpoint);
+    await editor.getByRole('button', { name: 'Dùng ảnh này' }).click();
+    const posted = await request;
+    const data = await new Response(posted.postDataBuffer(), {
+      headers: { 'content-type': posted.headers()['content-type'] },
+    }).formData();
+    const photo = await sharp(Buffer.from(await data.get('file').arrayBuffer())).metadata();
+    assert.equal(photo.format, 'webp');
+    assert.equal(photo.width, 500);
+    assert.equal(photo.height, 500);
     assert.ok(await save.isDisabled(), 'cannot submit the old path during upload');
   } finally {
     release();
   }
   await picker.getByRole('status').filter({ hasText: 'Chưa xác nhận' }).waitFor();
   assert.equal(await picker.locator('[name="avatar_path"]').inputValue(), previous);
+  await picker.getByRole('button', { name: 'Hủy', exact: true }).click();
   assert.ok(await save.isEnabled());
   await page.unroute(endpoint);
   console.log('PASS pending profile upload blocks save, invalid result preserves previous media');
