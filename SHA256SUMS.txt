@@ -31,7 +31,7 @@ c0bca25aabd9cbc8ece0df1475c5ee62c874d48a5cc2bbc2bcd2f05192d4cab7  ./MIGRATION_OR
 ffebfbf38698771dc8bcdbccf439c067bbd52cb92745a011036d000b22c9b073  ./QA_ITERATION_61C.md
 f2ef71162c6ad12c2e45b72b243d48fdb320d8c597c3110a8deb82cf391959f6  ./QA_ITERATION_62A.md
 fd8c32d17645ed36665690d25bacad1c3dc964f6f594299cf8723b4641419a89  ./README.md
-4a8063954939fe8a51d0d82934ed0304b717bf7dac826e7601c42cf7a82d3cb2  ./RELEASE_MANIFEST.json
+dcb843b0184a0a852068e9ebe264dd378583380e1ebf98f350f5b78a72941c4b  ./RELEASE_MANIFEST.json
 bd666c0bf4d53479842ffd1804662326fafe2f698e4869f8ab4cc8466ef24754  ./RELEASE_NOTES.md
 30aa97f3f35f46185b64ed8faa012f4478da0d97457f0ccfffec00468a7b7465  ./STAGING_62A.md
 482ea1ba1653d5d2c6a1e34d4cbea07bcde5a76987fb7bc7e89ec4265ee645a0  ./STAGING_READINESS_62C.md
@@ -112,7 +112,7 @@ dd64a839d524598c643f73327c402dcd7b55961560886631d2a1ddf49e08004c  ./app/studio/n
 5f4854e8b88a33c59d721f41fe5d573ac6e2d1c6eb1573dfec2bd7a869049b46  ./app/studio/notifications/page.tsx
 be82ce176b3b38f612944279bda17ae869e48c3ecab8b5c42a9c2a565ca1781f  ./app/studio/page.tsx
 8171fa99d463aa4cd9a1e71c447495b0a574de450be3348c94dc01427b9f4968  ./app/studio/store/page.tsx
-f2e8890b87e4d234f1dc557d67f5f1bd00b76b021e124713a627872e8f41ca65  ./app/tokens.css
+e1be4ac1b30a4617409ea32e6be9293db9acf2dc49e2b21c79d83a06a7740735  ./app/tokens.css
 bdba017b9d8d721447cc4d9d2aca27b4df5cedecfffe12be6a28f8f9ea0dddcd  ./app/typography.css
 6550e11a5754857bd004eaeb805afdc23303e1440ab83c3fffefe3fe303959fa  ./app/wall.css
 c56e529b8afd33d62000a43712394dc42be48de9a51586090289e7c8ec80fe30  ./archive/iteration-44/QA_ITERATION_43.md
@@ -163,7 +163,7 @@ e47f3789ce90c0eaefa97805969a4da54ff5aab4516a7459eab6d213c45a2227  ./components/m
 b52467be02cd8c073946ebdfefd3f9b11947d93e4903e9f15d354ee377c41ebc  ./components/memory-art.tsx
 9f05023066367907a6171d2429423ee53ab9e1df2b95233928aa7efb0bf91930  ./components/notification-settings-toggle.tsx
 c722db8a8679eb9348cc0bd93fd4c6cbf8e93a0d37adc5bd37274a84e69bdbef  ./components/place-map.css
-b038164384118c9d8c4013dae5be3077c60e06148f7e2bdf08ae3246731b180d  ./components/place-map.tsx
+20ec8d8feb6398445c5d70305e86efca5bf04ee3d9831ffb47c4d98997d3297c  ./components/place-map.tsx
 641b1e49bc8ebf2d806134b40ea0c10d4ac9a6a98f305232b5d4e76ae4a1dfa0  ./components/presence-heartbeat.tsx
 39df54ff1f01b3eea23f1dbc2c4b7bcb236f2983e544085292918f3d6426ce09  ./components/profile-cover.tsx
 242143a64b2d6f43adb0e5069b770ca2fbc507339fa8129c8d1975f0ef485d50  ./components/profile-media-picker.tsx
@@ -238,6 +238,7 @@ d9d5634639261dc4a15a0f95cfd68138508201cdd5bdf5ae6e0dcedce3d27a7b  ./lib/dependen
 3fbfe5f8a1e8a35c6b7d403b342ff660be5d6c2793484ca35485ee71af1a9224  ./lib/global-sign-out.ts
 e577a033fa7d3c8fe98d48a606ef7a62eed2e2ae77f10049bef2597f9cebeced  ./lib/gomoku-engine.ts
 94a952f94170ab9beb6ed32b4868911df3e50b0066f1c36af84dccb68161407e  ./lib/image-processor.ts
+a89ce828e352756e2e386d116a231f59476fff8f9b5e5893d806c0884a6f6a3c  ./lib/map-layers.ts
 eacd40e8beda968fcbd8fd7fd3c26e61d6c097ee508d81c947f181678398cc00  ./lib/map-security.ts
 e47bc32bf1b42312b69b09d1183b10d9abe7a808c7d8d7b25dd93a2d5d4567f7  ./lib/media-security.ts
 8aad2f49a869c54e1c587f124721439db93c765fa9f365f13b2a0c6911c1f241  ./lib/notification-return.ts
@@ -387,7 +388,7 @@ e8a3140f0919c24915fdf5cc54a2dfde881220297b22e92fb714759d1b68ed33  ./public/geogr
 786000902990abce976921561db7d35edef8a694599c499fc5a77b5bd00a9540  ./scripts/acceptance.mjs
 756cd0f91a845c6f09580eae5312de1706e316ff52e0ef1afd94b42c58772009  ./scripts/browser-e2e-62d.mjs
 0d456928c92ecd9a91784eb91087e624e97ee0d5e06ab4a58958e9f0b2b6703a  ./scripts/browser-e2e-62e.mjs
-4eea8dc694d376aa183165a5f3e3ef682ff6344e123919317fd0fd4f12eb8241  ./scripts/browser-local.mjs
+43e4fdf76d08b2442639e188bf427d290189689b312e3a10edf308a028b04cb2  ./scripts/browser-local.mjs
 2861baaeeb0822e6f656d0c9db3c4c89d7cf7f97fb356a52be0b2eb37fad3534  ./scripts/browser-memory.mjs
 4001a8192fe03d7b24baad6d74a3398a8bbb54770c409956c5a5952e50c7a052  ./scripts/browser-staging.mjs
 09315522aacdac72263eb8aa08ca413de6cc5747ffadee2d601f741b7fcb2722  ./scripts/check-dependencies.mjs

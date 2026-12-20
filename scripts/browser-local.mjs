@@ -1,5 +1,7 @@
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import ts from 'typescript';
 
 // Run against the local production build without Supabase configuration.
 const gated = new Set(['/community', '/account', '/notifications', '/notifications/settings']);
@@ -43,6 +45,37 @@ async function checkGames(page) {
   console.log('PASS Caro win, restart, AI, Sudoku keyboard, notes, undo, restore');
 }
 
+// Exercise the actual projection and popup path using the Hanoi coordinates
+// from map-platform.test.mjs, entirely in memory. No extra app route or DB row.
+async function checkMapPin(page) {
+  const source = await readFile(new URL('../lib/map-layers.ts', import.meta.url), 'utf8');
+  const script = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  await page.addScriptTag({ path: 'node_modules/leaflet/dist/leaflet.js' });
+  await page.addScriptTag({ content: '(function(exports){' + script + '})(window.layers = {});' });
+  await page.evaluate(async () => {
+    const host = document.createElement('div');
+    host.id = 'pin-test';
+    host.style.cssText = 'position:fixed;inset:0;z-index:9999';
+    document.body.append(host);
+    const land = await fetch('/geography/world-50m.json').then(r => r.json());
+    const map = window.L.map(host);
+    window.layers.installLayers(window.L, map, land, [{
+      place_id: 'hanoi', title: 'Hà Nội', location_label: 'Việt Nam', slug: 'ha-noi',
+      latitude: 21.0285, longitude: 105.8542,
+    }], id => { host.dataset.selected = id; });
+    window.removeTestMap = () => { map.remove(); host.remove(); };
+  });
+  const host = page.locator('#pin-test');
+  await host.locator('.atlas-pin').click();
+  assert.equal(await host.getAttribute('data-selected'), 'hanoi');
+  assert.equal(await host.locator('.leaflet-popup-content a').getAttribute('href'), '/map/ha-noi');
+  assert.equal(await host.locator('.leaflet-popup-content strong').textContent(), 'Hà Nội');
+  await page.evaluate(() => window.removeTestMap());
+  console.log('PASS projected map with pin, popup and details link');
+}
+
 async function checkMap(page) {
   const atlas = page.locator('.atlas');
   await atlas.locator('.atlas-land').first().waitFor({ state: 'attached' });
@@ -79,12 +112,19 @@ try {
       if (route === '/login') {
         const brand = await page.evaluate(async () => {
           await document.fonts.ready;
-          return performance.getEntriesByType('resource').filter(r => r.name.endsWith('/dx-han.woff2')).length;
+          const entries = performance.getEntriesByType('resource');
+          return {
+            subset: entries.filter(r => r.name.endsWith('/dx-han.woff2')).length,
+            fullSlices: entries.filter(r => r.name.includes('/noto-serif-sc-cjk-')).length,
+          };
         });
-        assert.equal(brand, 1, 'load one small local brand subset for the login heading');
+        assert.deepEqual(brand, { subset: 1, fullSlices: 0 }, 'login should only load the small local brand subset for Han text');
       }
       if (route === '/games') await checkGames(page);
-      if (route === '/map') await checkMap(page);
+      if (route === '/map') {
+        await checkMap(page);
+        if (width === 390) await checkMapPin(page);
+      }
       if (route === '/') {
         await page.screenshot({ path: '/tmp/dx-home' + width + '.png' });
         await page.getByRole('button', { name: 'Diện mạo' }).click();

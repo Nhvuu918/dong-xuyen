@@ -22,7 +22,7 @@
   "staging": "STAGING_READINESS_62G.md",
   "hosted_staging_status": "BLOCKED",
   "counts": {
-    "files_excluding_checksum": 594,
+    "files_excluding_checksum": 595,
     "migrations": 51,
     "sql_acceptance_files": 32,
     "node_tests_source_verified": 346,

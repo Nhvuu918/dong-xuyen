@@ -2,18 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { CircleMarker, Map as LeafletMap } from 'leaflet';
+import { installLayers, type MapLocation } from '../lib/map-layers';
 import { isValidMapCoordinates } from '../lib/map-security';
 import 'leaflet/dist/leaflet.css';
 import './place-map.css';
 
-type Location = { place_id: string; latitude: number; longitude: number; slug: string; title: string; location_label: string };
-type Props = { places: Location[]; selection: { id:string }; select: (id: string) => void };
-
-// Geographic labels on the overview only. Only published places get interactive markers.
-const labels = [
-  [21.0285,105.8542,'Hà Nội'], [16.0544,108.2022,'Đà Nẵng'], [10.7769,106.7009,'TP. Hồ Chí Minh'],
-  [17.9757,102.6331,'Viêng Chăn'], [13.7563,100.5018,'Bangkok'], [11.5564,104.9282,'Phnom Penh'],
-] as const;
+type Props = { places: MapLocation[]; selection: { id:string }; select: (id: string) => void };
 
 export default function PlaceMap({ places, selection, select }: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -45,40 +39,8 @@ export default function PlaceMap({ places, selection, select }: Props) {
       const active = instance;
       L.control.zoom({ zoomInTitle:'Phóng to', zoomOutTitle:'Thu nhỏ' }).addTo(active);
       active.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
-      L.geoJSON(land, {
-        interactive:false, style:{ className:'atlas-land', weight:1.1, fillOpacity:1 },
-        attribution:'<a href="/geography/NOTICE.txt">Natural Earth</a>',
-      }).addTo(active);
-      const names = L.layerGroup();
-      for (const [lat, lng, label] of labels) {
-        L.marker([lat,lng], { interactive:false, keyboard:false,
-          icon:L.divIcon({ className:'atlas-label', html:label, iconSize:[0,0] }),
-        }).addTo(names);
-      }
-      const visibility = () => {
-        if (active.getZoom() >= 5) names.addTo(active);
-        else names.remove();
-      };
-      active.on('zoomend', visibility);
-      const bounds = L.latLngBounds([]);
-      for (const place of places) {
-        const lat = Number(place.latitude), lng = Number(place.longitude);
-        if (!isValidMapCoordinates(lat,lng)) continue;
-        const popup = document.createElement('div');
-        const title = document.createElement('strong');
-        title.textContent = place.title;
-        const link = document.createElement('a');
-        link.href = '/map/' + encodeURIComponent(place.slug);
-        link.textContent = 'Chi tiết ↗';
-        popup.append(title, document.createElement('br'), place.location_label, document.createElement('br'), link);
-        const pin = L.circleMarker([lat,lng], { radius:9, weight:3, className:'atlas-pin', fillOpacity:1 })
-          .addTo(active).bindPopup(popup, { maxWidth:215 }).on('click', () => select(place.place_id));
-        pins.current.set(place.place_id, pin);
-        bounds.extend([lat,lng]);
-      }
-      if (bounds.isValid()) active.fitBounds(bounds, { padding:[30,30], maxZoom:7 });
-      else active.setView([16.1,106.7], 5);
-      visibility();
+      const validPlaces = places.filter(p => isValidMapCoordinates(Number(p.latitude), Number(p.longitude)));
+      pins.current = installLayers(L, active, land, validPlaces, select);
       observer = new ResizeObserver(() => active.invalidateSize({pan:false}));
       observer.observe(host.current);
       map.current = active;
