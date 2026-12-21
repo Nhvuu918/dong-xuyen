@@ -45,7 +45,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
   if (session.error || session.data !== true) redirect('/login?status=session');
   const params = await searchParams;
   const [conversations, friends, requests, blocked] = await Promise.all([
-    client.rpc('dx_list_conversations'),
+    client.rpc('dx_chat_inbox'),
     client.rpc('dx_list_friends'),
     client.rpc('dx_list_friend_requests'),
     client.rpc('dx_list_blocked_users'),

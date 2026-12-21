@@ -1,3 +1,36 @@
+# Bàn giao 62Q · Studio và Trà Quán
+
+Codex phụ trách `engineering/62q-admin-community-polish` từ `965e4d50c3b951d2aeab26f31328c4c648a22535`. Anti giữ RC và staging. Chủ dự án đã xác nhận hai ghế chính thức trên staging. Các ghi chú cũ về chuyển ghế đã hết hiệu lực. Không gán lại ghế, dọn tài khoản trên hosted hoặc triển khai theo tài liệu này.
+
+## Phạm vi và thao tác
+
+- Từ hàng đã hiển thị, trước đây mở Quản lý, chọn lệnh, nhập lý do, đánh dấu xác nhận, mở Áp dụng, xác nhận. Nay chọn Khóa hoặc Mở khóa, nhập lý do, xác nhận bằng nút ghi rõ hành động. Chromium với máy chủ dữ liệu mẫu ghi nhận 6 → 3 bước cho từng luồng, 1 → 0 chuyển hướng và 1 → 0 lần báo làm mới trang. Đóng báo cáo trò chuyện từ trạng thái mở chỉ cần chọn Đã xử lý thay cho chọn trạng thái rồi lưu. Ẩn nội dung vẫn có bước xác nhận. Đo từ khi đã thấy hàng, tính mỗi lần điền một trường là một bước.
+- `/studio` tải số liệu và 25 thành viên đầu, không tải CMS. `/studio/members` giữ bộ lọc và liên kết cũ. `app/studio/members/desk.tsx` cập nhật dòng theo dữ liệu trả về, xử lý xung đột phiên bản 40001 bằng đọc lại. `/studio/community` dùng lại hộp thoại. Bộ lọc và khóa gắn báo cáo vẫn do RPC kiểm tra. `/studio?view=content` giữ luồng nháp và xuất bản. `app/studio/navigation.tsx` thay các thanh điều hướng lặp. Gộp form tạo và sửa cho mỗi loại địa điểm, sự kiện, cùng thao tác duyệt hồ sơ bán hàng và sản phẩm. Thu gọn từng cấu hình trò chơi, nhiệm vụ và thành tựu.
+- Kiểm tra bố cục tổng quan và chat ở 320, 390 và 1440 px, 6 bảng màu × 2 chế độ. 72 tổ hợp không tràn chiều ngang của tài liệu. Ảnh trước/sau dùng Chromium và dữ liệu giả lập. Chưa kiểm tra trên thiết bị thật hoặc CDN hosted.
+
+## Hợp đồng xóa vĩnh viễn
+
+`app/studio/members/actions.ts` kiểm tra người dùng, phiên, quyền, mã thành viên và lý do. Cả hai Admin có cùng quyền. `dx_admin_begin_deletion` yêu cầu chuỗi XÓA kèm 8 ký tự cuối UUID, phiên gốc, phiên bản và UUID yêu cầu. `dx_admin_delete_member` chỉ hoàn tất khi có phiên mới cùng Admin sau thử thách, JWT có AMR password và phiên gốc vẫn hợp lệ trong cửa sổ 3 phút. Không đưa mật khẩu vào RPC, nhật ký hoặc bộ nhớ trình duyệt của ứng dụng. Phiên xác minh tạm được đăng xuất cục bộ. Khóa bảng ghế, hàng yêu cầu, phiên bản tài khoản và khóa giao dịch theo UUID chặn đổi đích, tự xóa, xóa Admin khác và ghi trùng. Thử lại cùng mã trả kết quả cũ. Mỗi lần xóa có một sự kiện member.delete. Không thể dùng mở khóa để khôi phục.
+
+| Phạm vi | Kết quả và lý do |
+| --- | --- |
+| Auth và phiên | Xóa phiên, định danh đăng nhập, token làm mới, OTP và MFA khi có bảng tương ứng. Xóa email, điện thoại, mật khẩu, metadata và mã xác minh. Cấm đăng nhập, thu hồi phiên và đánh dấu đã xóa. Giữ UUID bị vô hiệu hóa vì khóa ngoại của chứng từ và lịch sử. |
+| Hồ sơ và cộng đồng | Xóa hồ sơ, liên kết ảnh, quan hệ, lời mời, chặn, presence, tùy chọn, đăng ký sự kiện, tương tác và thông báo liên quan. Tìm kiếm, danh bạ, bảng xếp hạng và luồng tường không còn hồ sơ để hiển thị. Xóa nội dung và đường dẫn ảnh bài viết, bình luận do người đó tạo. Giữ lời của người khác. |
+| DM, nhóm và trả lời | Đóng DM, rút thành viên, chuyển quyền nhóm theo trạng thái hoạt động, vai trò và thâm niên hoặc lưu trữ nhóm trống. Giữ khóa tin để bảo toàn con trỏ, xóa thân tin của tác giả, bỏ liên kết trả lời tới tin đã xóa. Các tin khác không bị xóa. Không có bảng mention riêng. Không tự biên tập chuỗi tên hay @ trong văn bản của người khác. |
+| Trò chơi và Thương Phố | Dừng ván đang chơi, ẩn UUID trong kết quả phòng và nước đi. Xóa giỏ, ẩn danh và đình chỉ gian hàng, lưu trữ sản phẩm, xóa ghi chú chuyển Coin do người này viết. Giữ kết quả, check-in, đơn, quà, quyền sở hữu, ví và sổ Coin theo mã để đối soát, không hoàn lại hoặc chuyển số dư. Lịch sử người còn lại ẩn danh đối tác đã xóa. |
+| Media | Đọc tối đa 100 đường dẫn mỗi đợt từ dx_admin_pending_media. Storage API chỉ dọn tiền tố UUID đã xóa trong dx-member-media với RLS. Nếu lỗi, còn nhiều tệp hoặc upload đến muộn, dùng Dọn tệp còn lại ở Tổng quan. Xóa DB thành công không chứng minh bộ nhớ đệm CDN đã hết hạn. |
+| Bằng chứng | Giữ UUID nội bộ, lý do riêng, dấu thời gian, trạng thái xóa, mã yêu cầu, audit, báo cáo và chứng từ để bảo toàn FK, chống lặp và đối soát. Bỏ mô tả báo cáo do người đã xóa gửi. Dữ liệu giữ lại là dữ liệu giả danh, không phải cam kết xóa mọi dấu vết khỏi bản sao lưu, thiết bị hay hệ thống ngoài ứng dụng. |
+
+## Đồng bộ và kiểm thử
+
+`dx_chat_inbox` chỉ phục hồi thông tin khóa cho DM đã có và không bị chặn, cùng danh sách mã bị khóa trong nhóm liên quan. Phòng chung không có danh sách trạng thái khóa. Không trả lý do. Kiểm tra khi ghi chặn DM tới tài khoản bị khóa hoặc đã xóa. `dx_inbox_versions` chỉ chứa mã người xem và UUID đổi mới, RLS giới hạn từng phiên. Client dùng sự kiện để đọc lại qua API no-store, làm mới lịch sử khi phiên bản thay đổi và bỏ phòng mất quyền. Tin nhắn không gọi router.refresh. Khi mất mạng, nội dung đã tải có thể còn trên màn hình tới lần đối chiếu tiếp theo. Dữ liệu đã tải bên ngoài chat được cập nhật khi đọc lại.
+
+- Xem `supabase/tests/account_lifecycle.sql`, `tests/integration/lifecycle.mjs` và `tests/integration/isolated-auth.mjs`. Dùng tài khoản tổng hợp trên cơ sở dữ liệu dùng một lần. Hai job bắt buộc là application-acceptance và database-migrations. Kết quả theo SHA được ghi trên Draft PR. Không suy diễn hosted PASS từ CI.
+- Chỉ xem xét staging sau phê duyệt riêng. Cần xác minh quyền sửa Auth của chủ hàm, chính sách đăng nhập nhiều phiên, AMR password, RLS và publication Realtime, xử lý tệp thật và thời hạn CDN. Không chạy thao tác xóa thật để nghiệm thu. Kiểm tra giới hạn chi phí khi phát tín hiệu tới thành viên phòng chung. Không dùng bằng chứng rollback cũ cho 053.
+- [Thứ tự migration](MIGRATION_ORDER.md) giữ 052. Sau lần xóa đã commit, rollback 053 từ chối với 55000. Chỉ sửa tiến về trước và giữ các dấu xóa khi xử lý sự cố.
+
+## Lịch sử 62OP
+
 # Bàn giao Tích hợp 62O + 62P · Migration 052 (`integration/62op-commerce-chat`)
 
 - Hợp nhất nguyên lịch sử [PR #18](https://github.com/Nhvuu918/dong-xuyen/pull/18) (`395f663`, 62O Thương Phố) và [PR #19](https://github.com/Nhvuu918/dong-xuyen/pull/19) (`973fc6d`, 62P Trà Quán 2.0) lên nền `main` (`6090ad221852d8cb3d55df33fba1b65e90b154d5`).

@@ -1,6 +1,6 @@
 import { authClient } from '../../../lib/auth';
 import { redirect } from 'next/navigation';
-import { SubNav } from '../../../components/sub-nav';
+import { SubNav } from '../navigation';
 import { SubmitButton } from '../../../components/submit-button';
 import MediaLibrary from './library';
 import { archiveMedia } from './actions';
@@ -29,21 +29,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
   const isOk = status === 'archived';
   return (
     <main>
-      <SubNav
-        label="Điều hướng Đông Xuyên Studio"
-        breadcrumbs={[{ href: '/studio', label: 'Studio' }, { label: 'Thư viện ảnh' }]}
-        items={[
-          { href: '/studio', label: 'Nội dung' },
-          { href: '/studio/media', label: 'Thư viện ảnh', active: true },
-          { href: '/studio/map', label: 'Bản đồ & sự kiện' },
-          { href: '/studio/community', label: 'Kiểm duyệt' },
-          { href: '/studio/members', label: 'Thành viên' },
-          { href: '/studio/games', label: 'Trò chơi' },
-          { href: '/studio/store', label: 'Cửa hàng' },
-          { href: '/studio/notifications', label: 'Thông báo' },
-          { href: '/studio/audit', label: 'Nhật ký' },
-        ]}
-      />
+      <SubNav current="media" />
       <section className="panel">
         <p className="eyebrow"><span lang="zh-Hans">东川</span> · THƯ VIỆN ẢNH</p>
         <h1>Thư viện ảnh</h1>

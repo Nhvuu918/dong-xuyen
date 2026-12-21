@@ -30,7 +30,7 @@ test('release policy separates engineering_iteration (62) from runtime_version (
   assert.equal(pkg.version, manifest.runtime_version);
   assert.match(release, new RegExp(`RELEASE_VERSION = '${pkg.version.replaceAll('.', '\\.')}'`));
   assert.match(release, /RELEASE_ITERATION = 62 as const/);
-  assert.match(release, /RELEASE_MIGRATION_LEVEL = 52 as const/);
+  assert.match(release, /RELEASE_MIGRATION_LEVEL = 53 as const/);
   assert.equal(manifest.engineering_iteration, 62);
-  assert.equal(manifest.migration_level, 52);
+  assert.equal(manifest.migration_level, 53);
 });

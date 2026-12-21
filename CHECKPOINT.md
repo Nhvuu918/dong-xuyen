@@ -1,3 +1,14 @@
+# 62Q · Studio, vòng đời tài khoản và Trà Quán · 3.0.0-alpha.63 · 053
+
+Nhánh `engineering/62q-admin-community-polish` từ `main` tại `965e4d50c3b951d2aeab26f31328c4c648a22535`. Đã xác minh #18, #19 và #20 đã hợp nhất, [CI sau merge](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50798756601) thành công. Giữ Iteration 62 và nguyên tệp 052. Anti giữ RC và quyền tích hợp. Hai ghế staging đã chuyển sang tài khoản chính thức theo chủ dự án. Không chạy bootstrap.
+
+- Studio mở ở bảng tổng quan, dùng chung bảng thành viên với đường dẫn cũ. Khóa và mở khóa mỗi thao tác từ 6 xuống 3 bước trên Chromium với dữ liệu mẫu. Mỗi thao tác bỏ một chuyển hướng và một lần yêu cầu làm mới dữ liệu trang. Biên tập trang chủ tại `/studio?view=content`. Báo cáo mở hồ sơ ngay trong thẻ. Biểu mẫu bản đồ, sự kiện và duyệt cửa hàng dùng chung.
+- 053 thêm xác thực lại bằng mật khẩu, thu hồi phiên, ẩn danh tài khoản vĩnh viễn, giữ chứng từ và kiểm soát đồng thời. Xem [hợp đồng xử lý dữ liệu và giới hạn](CODEX_TAKEOVER_HANDOFF.md) trước khi đánh giá. Dữ liệu đã xóa không thể khôi phục bằng rollback.
+- Trà Quán nhận trạng thái khóa từ RPC. Cùng 54 tin mẫu giảm từ 23 nhãn “Đã gửi” xuống 0. Giữ xác thực JWT, nháp, biên nhận, trả lời, sửa, thu hồi và đối chiếu tin theo phiên.
+- 34 tệp SQL chạy trên PostgreSQL cô lập. Đã thử 053 → 052 → 053 và ba giao dịch cạnh tranh với xóa. Xem Draft PR để đối chiếu đúng SHA cùng kết quả hai job. Hosted 053 **PENDING**, `production_ready=false`. Không triển khai, xóa tài khoản thật, đổi giá, phát hành Coin hay xuất bản 28 mẫu.
+
+## Lịch sử đến #20
+
 # Integration 62O + 62P · Migration 052 · Thương Phố & Trà Quán 2.0 · 3.0.0-alpha.63 · 052
 
 Nhánh `integration/62op-commerce-chat` tách từ `main` (`6090ad221852d8cb3d55df33fba1b65e90b154d5`, sau PR #17 62L–62N) và hợp nhất nguyên lịch sử [PR #18](https://github.com/Nhvuu918/dong-xuyen/pull/18) (`395f663076639e3f9b21d529ce83b49699720f83`, 62O) và [PR #19](https://github.com/Nhvuu918/dong-xuyen/pull/19) (`973fc6d5264ab0fac0397c46921b32a3916949b0`, 62P). Giữ nguyên `runtime_version: 3.0.0-alpha.63`, Sơn Hà Đồ, Caro, Sudoku, Avatar editor, Coin P1 retry fix (#13) và RLS.

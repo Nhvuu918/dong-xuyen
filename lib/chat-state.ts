@@ -8,6 +8,9 @@ export type Room = {
   last_message_preview: string | null;
   unread_count: number;
   member_count: number;
+  peer_locked?: boolean;
+  locked_member_ids?: string[];
+  lifecycle_version?: string | null;
   other_user_id?: string | null;
   avatar_url?: string | null;
 };

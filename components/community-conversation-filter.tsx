@@ -113,7 +113,7 @@ export function Inbox({
             >
               <RoomFace room={c} />
               <span className="conversation-copy">
-                <strong>{c.title}</strong>
+                <strong>{c.title}{c.peer_locked && <span className="tea-locked">Đã khóa</span>}</strong>
                 <small>{c.last_message_preview || c.description || 'Chưa có tin nhắn'}</small>
               </span>
               <span className="conversation-meta">

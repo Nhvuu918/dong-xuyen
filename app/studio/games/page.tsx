@@ -1,6 +1,6 @@
 import { authClient } from '../../../lib/auth';
 import { redirect } from 'next/navigation';
-import { SubNav } from '../../../components/sub-nav';
+import { SubNav } from '../navigation';
 import { SubmitButton } from '../../../components/submit-button';
 import { updateGameConfig, updateQuestConfig, updateAchievementConfig } from './actions';
 
@@ -21,21 +21,7 @@ export default async function StudioGamesPage({ searchParams }: { searchParams: 
   const { status } = await searchParams;
   return (
     <main>
-      <SubNav
-        label="Điều hướng Đông Xuyên Studio"
-        breadcrumbs={[{ href: '/studio', label: 'Studio' }, { label: 'Quản lý trò chơi' }]}
-        items={[
-          { href: '/studio', label: 'Nội dung' },
-          { href: '/studio/media', label: 'Thư viện ảnh' },
-          { href: '/studio/map', label: 'Bản đồ & sự kiện' },
-          { href: '/studio/community', label: 'Kiểm duyệt' },
-          { href: '/studio/members', label: 'Thành viên' },
-          { href: '/studio/games', label: 'Trò chơi', active: true },
-          { href: '/studio/store', label: 'Cửa hàng' },
-          { href: '/studio/notifications', label: 'Thông báo' },
-          { href: '/studio/audit', label: 'Nhật ký' },
-        ]}
-      />
+      <SubNav current="games" />
       <section className="panel">
         <p className="eyebrow"><span lang="zh-Hans">东川</span> · QUẢN LÝ TRÒ CHƠI</p>
         <h1>Quản lý trò chơi</h1>
@@ -54,10 +40,11 @@ export default async function StudioGamesPage({ searchParams }: { searchParams: 
         ) : (
           <div className="game-admin-list">
             {(data ?? []).map((game: any) => (
-              <form action={updateGameConfig} className="game-admin-card" key={game.game_key}>
+              <details className="studio-edit" key={game.game_key}>
+                <summary><strong>{game.title}</strong> · {game.enabled?'Đang bật':'Tạm tắt'}</summary>
+              <form action={updateGameConfig} className="game-admin-card">
                 <input type="hidden" name="game_key" value={game.game_key} />
                 <div>
-                  <h2>{game.title}</h2>
                   <p>{game.description}</p>
                 </div>
                 <div className="game-admin-fields">
@@ -118,6 +105,7 @@ export default async function StudioGamesPage({ searchParams }: { searchParams: 
                 {!game.ranked && <small>Trò chơi luyện tập: máy chủ không cấp XP hoặc Coin.</small>}
                 <SubmitButton pendingText="Đang lưu…">Lưu cấu hình</SubmitButton>
               </form>
+              </details>
             ))}
           </div>
         )}
@@ -127,10 +115,11 @@ export default async function StudioGamesPage({ searchParams }: { searchParams: 
         ) : (
           <div className="game-admin-list">
             {(quests ?? []).map((quest: any) => (
-              <form action={updateQuestConfig} className="game-admin-card" key={quest.quest_key}>
+              <details className="studio-edit" key={quest.quest_key}>
+                <summary><strong>{quest.title}</strong> · {quest.enabled?'Đang bật':'Tạm tắt'}</summary>
+              <form action={updateQuestConfig} className="game-admin-card">
                 <input type="hidden" name="quest_key" value={quest.quest_key} />
                 <div>
-                  <h3>{quest.title}</h3>
                   <p>{quest.description} · {quest.period === 'daily' ? 'Hằng ngày' : 'Hằng tuần'}</p>
                 </div>
                 <div className="game-admin-fields">
@@ -156,6 +145,7 @@ export default async function StudioGamesPage({ searchParams }: { searchParams: 
                 </div>
                 <SubmitButton pendingText="Đang lưu…">Lưu nhiệm vụ</SubmitButton>
               </form>
+              </details>
             ))}
           </div>
         )}
@@ -165,10 +155,11 @@ export default async function StudioGamesPage({ searchParams }: { searchParams: 
         ) : (
           <div className="game-admin-list">
             {(achievements ?? []).map((item: any) => (
-              <form action={updateAchievementConfig} className="game-admin-card" key={item.achievement_key}>
+              <details className="studio-edit" key={item.achievement_key}>
+                <summary><strong>{item.title}</strong> · {item.enabled?'Đang bật':'Tạm tắt'}</summary>
+              <form action={updateAchievementConfig} className="game-admin-card">
                 <input type="hidden" name="achievement_key" value={item.achievement_key} />
                 <div>
-                  <h3>{item.title}</h3>
                   <p>{item.description}</p>
                 </div>
                 <div className="game-admin-fields">
@@ -194,6 +185,7 @@ export default async function StudioGamesPage({ searchParams }: { searchParams: 
                 </div>
                 <SubmitButton pendingText="Đang lưu…">Lưu thành tựu</SubmitButton>
               </form>
+              </details>
             ))}
           </div>
         )}

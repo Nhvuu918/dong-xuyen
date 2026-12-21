@@ -80,6 +80,8 @@ export default function CommunityChat({
   showList: () => void;
   hidden: boolean;
 }) {
+  const locked = kind === 'direct' && room.peer_locked === true;
+  const lockedIds = new Set(room.locked_member_ids);
   const myRole = members.find((m) => m.user_id === currentUserId)?.role ?? 'member';
   const canManage = kind === 'group' && ['owner', 'admin'].includes(myRole);
   const key = paperKey(currentUserId, conversationId);
@@ -465,7 +467,7 @@ export default function CommunityChat({
     Object.assign(latestDraftRef.current, { draft: next, pendingMessageId: key, reply: quote });
   }
   async function submit(form: FormData) {
-    if (busyRef.current || busy || !navigator.onLine || !draft.trim() || !draftReady || composing.current)
+    if (busyRef.current || busy || locked || !navigator.onLine || !draft.trim() || !draftReady || composing.current)
       return;
     busyRef.current = true;
     const messageUuid = pendingMessageId || crypto.randomUUID();
@@ -652,7 +654,7 @@ export default function CommunityChat({
           </button>
           <RoomFace room={room} />
           <div className="tea-title">
-            <h2>{room.title}</h2>
+            <h2>{room.title}{locked && <span className="tea-locked">Đã khóa</span>}</h2>
             <small>
               {kind === 'direct'
                 ? 'Trò chuyện riêng'
@@ -693,6 +695,7 @@ export default function CommunityChat({
         </header>
         {history && (
           <ChatHistory
+            key={room.lifecycle_version ?? conversationId}
             viewer={currentUserId}
             onJump={jump}
             room={conversationId}
@@ -775,7 +778,8 @@ export default function CommunityChat({
                   >
                     <div className="bubble-head">
                       {!grouped && !mine && <strong>{m.sender_name}</strong>}
-                      {mine && !m.deleted_at && <span>{seen(m, peer) ? 'Đã xem' : 'Đã gửi'}</span>}
+                      {!mine && !grouped && !locked && lockedIds.has(m.sender_id) && <span className="tea-locked">Đã khóa</span>}
+                      {mine && last?.id === m.id && !m.deleted_at && seen(m, peer) && <span>Đã xem</span>}
                       <time dateTime={m.created_at} suppressHydrationWarning>
                         {clockFormat.format(new Date(m.created_at))}
                       </time>
@@ -820,7 +824,7 @@ export default function CommunityChat({
                             {mutationError && <p role="alert">{mutationError}</p>}
                             <button
                               type="button"
-                              disabled={busy}
+                              disabled={busy || locked}
                               onClick={() => {
                                 changeDraft(draft, m.id);
                                 setMore('');
@@ -941,6 +945,7 @@ export default function CommunityChat({
           </button>
         )}
         <div className="tea-bottom">
+          {locked && <p className="tea-lock-notice" role="status">Tài khoản đã bị khóa. Bạn chỉ có thể xem tin cũ.</p>}
           {reply && (
             <div className="reply-preview">
               <span>
@@ -1056,7 +1061,7 @@ export default function CommunityChat({
               className="tea-smile"
               aria-label="Chọn biểu cảm"
               aria-expanded={emoji}
-              disabled={busy || !draftReady}
+              disabled={locked || busy || !draftReady}
               onClick={() => setEmoji((v) => !v)}
             >
               <svg
@@ -1076,7 +1081,7 @@ export default function CommunityChat({
               name="body"
               ref={editor}
               value={draftReady && !busy ? draft : ''}
-              readOnly={busy || !draftReady}
+              readOnly={locked || busy || !draftReady}
               onChange={(e) => changeDraft(e.target.value)}
               onCompositionStart={() => {
                 composing.current = true;
@@ -1100,21 +1105,21 @@ export default function CommunityChat({
                   (e.ctrlKey || e.metaKey || !window.matchMedia('(pointer: coarse)').matches)
                 ) {
                   e.preventDefault();
-                  if (!busy && draftReady && !offline && draft.trim()) e.currentTarget.form?.requestSubmit();
+                  if (!locked && !busy && draftReady && !offline && draft.trim()) e.currentTarget.form?.requestSubmit();
                 }
               }}
               required
               maxLength={4000}
               rows={1}
-              placeholder={!draftReady ? 'Đang khôi phục bản nháp…' : busy ? 'Đang gửi…' : 'Viết tin nhắn…'}
+              placeholder={locked ? 'Không thể gửi tin' : !draftReady ? 'Đang khôi phục bản nháp…' : busy ? 'Đang gửi…' : 'Viết tin nhắn…'}
               aria-label="Nội dung tin nhắn"
               aria-describedby="tea-help"
             />
             <button
               type="submit"
               aria-label="Gửi"
-              disabled={busy || !draftReady || offline || !draft.trim()}
-              title={offline ? 'Chờ kết nối mạng' : !draft.trim() ? 'Nhập nội dung để gửi' : 'Gửi tin nhắn'}
+              disabled={locked || busy || !draftReady || offline || !draft.trim()}
+              title={locked ? 'Tài khoản đã bị khóa' : offline ? 'Chờ kết nối mạng' : !draft.trim() ? 'Nhập nội dung để gửi' : 'Gửi tin nhắn'}
             >
               <svg
                 width="21"
@@ -1223,13 +1228,14 @@ export default function CommunityChat({
                 />
                 <span>
                   <strong>
-                    <Link href={`/members/${m.user_id}`}>{m.display_name}</Link>
+                    {lockedIds.has(m.user_id) ? <span>{m.display_name}<span className="tea-locked">Đã khóa</span></span> :
+                    <Link href={`/members/${m.user_id}`}>{m.display_name}</Link>}
                   </strong>
                   <small>
-                    {m.role === 'owner' ? 'Chủ nhóm' : m.role === 'admin' ? 'Quản trị viên' : 'Thành viên'} ·{' '}
-                    {m.last_seen_at && nowMs !== null && nowMs - new Date(m.last_seen_at).getTime() < 120000
+                    {m.role === 'owner' ? 'Chủ nhóm' : m.role === 'admin' ? 'Quản trị viên' : 'Thành viên'}
+                    {!lockedIds.has(m.user_id) && <> · {m.last_seen_at && nowMs !== null && nowMs - new Date(m.last_seen_at).getTime() < 120000
                       ? 'Đang hoạt động'
-                      : 'Ngoại tuyến'}
+                      : 'Ngoại tuyến'}</>}
                   </small>
                 </span>
                 {canManage && myRole === 'owner' && m.user_id !== currentUserId && m.role !== 'owner' && (
