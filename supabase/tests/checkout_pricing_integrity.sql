@@ -59,8 +59,8 @@ begin
   insert into public.dx_store_products(seller_id,category_id,slug,title,description,product_type,price_coins,giftable,status,metadata)
     values (null,(select id from public.dx_store_categories where slug='badge' limit 1),'qa52-prod-2','Badge 052 B','Desc','badge',80,true,'active','{}'::jsonb)
     returning id into p2;
-  insert into public.dx_store_promotions(code,title,discount_bps,max_discount_coins,per_user_limit,starts_at,ends_at,enabled)
-    values (promo_code,'Promo 052',2000,50,1,now()-interval '1 hour',now()+interval '1 hour',true);
+  insert into public.dx_store_promotions(code,discount_bps,max_discount_coins,per_user_limit,starts_at,ends_at,enabled)
+    values (promo_code,2000,50,1,now()-interval '1 hour',now()+interval '1 hour',true);
 
   perform set_config('request.jwt.claims',jsonb_build_object('sub',buyer::text,'session_id',sess_b::text,'role','authenticated')::text,true);
   perform set_config('role','authenticated',true);
