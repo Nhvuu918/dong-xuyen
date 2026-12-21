@@ -62,7 +62,7 @@ b3b60eacab32a4db9617bc47119395171303ae32876c2ab9d8c6df14c7da75d6  ./app/forgot-p
 6d1b9f0c13dbb51d59f6e09b131939ec1e64e4cce40bb86bc2bd26f93e157e6e  ./app/frontend-foundation.css
 ece0db43b388914cd451f1450f7c215232cbfdf5e6f8d4bf60d85dffcda59333  ./app/frontend-icons.tsx
 3e03b3769740269a4aad63ca431329975502000c150449551400ac536484ac02  ./app/frontend-polish.css
-ed8f7f57814d8ebbc970e71e6ef0a3914dbe44721e1cc2edeb0274d9121eab41  ./app/frontend-shell.tsx
+66a0ba45d08cef117974e1d70e99a0ec656c9937b237f6a6efbaf3af32926e5a  ./app/frontend-shell.tsx
 6a27a9c93a381aedc972383a09184c9912e2af8a1c1963ca4d1cdf378ae84702  ./app/frontend-workspace.css
 55769b21f6feac693f4753469780267fa751b11607515f8fcc8ef4d8f9437cb8  ./app/games/actions.ts
 b3f7e7999774ffcbfa5ea8a865ef6b76d6559e82f1a8afb506674eb27ccce7c0  ./app/games/gomoku-actions.ts
@@ -401,7 +401,7 @@ b7b7e2bf43d13edb9d10e39b49300155e4dc69b18fc2f858d07954a3a2904d3f  ./public/world
 786000902990abce976921561db7d35edef8a694599c499fc5a77b5bd00a9540  ./scripts/acceptance.mjs
 756cd0f91a845c6f09580eae5312de1706e316ff52e0ef1afd94b42c58772009  ./scripts/browser-e2e-62d.mjs
 0d456928c92ecd9a91784eb91087e624e97ee0d5e06ab4a58958e9f0b2b6703a  ./scripts/browser-e2e-62e.mjs
-a9d0c2721786c31704de0a6250f33ad6e46b01d63748006be57ebadf095ee5f0  ./scripts/browser-local.mjs
+d55fa8806417a2b9ceec4faf9384e301213ceb835e2a68506ca5bb9bc6cc870d  ./scripts/browser-local.mjs
 2861baaeeb0822e6f656d0c9db3c4c89d7cf7f97fb356a52be0b2eb37fad3534  ./scripts/browser-memory.mjs
 4001a8192fe03d7b24baad6d74a3398a8bbb54770c409956c5a5952e50c7a052  ./scripts/browser-staging.mjs
 09315522aacdac72263eb8aa08ca413de6cc5747ffadee2d601f741b7fcb2722  ./scripts/check-dependencies.mjs

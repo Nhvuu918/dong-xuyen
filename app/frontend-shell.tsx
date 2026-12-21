@@ -3,7 +3,8 @@ import Link from 'next/link';
 import NavIcon, { type NavIconName } from './frontend-icons';
 import AppearancePanel from './appearance-panel';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
+import Loading from './loading';
 import type { Content } from '../lib/content-schema';
 
 const baseDestinations: ReadonlyArray<readonly [string, NavIconName, string]> = [
@@ -73,7 +74,9 @@ export default function FrontendShell({
         <AppearancePanel defaults={content.appearance} />
       </aside>
       <div className="dx-workspace" id="dx-workspace" tabIndex={-1}>
-        {children}
+        {/* The streamed map segment can still be pending when the shell hydrates.
+            Keep the boundary in the client shell so React can claim the workspace once. */}
+        {path === '/map' ? <Suspense fallback={<Loading />}>{children}</Suspense> : children}
       </div>
     </div>
   );

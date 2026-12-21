@@ -123,6 +123,15 @@ async function checkWorld(page) {
 }
 
 async function checkWorldFallback(page) {
+  // An error boundary arriving after the layout used to rehydrate the workspace twice.
+  const boundary = '**/_next/static/chunks/app/error-*.js*';
+  let delayed = 0;
+  const lateBoundary = async route => {
+    delayed++;
+    await new Promise(resolve => setTimeout(resolve,120));
+    await route.continue();
+  };
+  if (page.viewportSize().width === 390) await page.route(boundary,lateBoundary);
   const abort = route => route.abort();
   await page.route('**/world/*.avif',abort);
   try {
@@ -136,8 +145,10 @@ async function checkWorldFallback(page) {
     await page.locator('.art-failure').waitFor();
     await page.locator('.world-index button').filter({hasText:'Kỳ Viện'}).click();
     await page.locator('#world-info a[href="/games"]').waitFor();
+    if (page.viewportSize().width === 390) assert.ok(delayed > 0, 'expected delayed app error boundary');
     console.log('PASS WebP fallback and navigation without artwork');
   } finally {
+    await page.unroute(boundary,lateBoundary);
     await page.unroute('**/world/*.avif',abort);
     await page.unroute('**/world/*.webp',abort);
   }
