@@ -19,7 +19,7 @@ async function run(f){let sql=fs.readFileSync('supabase/'+f,'utf8').replace(/^\\
 for(let f of fs.readdirSync('supabase/migrations').sort())if(!await run('migrations/'+f))process.exit(1)
 console.log('Ordered migrations applied')
 let status=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s;console.log(status.version,Object.entries(status.checks).filter(x=>!x[1]))
-if(status.version!=='3.0.0-alpha.63'||status.migration_level!==51||status.checks.lint_security_hardening!==true||status.checks.data_contract_access!==true||status.checks.profile_cosmetic_access!==true||status.checks.registration_hook_grants!==true||status.checks.store_admin_seller_access!==true||Object.entries(status.checks).some(([name,ok])=>!ok&&name!=='admin_slots')) throw Error('Readiness failed before seat assignment')
+if(status.version!=='3.0.0-alpha.63'||status.migration_level!==52||status.checks.checkout_pricing_integrity!==true||status.checks.lint_security_hardening!==true||status.checks.data_contract_access!==true||status.checks.profile_cosmetic_access!==true||status.checks.registration_hook_grants!==true||status.checks.store_admin_seller_access!==true||Object.entries(status.checks).some(([name,ok])=>!ok&&name!=='admin_slots')) throw Error('Readiness failed before seat assignment')
 for(let f of SQL_ACCEPTANCE_FILES)if(await run('tests/'+f))console.log('ok',f)
 if(!await run('rollback/202612170051_lint_and_security_hardening.rollback.sql')) process.exit(1)
 const before051=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s

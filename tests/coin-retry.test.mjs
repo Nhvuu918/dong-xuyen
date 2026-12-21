@@ -17,7 +17,7 @@ const hooks = registerHooks({
   },
 });
 const { client } = await import(auth);
-const { sendStoreCoins, checkoutStoreCart } = await import('../app/store/actions.ts');
+const { sendStoreCoins, quoteStoreCheckout, checkoutStoreCart } = await import('../app/store/actions.ts');
 hooks.deregister();
 
 function transfer(result, active = true) {
@@ -63,18 +63,24 @@ test('checkout preflight, transport retry and receipt validation run against the
   const line={product_id:randomUUID(),title:'Lê',product_type:'badge',giftable:true,price_coins:60};
   const {cartSnapshot}=await import('../lib/store-integrity.ts');
   const form=new FormData();
-  for(const [name,value] of Object.entries({buyer,quote:cartSnapshot([line]),recipient_id:recipient,idempotency_key:key}))form.set(name,value);
+  for(const [name,value] of Object.entries({buyer,quote:cartSnapshot([line]),expected_subtotal:'60',expected_total:'60',recipient_id:recipient,idempotency_key:key}))form.set(name,value);
   const receipt={id,recipient_id:recipient,subtotal_coins:60,total_coins:60,discount_coins:0,status:'paid',
     items:[{title:line.title,product_type:line.product_type,quantity:1,unit_price_coins:60,discount_coins:0}]};
   let active=false, rows=[],detail=null, calls=0;
   client.rpc=async(name,args)=>{
     if(name==='dx_session_active')return {data:active};
     if(name==='dx_store_cart_get')return {data:rows};
+    if(name==='dx_store_checkout_quote')return {data:{items:JSON.parse(cartSnapshot([line])),subtotal_coins:60,discount_coins:10,total_coins:50,promo_code:'SALE'}};
     if(name==='dx_store_checkout'){
       assert.equal(args.p_idempotency_key,key);
       assert.equal(args.p_recipient_id,recipient);
+      assert.deepEqual(args.p_expected_items,JSON.parse(cartSnapshot([line])));
+      assert.equal(args.p_expected_subtotal,60);
+      assert.equal(args.p_expected_total,60);
       if(++calls===1)return {error:{message:'network'}};
-      return {data:{order_id:id,total_coins:60,discount_coins:0,status:'paid'}};
+      if(calls===2)return {error:{code:'40001',message:'price_changed'}};
+      if(calls===3)return {error:{code:'40001',message:'cart_changed'}};
+      return {data:{order_id:id,subtotal_coins:60,total_coins:60,discount_coins:0,status:'paid'}};
     }
     assert.equal(name,'dx_store_order_detail');
     assert.equal(args.p_order_id,id);
@@ -82,13 +88,18 @@ test('checkout preflight, transport retry and receipt validation run against the
   };
   await assert.rejects(checkoutStoreCart(form),{message:'/login?status=session'});
   active=true;
+  const quoteForm=new FormData(); quoteForm.set('recipient_id',recipient); quoteForm.set('promo_code','sale');
+  assert.deepEqual(await quoteStoreCheckout(quoteForm),{status:'quoted',quote:cartSnapshot([line]),subtotal:60,discount:10,total:50,promoCode:'SALE'});
   for(const cart of [[],[{...line,price_coins:65}],[{...line,giftable:false}]]){
     rows=cart;
     assert.equal((await checkoutStoreCart(form)).status,'changed');
   }
   assert.equal(calls,0);
   rows=[line];
-  for(const value of [null,null,{...receipt,id:randomUUID()},{...receipt,recipient_id:buyer},{...receipt,status:'pending'}]){
+  assert.equal((await checkoutStoreCart(form)).status,'unconfirmed');
+  assert.equal((await checkoutStoreCart(form)).status,'price_changed');
+  assert.equal((await checkoutStoreCart(form)).status,'cart_changed');
+  for(const value of [null,null,{...receipt,id:randomUUID()},{...receipt,recipient_id:buyer},{...receipt,status:'pending'},{...receipt,total_coins:55,subtotal_coins:55}]){
     detail=value;
     assert.equal((await checkoutStoreCart(form)).status,'unconfirmed');
   }

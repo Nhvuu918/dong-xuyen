@@ -22,6 +22,7 @@ export const SQL_ACCEPTANCE_FILES = Object.freeze([
   'profile_cosmetic_access.sql',
   'data_contracts.sql',
   'lint_and_security_hardening.sql',
+  'checkout_pricing_integrity.sql',
   'notifications_center.sql',
   'notification_preferences.sql',
   'admin_audit_access.sql',

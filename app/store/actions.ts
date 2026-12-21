@@ -34,17 +34,67 @@ export async function removeStoreItem(form: FormData) {
   redirect(error || data !== true ? '/store?status=remove_failed' : '/store?status=removed');
 }
 
+export async function quoteStoreCheckout(form: FormData) {
+  const recipientRaw = String(form.get('recipient_id') ?? '').trim();
+  const promoRaw = String(form.get('promo_code') ?? '').trim().toUpperCase();
+  if ((recipientRaw && !isCommunityUuid(recipientRaw)) || (promoRaw && !/^[A-Z0-9-]{3,24}$/.test(promoRaw))) {
+    return { status: 'invalid' as const };
+  }
+  const { client, user } = await activeClient();
+  if (user.id === recipientRaw) return { status: 'invalid' as const };
+  const { data, error } = await client.rpc('dx_store_checkout_quote', {
+    p_recipient_id: recipientRaw || null,
+    p_promo_code: promoRaw || null,
+  });
+  if (error) return { status: paymentError(error.message) };
+  if (!data || !Array.isArray(data.items) || !data.items.length
+    || !Number.isSafeInteger(data.subtotal_coins) || data.subtotal_coins <= 0
+    || !Number.isSafeInteger(data.discount_coins) || data.discount_coins < 0
+    || !Number.isSafeInteger(data.total_coins) || data.total_coins < 0
+    || data.subtotal_coins - data.discount_coins !== data.total_coins) {
+    return { status: 'unconfirmed' as const };
+  }
+  return {
+    status: 'quoted' as const,
+    quote: JSON.stringify(data.items),
+    subtotal: data.subtotal_coins as number,
+    discount: data.discount_coins as number,
+    total: data.total_coins as number,
+    promoCode: (data.promo_code ?? '') as string,
+  };
+}
+
 export async function checkoutStoreCart(form: FormData) {
   const idempotencyKey = String(form.get('idempotency_key') ?? '');
   const recipientRaw = String(form.get('recipient_id') ?? '').trim();
   const promoRaw = String(form.get('promo_code') ?? '').trim().toUpperCase();
   const expected = String(form.get('quote') ?? '');
+  const expectedSubtotalRaw = form.get('expected_subtotal');
+  const expectedTotalRaw = form.get('expected_total');
   if (!isCommunityUuid(idempotencyKey) || (recipientRaw && !isCommunityUuid(recipientRaw)) ||
     (promoRaw && !/^[A-Z0-9-]{3,24}$/.test(promoRaw)) || !expected || expected.length>16000) return { status:'invalid' };
+  let expectedItems: unknown[];
+  try {
+    const parsed = JSON.parse(expected);
+    if (!Array.isArray(parsed) || parsed.length < 1 || parsed.length > 20) return { status: 'invalid' };
+    expectedItems = parsed;
+  } catch {
+    return { status: 'invalid' };
+  }
+  const derivedSubtotal = expectedItems.reduce<number>((sum, item) => {
+    const price = Array.isArray(item) ? Number(item[1]) : NaN;
+    return Number.isSafeInteger(price) && price > 0 ? sum + price : NaN;
+  }, 0);
+  if (!Number.isSafeInteger(derivedSubtotal) || derivedSubtotal <= 0) return { status: 'invalid' };
+  const expectedSubtotal = expectedSubtotalRaw !== null && String(expectedSubtotalRaw) !== '' ? Number(expectedSubtotalRaw) : derivedSubtotal;
+  const expectedTotal = expectedTotalRaw !== null && String(expectedTotalRaw) !== '' ? Number(expectedTotalRaw) : (promoRaw ? NaN : derivedSubtotal);
+  if (!Number.isSafeInteger(expectedSubtotal) || expectedSubtotal <= 0 || !Number.isSafeInteger(expectedTotal) || expectedTotal < 0 || expectedTotal > expectedSubtotal) {
+    return { status: 'invalid' };
+  }
   const { client, user } = await activeClient();
   if (form.get('buyer') !== user.id || user.id === recipientRaw) return { status:'invalid' };
 
-  // The browser quote is a stale-view guard only. RPC 051 calculates and locks the actual prices.
+  // Pre-flight check guards stale views; RPC 052 re-locks and verifies quote atomically.
   const cart = await client.rpc('dx_store_cart_get');
   if (cart.error || !Array.isArray(cart.data)) return { status:'unconfirmed' };
   if (!matchesQuote(cart.data,expected,Boolean(recipientRaw))) return { status:'changed' };
@@ -52,6 +102,9 @@ export async function checkoutStoreCart(form: FormData) {
     p_idempotency_key: idempotencyKey,
     p_recipient_id: recipientRaw || null,
     p_promo_code: promoRaw || null,
+    p_expected_items: expectedItems,
+    p_expected_subtotal: expectedSubtotal,
+    p_expected_total: expectedTotal,
   });
   if (error) return { status:paymentError(error.message) };
   if (data?.status!=='paid' || !isCommunityUuid(data.order_id)) return {status:'unconfirmed'};
@@ -59,6 +112,7 @@ export async function checkoutStoreCart(form: FormData) {
   const receipt=detail.data;
   if (detail.error || !trustedReceipt(receipt) || receipt.id!==data.order_id || !samePurchase(cart.data,receipt.items) ||
     receipt.total_coins!==data.total_coins || receipt.discount_coins!==data.discount_coins ||
+    receipt.total_coins!==expectedTotal || receipt.subtotal_coins!==expectedSubtotal ||
     receipt.recipient_id!==(recipientRaw||user.id)) return {status:'unconfirmed'};
   revalidatePath('/store'); revalidatePath('/store/wallet'); revalidatePath('/store/orders');
   return {status:'paid',orderId:receipt.id};

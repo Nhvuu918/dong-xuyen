@@ -58,8 +58,13 @@ export async function testGameEconomy(connect) {
     const giftKey = randomUUID(), orderKey = randomUUID();
     const gift = (client, key = giftKey, amount = 40) =>
       rpc(client, "dx_store_coin_transfer($1,$2,'QA',$3)", [bob, amount, key]);
-    const checkout = (client, key = orderKey, recipient = null) =>
-      rpc(client, 'dx_store_checkout($1,$2,null)', [key, recipient]);
+    const quote = async (client, recipient = null, promo = null) =>
+      rpc(client, 'dx_store_checkout_quote($1,$2)', [recipient, promo]);
+    const checkout = (client, key = orderKey, recipient = null, q = null, promo = null) => {
+      if (!q) throw new Error('Expected quote for 052 checkout');
+      return rpc(client, 'dx_store_checkout($1,$2,$3,$4::jsonb,$5,$6)',
+        [key, recipient, promo, JSON.stringify(q.items), q.subtotal_coins, q.total_coins]);
+    };
     const add = async slug => assert.equal(await rpc(first,
       'dx_store_cart_add((select product_id from public.dx_store_catalog_list() where slug=$1))', [slug]), true);
 
@@ -70,18 +75,34 @@ export async function testGameEconomy(connect) {
     assert.equal(duplicate, transfer);
     await assert.rejects(gift(retry, giftKey, 41), { code: '22023', message: 'transfer key conflict' });
     await add('first-light-badge');
-    await assert.rejects(checkout(first,randomUUID(),randomUUID()),{code:'42501',message:'recipient unavailable'});
+    const badgeQuote = await quote(first);
+    assert.equal(badgeQuote.total_coins, 60);
+    // Legacy 3-arg RPC must refuse execution for authenticated users.
+    await assert.rejects(rpc(first, 'dx_store_checkout($1,null,null)', [randomUUID()]), { code: '42501' });
+    await assert.rejects(checkout(first,randomUUID(),randomUUID(),badgeQuote),{code:'42501',message:'recipient unavailable'});
+    // Concurrent price change while holding product lock -> waiting checkout rejects with 40001 price_changed.
+    await db.query('begin');
+    await db.query("update public.dx_store_products set price_coins=65 where slug='first-light-badge'");
+    const racingCheckout = checkout(retry, randomUUID(), null, badgeQuote).then(
+      () => ({ ok: true }),
+      err => ({ ok: false, code: err.code, message: err.message }),
+    );
+    await new Promise(r => setTimeout(r, 80));
+    await db.query('commit');
+    const raceResult = await racingCheckout;
+    assert.deepEqual(raceResult, { ok: false, code: '40001', message: 'price_changed' });
+    await db.query("update public.dx_store_products set price_coins=60 where slug='first-light-badge'");
     await db.query(`insert into public.dx_store_promotions(code,discount_bps,max_discount_coins,starts_at,ends_at)
       values ('QA-EXPIRED',1000,10,now()-interval '2 days',now()-interval '1 day')`);
-    await assert.rejects(rpc(first,"dx_store_checkout($1,null,'QA-EXPIRED')",[randomUUID()]),
+    await assert.rejects(checkout(first,randomUUID(),null,badgeQuote,'QA-EXPIRED'),
       {code:'22023',message:'promotion unavailable'});
-    const [order, replay] = await contend(checkout);
+    const [order, replay] = await contend(c => checkout(c, orderKey, null, badgeQuote));
     assert.ok(order.order_id);
     assert.equal(order.status, 'paid');
     assert.equal(order.total_coins, 60);
     assert.equal(replay.order_id, order.order_id);
     assert.equal(replay.idempotent, true);
-    await assert.rejects(checkout(retry, orderKey, bob), { code: '22023', message: 'checkout key conflict' });
+    await assert.rejects(checkout(retry, orderKey, bob, badgeQuote), { code: '22023', message: 'checkout key conflict' });
 
     const detail=await rpc(first,'dx_store_order_detail($1)',[order.order_id]);
     assert.equal(detail.id,order.order_id);
@@ -99,7 +120,8 @@ export async function testGameEconomy(connect) {
 
     // Both operations fit the remaining 125 Coin separately. Only the first may spend.
     await add('pear-sticker-pack');
-    await contend(c => gift(c, randomUUID()), c => checkout(c, randomUUID()),
+    const stickerQuote = await quote(first);
+    await contend(c => gift(c, randomUUID()), c => checkout(c, randomUUID(), null, stickerQuote),
       { code: 'P0001', message: 'insufficient coins' });
     const { rows: [state] } = await db.query(`select
       (select count(*)::int from public.dx_store_coin_transfers where sender_id=$1) as gifts,

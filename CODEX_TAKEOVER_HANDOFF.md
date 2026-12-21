@@ -1,8 +1,10 @@
-# Bàn giao Tích hợp 62O + 62P (`integration/62op-commerce-chat`)
+# Bàn giao Tích hợp 62O + 62P · Migration 052 (`integration/62op-commerce-chat`)
 
 - Hợp nhất nguyên lịch sử [PR #18](https://github.com/Nhvuu918/dong-xuyen/pull/18) (`395f663`, 62O Thương Phố) và [PR #19](https://github.com/Nhvuu918/dong-xuyen/pull/19) (`973fc6d`, 62P Trà Quán 2.0) lên nền `main` (`6090ad221852d8cb3d55df33fba1b65e90b154d5`).
-- Giữ `runtime_version: 3.0.0-alpha.63`, `migration_level: 51`, `hosted_staging_status: PENDING`, `production_ready: false`. Không tự sửa schema/RPC, giá bán hoặc Coin.
-- Các quyết định **PROPOSAL/DEFERRED** của cả 62O và 62P được bảo toàn nguyên vẹn ở hai mục bên dưới (bao gồm 28 mẫu catalog mới, khóa phiên bản giá trong `dx_store_checkout`, sticker trong chat, typing, tệp/thoại, ghim, cảm xúc, Tư Viện, Bang hội, Presence, Thiên Hạ).
+- Bổ sung **migration `052`** (`202612170052_checkout_pricing_integrity.sql` + rollback + SQL test `checkout_pricing_integrity.sql`) khóa nguyên tử `items`, `subtotal` và `total` trong `dx_store_checkout`, bổ sung `dx_store_checkout_quote`, thu hồi/khóa RPC cũ 3 tham số. Giữ nguyên `runtime_version: 3.0.0-alpha.63`, `hosted_staging_status: PENDING` cho SHA mới, `production_ready: false`.
+- **Chuyển ghế Admin (chờ chủ dự án):** Giữ nguyên 2 ghế test trong `dx_private.admin_slots`; không tự đổi ghế hoặc xóa tài khoản đang giữ ghế khi chưa có Gmail đã xác minh và phê duyệt.
+- **Dọn tài khoản synthetic `dx.op62*` (chờ xử lý không phá FK):** Không xóa lịch sử hội thoại để gỡ FK; đề xuất ban tài khoản (`banned_until`) + thu hồi phiên qua Auth Admin API / `dx_private.member_controls` nếu chủ dự án duyệt.
+- Các quyết định **PROPOSAL/DEFERRED** của cả 62O và 62P được bảo toàn nguyên vẹn bên dưới (28 mẫu catalog mới, sticker trong chat, typing, tệp/thoại, ghim, cảm xúc, Tư Viện, Bang hội, Presence, Thiên Hạ).
 
 # Bàn giao 62O · Thương Phố
 

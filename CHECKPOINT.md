@@ -1,12 +1,12 @@
-# Integration 62O + 62P · Thương Phố & Trà Quán 2.0 · 3.0.0-alpha.63 · 051
+# Integration 62O + 62P · Migration 052 · Thương Phố & Trà Quán 2.0 · 3.0.0-alpha.63 · 052
 
-Nhánh `integration/62op-commerce-chat` tách từ `main` (`6090ad221852d8cb3d55df33fba1b65e90b154d5`, sau PR #17 62L–62N) và hợp nhất nguyên lịch sử [PR #18](https://github.com/Nhvuu918/dong-xuyen/pull/18) (`395f663076639e3f9b21d529ce83b49699720f83`, 62O) và [PR #19](https://github.com/Nhvuu918/dong-xuyen/pull/19) (`973fc6d5264ab0fac0397c46921b32a3916949b0`, 62P). Giữ nguyên `runtime_version: 3.0.0-alpha.63`, `migration_level: 51`, Sơn Hà Đồ, Caro, Sudoku, Avatar editor, Coin P1 retry fix (#13) và RLS.
+Nhánh `integration/62op-commerce-chat` tách từ `main` (`6090ad221852d8cb3d55df33fba1b65e90b154d5`, sau PR #17 62L–62N) và hợp nhất nguyên lịch sử [PR #18](https://github.com/Nhvuu918/dong-xuyen/pull/18) (`395f663076639e3f9b21d529ce83b49699720f83`, 62O) và [PR #19](https://github.com/Nhvuu918/dong-xuyen/pull/19) (`973fc6d5264ab0fac0397c46921b32a3916949b0`, 62P). Giữ nguyên `runtime_version: 3.0.0-alpha.63`, Sơn Hà Đồ, Caro, Sudoku, Avatar editor, Coin P1 retry fix (#13) và RLS.
 
+- **Migration `052` (phê duyệt Phương án A):** `supabase/migrations/202612170052_checkout_pricing_integrity.sql` (cùng rollback `supabase/rollback/202612170052_checkout_pricing_integrity.rollback.sql` và SQL test `supabase/tests/checkout_pricing_integrity.sql`) xử lý triệt để Checkout Pricing Race (`TOCTOU`): bổ sung `dx_store_checkout_quote(uuid,text)`, thu hồi và khóa cứng RPC cũ `dx_store_checkout(uuid,uuid,text)` (`checkout_quote_required`), yêu cầu `dx_store_checkout(uuid,uuid,text,jsonb,integer,integer)` đối chiếu items/subtotal/total trên các dòng đã khóa `FOR UPDATE` trước khi trừ Coin (`cart_changed`/`price_changed` mã `40001`). Kiểm tra idempotency vẫn chạy trước để retry sau khi đã commit luôn trả biên nhận gốc.
+- **Sửa lỗi Realtime JWT (`57e47ba`):** `components/community-sync.tsx` chờ `client.realtime.setAuth()` trước khi `channel.subscribe()` và làm mới JWT khi `TOKEN_REFRESHED`, chặn lỗi RLS lọc mất 100% sự kiện `dx_messages` trên Supabase hosted.
 - **Xung đột đã xử lý:** `tests/integration/isolated-auth.mjs` (giữ cả bài thử Store 62O lẫn `checkRevocation(..., admin, ids)` của 62P), `CHECKPOINT.md`, `CODEX_TAKEOVER_HANDOFF.md`, `RELEASE_MANIFEST.json`, `SHA256SUMS.txt`. `app/notifications/page.tsx` tự động gộp cả `notification-sync` (62P) và liên kết biên nhận đơn hàng `?order=<id>#bien-nhan` (62O).
-- **Trạng thái hiện tại:** `hosted_staging_status=PENDING` cho SHA tích hợp mới, `production_ready=false`. Chưa triển khai Production. Giữ nguyên PR #18 và #19 cho đến khi hoàn tất nghiệm thu.
-- **Lưu ý giới hạn đã biết (không tự sửa schema/RPC):**
-  - **62O:** `dx_store_checkout` (051) chưa nhận tham số giá dự kiến/phiên bản giỏ nên còn cửa sổ TOCTOU hẹp giữa `dx_store_cart_get` và khóa `FOR UPDATE OF p`. 28 mẫu mới trong `catalog/62o.json` chờ phê duyệt, không tự xuất bản.
-  - **62P:** cập nhật thu hồi/RLS có thể trễ tối đa đến lần đối chiếu kế tiếp (focus/online/visibility hoặc chu kỳ 45s / 15s khi kênh lỗi). Typing, sticker trong chat, ảnh/tệp/thoại, ghim, cảm xúc giữ **DEFERRED**.
+- **Trạng thái hiện tại:** `migration_level: 52`, `33` tệp SQL acceptance, `hosted_staging_status=PENDING` cho SHA mới chứa migration 052, `production_ready=false`. Chưa triển khai Production.
+- **DEFERRED / PROPOSAL:** 28 mẫu catalog mới chưa xuất bản, không tự đặt giá, sticker trong chat, typing, ảnh/tệp/thoại, ghim, cảm xúc, Presence, Thiên Hạ.
 
 ## Lịch sử 62O · Thương Phố
 

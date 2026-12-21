@@ -1,3 +1,9 @@
+# Integration 62O + 62P · 3.0.0-alpha.63 · 052
+
+Từ `051` chỉ áp dụng `supabase/migrations/202612170052_checkout_pricing_integrity.sql` (giữ nguyên `runtime_version: 3.0.0-alpha.63`, nâng `migration_level: 52`). Bổ sung `dx_store_checkout_quote(uuid,text)` (read-only), khóa/từ chối hoàn toàn RPC cũ `dx_store_checkout(uuid,uuid,text)` (`checkout_quote_required`, thu hồi quyền thực thi từ `public/anon/authenticated`), và triển khai `dx_store_checkout(uuid,uuid,text,jsonb,integer,integer)` xác minh `p_expected_items`, `p_expected_subtotal`, `p_expected_total` ngay trong cùng transaction đã khóa cart, products, promotion và wallets. Xác nhận `checks.checkout_pricing_integrity = true` và đủ **33 tệp SQL** trong [runner](scripts/run-sql-acceptance.mjs).
+
+Khi quay về `051`, tạm dừng ứng dụng `052`, chạy `supabase/rollback/202612170052_checkout_pricing_integrity.rollback.sql`, triển khai lại ứng dụng `051`, chạy `notify pgrst, 'reload schema'` và xác nhận `migration_level = 51` (không còn khóa `checkout_pricing_integrity` trong `checks`). Lưu ý rollback khôi phục lại khoảng hở TOCTOU giá trước khi giao dịch khóa.
+
 # Iteration 62E–62G · 3.0.0-alpha.63 · 051
 
 Từ `050` chỉ áp dụng `supabase/migrations/202612170051_lint_and_security_hardening.sql` trên DB cô lập được duyệt (giữ nguyên `runtime_version: 3.0.0-alpha.63`, nâng `migration_level: 51`). Dọn sạch 5 cảnh báo PL/pgSQL (`public`, `dx_private`), khóa oracle trạng thái bán sản phẩm trong `dx_store_seller_product_save` (`42501`), thêm index `dx_notifications_user_feed_idx` (bỏ `dx_notifications_user_created_idx`) và `dx_friendships_user_high_status_idx`. Xác nhận `checks.lint_security_hardening = true` và đủ **32 tệp SQL** trong [runner](scripts/run-sql-acceptance.mjs).

@@ -3,8 +3,10 @@ export function cartSnapshot(lines:CartLine[]) {
   return JSON.stringify(lines.map(p=>[p.product_id,p.price_coins,p.giftable,p.product_type,p.title])
     .sort((a,b)=>String(a[0]).localeCompare(String(b[0]))));
 }
-export function retryIdentity(userId:string,snapshot:string,promo:string,recipient:string) {
-  return JSON.stringify([userId,snapshot,promo.trim().toUpperCase(),recipient.trim().toLowerCase()]);
+export function retryIdentity(userId:string,snapshot:string,promo:string,recipient:string,expectedTotal?:number) {
+  const base=[userId,snapshot,promo.trim().toUpperCase(),recipient.trim().toLowerCase()];
+  if(expectedTotal!==undefined && Number.isSafeInteger(expectedTotal) && expectedTotal>=0) base.push(String(expectedTotal));
+  return JSON.stringify(base);
 }
 export function matchesQuote(lines:CartLine[], expected:string, gifting:boolean) {
   return lines.length>0 && lines.length<=20 && lines.every(row=>Number.isSafeInteger(row.price_coins) &&
@@ -13,6 +15,9 @@ export function matchesQuote(lines:CartLine[], expected:string, gifting:boolean)
 export function paymentError(message?:string) {
   switch(message) {
     case 'checkout key conflict': return 'key_conflict';
+    case 'checkout_quote_required': return 'invalid';
+    case 'price_changed': return 'price_changed';
+    case 'cart_changed': return 'cart_changed';
     case 'insufficient coins': return 'insufficient';
     case 'promotion unavailable': return 'promotion';
     case 'recipient unavailable': return 'recipient';
@@ -20,7 +25,7 @@ export function paymentError(message?:string) {
     default: return 'unconfirmed';
   }
 }
-export function trustedReceipt(value:unknown):value is {id:string;recipient_id:string|null;total_coins:number;discount_coins:number;items:Record<string,unknown>[]} {
+export function trustedReceipt(value:unknown):value is {id:string;recipient_id:string|null;subtotal_coins:number;total_coins:number;discount_coins:number;items:Record<string,unknown>[]} {
   if(!value || typeof value!=='object') return false;
   const r=value as Record<string,unknown>;
   if(r.status!=='paid' || typeof r.id!=='string' || !r.id ||

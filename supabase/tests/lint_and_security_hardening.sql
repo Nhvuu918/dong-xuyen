@@ -14,7 +14,7 @@ declare
 begin
   -- Verify release gate 051
   select public.dx_platform_release_status() into rel;
-  if rel->>'version'<>'3.0.0-alpha.63' or (rel->>'migration_level')::int <> 51
+  if rel->>'version'<>'3.0.0-alpha.63' or (rel->>'migration_level')::int <> 52
      or coalesce((rel->'checks'->>'lint_security_hardening')::boolean,false) is not true then
     raise exception 'release status mismatch for 051: %', rel;
   end if;
