@@ -1,6 +1,6 @@
 import { authClient } from '../../../lib/auth';
 import { redirect } from 'next/navigation';
-import { SubNav } from '../../../components/sub-nav';
+import { SubNav } from '../navigation';
 import { SubmitButton } from '../../../components/submit-button';
 import { broadcastAnnouncement } from './actions';
 
@@ -18,21 +18,7 @@ export default async function StudioNotifications({ searchParams }: { searchPara
   const count = params.status === 'sent' && /^\d+$/.test(params.count ?? '') ? Number(params.count) : 0;
   return (
     <main>
-      <SubNav
-        label="Điều hướng Đông Xuyên Studio"
-        breadcrumbs={[{ href: '/studio', label: 'Studio' }, { label: 'Thông báo hệ thống' }]}
-        items={[
-          { href: '/studio', label: 'Nội dung' },
-          { href: '/studio/media', label: 'Thư viện ảnh' },
-          { href: '/studio/map', label: 'Bản đồ & sự kiện' },
-          { href: '/studio/community', label: 'Kiểm duyệt' },
-          { href: '/studio/members', label: 'Thành viên' },
-          { href: '/studio/games', label: 'Trò chơi' },
-          { href: '/studio/store', label: 'Cửa hàng' },
-          { href: '/studio/notifications', label: 'Thông báo', active: true },
-          { href: '/studio/audit', label: 'Nhật ký' },
-        ]}
-      />
+      <SubNav current="notifications" />
       <section className="panel admin-announcement-panel">
         <p className="eyebrow"><span lang="zh-Hans">东川</span> · THÔNG BÁO HỆ THỐNG</p>
         <h1>Thông báo toàn hệ thống</h1>

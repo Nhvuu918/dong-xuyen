@@ -7,7 +7,7 @@ const db=new PGlite()
 await db.exec(`create role authenticated; create role anon; create role service_role; create role supabase_auth_admin;
 create schema auth; create schema storage;
 grant usage on schema auth,storage to authenticated,anon;
-create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,banned_until timestamptz,raw_user_meta_data jsonb,created_at timestamptz default now());
+create table auth.users(id uuid primary key,email text,encrypted_password text,phone text,deleted_at timestamptz,updated_at timestamptz,raw_app_meta_data jsonb,email_confirmed_at timestamptz,banned_until timestamptz,raw_user_meta_data jsonb,created_at timestamptz default now());
 create table auth.sessions(id uuid primary key,user_id uuid,created_at timestamptz default now(),not_after timestamptz);
 create function auth.jwt() returns jsonb language sql stable as $$select nullif(current_setting('request.jwt.claims',true),'')::jsonb$$;
 create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
@@ -19,8 +19,10 @@ async function run(f){let sql=fs.readFileSync('supabase/'+f,'utf8').replace(/^\\
 for(let f of fs.readdirSync('supabase/migrations').sort())if(!await run('migrations/'+f))process.exit(1)
 console.log('Ordered migrations applied')
 let status=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s;console.log(status.version,Object.entries(status.checks).filter(x=>!x[1]))
-if(status.version!=='3.0.0-alpha.63'||status.migration_level!==52||status.checks.checkout_pricing_integrity!==true||status.checks.lint_security_hardening!==true||status.checks.data_contract_access!==true||status.checks.profile_cosmetic_access!==true||status.checks.registration_hook_grants!==true||status.checks.store_admin_seller_access!==true||Object.entries(status.checks).some(([name,ok])=>!ok&&name!=='admin_slots')) throw Error('Readiness failed before seat assignment')
+if(status.version!=='3.0.0-alpha.63'||status.migration_level!==53||status.checks.account_lifecycle!==true||status.checks.checkout_pricing_integrity!==true||status.checks.lint_security_hardening!==true||status.checks.data_contract_access!==true||status.checks.profile_cosmetic_access!==true||status.checks.registration_hook_grants!==true||status.checks.store_admin_seller_access!==true||Object.entries(status.checks).some(([name,ok])=>!ok&&name!=='admin_slots')) throw Error('Readiness failed before seat assignment')
 for(let f of SQL_ACCEPTANCE_FILES)if(await run('tests/'+f))console.log('ok',f)
+if(!await run('rollback/202612170053_account_lifecycle.rollback.sql')) process.exit(1)
+if(!await run('rollback/202612170052_checkout_pricing_integrity.rollback.sql')) process.exit(1)
 if(!await run('rollback/202612170051_lint_and_security_hardening.rollback.sql')) process.exit(1)
 const before051=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
 if(before051.version!=='3.0.0-alpha.63'||before051.migration_level!==50||'lint_security_hardening' in before051.checks) throw Error('051 rollback mismatch')
@@ -66,6 +68,8 @@ const contracts=(await db.query('select public.dx_platform_release_status() as s
 if(JSON.stringify(before051)!==JSON.stringify(contracts)||!await run('tests/data_contracts.sql')) throw Error('050 reapply mismatch')
 console.log('050 reapply and contracts ok')
 if(!await run('migrations/202612170051_lint_and_security_hardening.sql')) process.exit(1)
+if(!await run('migrations/202612170052_checkout_pricing_integrity.sql')) process.exit(1)
+if(!await run('migrations/202612170053_account_lifecycle.sql')) process.exit(1)
 const linted=(await db.query('select public.dx_platform_release_status() as s')).rows[0].s
 if(JSON.stringify(status)!==JSON.stringify(linted)||!await run('tests/lint_and_security_hardening.sql')) throw Error('051 reapply mismatch')
 console.log('051 reapply and lint/security hardening ok')

@@ -123,6 +123,10 @@ export default function CommunitySync({
                 queue(inChat ? null : undefined);
               },
             );
+            // No status is trusted from the socket. Reload only authorized rows.
+            channel.on('postgres_changes', {
+              event: '*', schema: 'public', table: 'dx_inbox_versions', filter: 'user_id=eq.' + userId,
+            }, () => { if (active && !stopped) queue(); });
             channel.subscribe((state) => {
               if (active && !stopped) signal(state === 'SUBSCRIBED');
             });

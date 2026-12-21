@@ -19,7 +19,7 @@ declare
   caught boolean;
 begin
   select public.dx_platform_release_status() into rel;
-  if rel->>'version'<>'3.0.0-alpha.63' or (rel->>'migration_level')::int <> 52
+  if rel->>'version'<>'3.0.0-alpha.63' or (rel->>'migration_level')::int <> 53
      or coalesce((rel->'checks'->>'checkout_pricing_integrity')::boolean,false) is not true then
     raise exception 'release status mismatch for 052: %', rel;
   end if;

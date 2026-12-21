@@ -2,7 +2,7 @@ import { DesignPicker } from '../../../components/shop/design-picker';
 import { redirect } from 'next/navigation';
 import { authClient } from '../../../lib/auth';
 import { cosmeticTypeLabel } from '../../../components/cosmetic-helpers';
-import { SubNav } from '../../../components/sub-nav';
+import { SubNav } from '../navigation';
 import { SubmitButton } from '../../../components/submit-button';
 import { reviewSeller, reviewStoreProduct, savePlatformProduct, saveStorePromotion } from '../../store/actions';
 
@@ -50,21 +50,7 @@ export default async function StudioStorePage({ searchParams }: { searchParams: 
 
   return (
     <main>
-      <SubNav
-        label="Điều hướng Đông Xuyên Studio"
-        breadcrumbs={[{ href: '/studio', label: 'Studio' }, { label: 'Quản lý cửa hàng' }]}
-        items={[
-          { href: '/studio', label: 'Nội dung' },
-          { href: '/studio/media', label: 'Thư viện ảnh' },
-          { href: '/studio/map', label: 'Bản đồ & sự kiện' },
-          { href: '/studio/community', label: 'Kiểm duyệt' },
-          { href: '/studio/members', label: 'Thành viên' },
-          { href: '/studio/games', label: 'Trò chơi' },
-          { href: '/studio/store', label: 'Cửa hàng', active: true },
-          { href: '/studio/notifications', label: 'Thông báo' },
-          { href: '/studio/audit', label: 'Nhật ký' },
-        ]}
-      />
+      <SubNav current="store" />
       <section className="panel">
         <p className="eyebrow"><span lang="zh-Hans">东川</span> · QUẢN LÝ CỬA HÀNG</p>
         <h1>Quản lý cửa hàng</h1>
@@ -76,7 +62,7 @@ export default async function StudioStorePage({ searchParams }: { searchParams: 
         )}
       </section>
       <section className="panel">
-        <h2>Hồ sơ người bán</h2>
+        <h2 id="nguoi-ban">Hồ sơ người bán</h2>
         {sellers.error ? (
           <p role="alert" className="dx-status-banner is-error">Không tải được hồ sơ người bán.</p>
         ) : !sellers.data?.length ? (
@@ -90,24 +76,7 @@ export default async function StudioStorePage({ searchParams }: { searchParams: 
                 <p>{s.description}</p>
               </div>
               {s.status === 'pending' && (
-                <div className="admin-review-actions">
-                  <form action={reviewSeller}>
-                    <input type="hidden" name="user_id" value={s.user_id} />
-                    <input type="hidden" name="status" value="approved" />
-                    <SubmitButton pendingText="Đang duyệt…">Duyệt</SubmitButton>
-                  </form>
-                  <details className="dx-inline-confirm">
-                    <summary className="button-subtle">Từ chối</summary>
-                    <p>Xác nhận từ chối hồ sơ người bán {s.store_name}?</p>
-                    <div className="dx-inline-confirm-actions">
-                      <form action={reviewSeller}>
-                        <input type="hidden" name="user_id" value={s.user_id} />
-                        <input type="hidden" name="status" value="rejected" />
-                        <SubmitButton className="button-subtle" pendingText="Đang xử lý…">Xác nhận từ chối</SubmitButton>
-                      </form>
-                    </div>
-                  </details>
-                </div>
+                <Review id={s.user_id} name={s.store_name} seller />
               )}
               {s.status === 'approved' && (
                 <details className="dx-inline-confirm">
@@ -127,7 +96,7 @@ export default async function StudioStorePage({ searchParams }: { searchParams: 
         )}
       </section>
       <section className="panel">
-        <h2>Duyệt sản phẩm</h2>
+        <h2 id="san-pham">Duyệt sản phẩm</h2>
         <p>Đối chiếu mô tả, giá và quyền sử dụng trước khi duyệt. Danh sách xét duyệt chưa cung cấp tệp hình. <a href="/studio/audit">Xem nhật ký</a></p>
         {products.error ? (
           <p role="alert" className="dx-status-banner is-error">Không tải được sản phẩm.</p>
@@ -143,24 +112,7 @@ export default async function StudioStorePage({ searchParams }: { searchParams: 
                 <p>{p.description}</p>
               </div>
               {p.status === 'pending' && (
-                <div className="admin-review-actions">
-                  <form action={reviewStoreProduct}>
-                    <input type="hidden" name="product_id" value={p.product_id} />
-                    <input type="hidden" name="approve" value="true" />
-                    <SubmitButton pendingText="Đang duyệt…">Duyệt</SubmitButton>
-                  </form>
-                  <details className="dx-inline-confirm">
-                    <summary className="button-subtle">Từ chối</summary>
-                    <p>Xác nhận từ chối sản phẩm {p.title}?</p>
-                    <div className="dx-inline-confirm-actions">
-                      <form action={reviewStoreProduct}>
-                        <input type="hidden" name="product_id" value={p.product_id} />
-                        <input type="hidden" name="approve" value="false" />
-                        <SubmitButton className="button-subtle" pendingText="Đang xử lý…">Xác nhận từ chối</SubmitButton>
-                      </form>
-                    </div>
-                  </details>
-                </div>
+                <Review id={p.product_id} name={p.title} />
               )}
             </div>
           ))
@@ -181,7 +133,7 @@ export default async function StudioStorePage({ searchParams }: { searchParams: 
         </form>
       </section>
       <section className="panel">
-        <h2>Mã khuyến mãi</h2>
+        <h2 id="uu-dai">Mã khuyến mãi</h2>
         <p className="muted">Thời gian nhập theo giờ Việt Nam (UTC+7).</p>
         <form action={saveStorePromotion} className="store-checkout studio-form-grid">
           <label>Mã code<input name="code" minLength={3} maxLength={24} pattern="[A-Za-z0-9\-]{3,24}" required placeholder="PEAR10" /></label>
@@ -220,4 +172,17 @@ export default async function StudioStorePage({ searchParams }: { searchParams: 
       </section>
     </main>
   );
+}
+
+function Review({id,name,seller=false}:{id:string;name:string;seller?:boolean}){
+ const field=seller?'status':'approve';
+ return <form className="admin-review-actions" action={seller?reviewSeller:reviewStoreProduct}>
+   <input type="hidden" name={seller?'user_id':'product_id'} value={id}/>
+   <SubmitButton name={field} value={seller?'approved':'true'} pendingText="Đang xử lý…">Duyệt</SubmitButton>
+   <details className="dx-inline-confirm">
+    <summary className="button-subtle">Từ chối</summary>
+    <p>Xác nhận từ chối {seller?'hồ sơ người bán':'sản phẩm'} {name}?</p>
+    <SubmitButton name={field} value={seller?'rejected':'false'} className="button-subtle" pendingText="Đang xử lý…">Xác nhận từ chối</SubmitButton>
+   </details>
+ </form>
 }

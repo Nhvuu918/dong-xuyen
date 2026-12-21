@@ -1,3 +1,9 @@
+# 62Q · 3.0.0-alpha.63 · 053
+
+Trên cơ sở dữ liệu cô lập, sau 052 áp dụng `supabase/migrations/202612170053_account_lifecycle.sql` trước ứng dụng 62Q. Giữ 052 và hai ghế hiện có. Kiểm tra mức 53, checks.account_lifecycle và checks.checkout_pricing_integrity, publication dx_inbox_versions và 34 tệp SQL. Không áp dụng lên hosted theo hướng dẫn thử nghiệm này.
+
+Chỉ khi chưa có lần xóa nào hoàn tất, dừng ghi từ 62Q rồi dùng `supabase/rollback/202612170053_account_lifecycle.rollback.sql` cùng ứng dụng 052. Xác nhận trở lại mức 52 và vẫn bảo vệ giá. Sau khi có xóa đã commit, rollback từ chối bằng 55000 để tránh khôi phục quyền hoặc làm lộ định danh. Sửa bằng migration tiếp theo, giữ dấu xóa.
+
 # Integration 62O + 62P · 3.0.0-alpha.63 · 052
 
 Từ `051` chỉ áp dụng `supabase/migrations/202612170052_checkout_pricing_integrity.sql` (giữ nguyên `runtime_version: 3.0.0-alpha.63`, nâng `migration_level: 52`). Bổ sung `dx_store_checkout_quote(uuid,text)` (read-only), khóa/từ chối hoàn toàn RPC cũ `dx_store_checkout(uuid,uuid,text)` (`checkout_quote_required`, thu hồi quyền thực thi từ `public/anon/authenticated`), và triển khai `dx_store_checkout(uuid,uuid,text,jsonb,integer,integer)` xác minh `p_expected_items`, `p_expected_subtotal`, `p_expected_total` ngay trong cùng transaction đã khóa cart, products, promotion và wallets. Xác nhận `checks.checkout_pricing_integrity = true` và đủ **33 tệp SQL** trong [runner](scripts/run-sql-acceptance.mjs).

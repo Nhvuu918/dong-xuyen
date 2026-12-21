@@ -140,9 +140,9 @@ export default async function StoreWalletPage({ searchParams }: { searchParams: 
                 <div>
                   <strong>{t.direction === 'sent' ? 'Đã gửi' : 'Đã nhận'}</strong>
                   <small>
-                    <Link href={`/members/${t.other_user_id}`}>
+                    {t.other_user_id ? <Link href={`/members/${t.other_user_id}`}>
                       {t.other_display_name || friendNames.get(t.other_user_id) || 'Thành viên Đông Xuyên'}
-                    </Link>
+                    </Link> : 'Giao dịch đã ẩn danh'}
                   </small>
                 </div>
                 <strong>{Number(t.amount_coins).toLocaleString('vi-VN')} Coin</strong>

@@ -40,7 +40,7 @@ test('release readiness fails closed unless all game completion locks are presen
   const pkg = JSON.parse(await read('../package.json'));
   assert.match(release, /RELEASE_VERSION = '3\.0\.0-alpha\.63'/);
   assert.match(release, /RELEASE_ITERATION = 62/);
-  assert.match(release, /RELEASE_MIGRATION_LEVEL = 52/);
+  assert.match(release, /RELEASE_MIGRATION_LEVEL = 53/);
   assert.equal(pkg.version, '3.0.0-alpha.63');
   assert.match(migration, /game_completion_serialization/);
   assert.match(migration, /v_ready:=.*v_completion_lock_ok.*v_ttt_order_ok.*v_gomoku_order_ok/s);

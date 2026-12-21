@@ -55,7 +55,7 @@ begin
   end if;
   v_status := public.dx_platform_release_status();
   v_checks := v_status->'checks';
-  if v_status->>'version' is distinct from '3.0.0-alpha.63' or v_status->'migration_level' is distinct from '52'::jsonb then
+  if v_status->>'version' is distinct from '3.0.0-alpha.63' or v_status->'migration_level' is distinct from '53'::jsonb then
     raise exception 'release identity mismatch';
   end if;
   if jsonb_typeof(v_status->'ready') is distinct from 'boolean' or jsonb_typeof(v_checks) is distinct from 'object' then

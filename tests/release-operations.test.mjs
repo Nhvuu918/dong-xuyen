@@ -37,7 +37,7 @@ test('Iteration 22 has a reversible release-contract migration and SQL acceptanc
   assert.match(migration, /'migration_level',15/);
   assert.match(sqlTest, /3\.0\.0-alpha\.63/);
   assert.match(sqlTest, /security_definer_search_path/);
-  assert.match(sqlTest, /migration_level.*52/);
+  assert.match(sqlTest, /migration_level.*53/);
   assert.match(sqlTest, /rollback;/i);
 });
 
@@ -247,8 +247,8 @@ test('current release identity and staging SQL target gate remain consistent', a
   const workflow = await read('../.github/workflows/staging-acceptance.yml');
   assert.match(release, /RELEASE_ITERATION = 62/);
   assert.equal(pkg.version, '3.0.0-alpha.63');
-  assert.match(release, /RELEASE_MIGRATION_LEVEL = 52/);
-  assert.equal(migrationFiles.length, 52);
+  assert.match(release, /RELEASE_MIGRATION_LEVEL = 53/);
+  assert.equal(migrationFiles.length, 53);
   assert.match(workflow, /node scripts\/verify-staging-target\.mjs/);
   assert.equal(pkg.scripts['verify:staging-target'], 'node scripts/verify-staging-target.mjs');
 });

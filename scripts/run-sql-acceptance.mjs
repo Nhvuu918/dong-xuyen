@@ -30,6 +30,7 @@ export const SQL_ACCEPTANCE_FILES = Object.freeze([
   'game_completion_serialization.sql',
   'game_leaderboard.sql',
   'member_moderation.sql',
+  'account_lifecycle.sql',
   'group_transfer.sql',
   'profile_wall.sql',
   'wall_notifications.sql',

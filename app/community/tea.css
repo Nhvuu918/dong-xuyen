@@ -145,3 +145,6 @@
   .tea-page .tea-inbox input {font-size:16px}
   .tea-inbox .tea-tabs button {min-height:40px}
 }
+.tea-locked {display:inline-block; margin-left:6px; font:500 .76rem var(--font-body); color:var(--muted);
+  border:1px solid var(--border); background:var(--surface); padding:2px 7px; border-radius:12px; vertical-align:middle}
+.tea-lock-notice {font-size:.84rem; color:var(--muted); margin:0 0 8px}

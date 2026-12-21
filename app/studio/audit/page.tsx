@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { authClient } from '../../../lib/auth';
-import { SubNav } from '../../../components/sub-nav';
+import { SubNav } from '../navigation';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +16,7 @@ type AuditRow = {
 };
 
 const ACTION_LABELS: Record<string, string> = {
+  'member.delete': 'Xóa vĩnh viễn tài khoản',
   'member.lock': 'Khóa tài khoản thành viên',
   'member.unlock': 'Mở khóa tài khoản thành viên',
   'member.revoke': 'Thu hồi phiên đăng nhập thành viên',
@@ -70,18 +71,6 @@ function formatTime(value: string) {
   }).format(date);
 }
 
-const studioNavItems = [
-  { href: '/studio', label: 'Nội dung' },
-  { href: '/studio/media', label: 'Thư viện ảnh' },
-  { href: '/studio/map', label: 'Bản đồ & sự kiện' },
-  { href: '/studio/community', label: 'Kiểm duyệt' },
-  { href: '/studio/members', label: 'Thành viên' },
-  { href: '/studio/games', label: 'Trò chơi' },
-  { href: '/studio/store', label: 'Cửa hàng' },
-  { href: '/studio/notifications', label: 'Thông báo' },
-  { href: '/studio/audit', label: 'Nhật ký', active: true },
-];
-
 export default async function StudioAudit({ searchParams }: { searchParams: Promise<{ before?: string }> }) {
   const client = await authClient(true);
   const { data: { user }, error } = await client.auth.getUser();
@@ -96,11 +85,7 @@ export default async function StudioAudit({ searchParams }: { searchParams: Prom
   if (result.error) {
     return (
       <main>
-        <SubNav
-          label="Điều hướng Đông Xuyên Studio"
-          breadcrumbs={[{ href: '/studio', label: 'Studio' }, { label: 'Nhật ký quản trị' }]}
-          items={studioNavItems}
-        />
+        <SubNav current="audit" />
         <section className="panel">
           <h1>Nhật ký quản trị</h1>
           <p role="alert" className="dx-status-banner is-error">Không thể tải nhật ký kiểm toán. Vui lòng thử lại.</p>
@@ -116,11 +101,7 @@ export default async function StudioAudit({ searchParams }: { searchParams: Prom
 
   return (
     <main>
-      <SubNav
-        label="Điều hướng Đông Xuyên Studio"
-        breadcrumbs={[{ href: '/studio', label: 'Studio' }, { label: 'Nhật ký quản trị' }]}
-        items={studioNavItems}
-      />
+      <SubNav current="audit" />
       <section className="panel admin-audit-panel">
         <p className="eyebrow"><span lang="zh-Hans">东川</span> · NHẬT KÝ QUẢN TRỊ</p>
         <h1>Nhật ký quản trị</h1>

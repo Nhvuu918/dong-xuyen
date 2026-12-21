@@ -18,6 +18,9 @@ export function inboxRows(client: Client, rows: (Room & Photo)[]): Room[] {
     member_count: Number(c.member_count),
     unread_count: Number(c.unread_count),
     other_user_id: c.other_user_id,
+    peer_locked: c.kind === 'direct' && c.peer_locked === true,
+    locked_member_ids: c.locked_member_ids ?? [],
+    lifecycle_version: c.lifecycle_version,
     avatar_url: photos(client, c.avatar_path),
   }));
 }
@@ -30,7 +33,7 @@ export async function chatData(
   room: string | null,
   ids: string[] = [],
 ): Promise<Update | null> {
-  const inbox = await client.rpc('dx_list_conversations');
+  const inbox = await client.rpc('dx_chat_inbox');
   if (inbox.error || !Array.isArray(inbox.data)) return null;
   const rooms = inboxRows(client, inbox.data);
   const result = { viewer, rooms };

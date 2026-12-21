@@ -165,6 +165,7 @@ async function checkSeamlessChat(sender, recipient, dm, accounts) {
     await editor.press('Control+Enter');
     await Promise.all(tabs.map(page => message(page, body).waitFor({ timeout: 20000 })));
     const row = mobile.locator('.chat-row.own:not(.optimistic)').filter({ hasText: body });
+    assert.equal(await row.getByText('Đã gửi',{exact:true}).count(),0);
     await row.locator('.more-trigger').click();
     await row.getByText('Sửa', { exact: true }).click();
     const revised = body + ' edited';
@@ -318,6 +319,8 @@ export async function testIsolatedAuth(connect, api, anon) {
       afterLogin: async (page,admin) => {
         await checkWorldAccess(admin,true);
         await checkWorldAccess(page,false);
+        await page.goto('/studio');
+        await page.waitForURL('**/account');
         console.log('PASS isolated admin and member world navigation permissions');
         await checkPlaces(page,place);
         await page.goto('/store',{waitUntil:'networkidle'});
@@ -344,6 +347,7 @@ export async function testIsolatedAuth(connect, api, anon) {
         assert.ok(feed.items.some(row => row.payload.message_id === messageId));
         console.log('PASS new session can read the notification withheld from the revoked session');
         assert.equal(await rpc(clients[1], 'dx_session_active'), true);
+        await checkLifecycle(connect,admin,clients[0],ids[0],accounts[0].password);
       },
       afterSignOut: async () => {
         assert.equal(await rpc(clients[0], 'dx_session_active'), false);
@@ -352,5 +356,64 @@ export async function testIsolatedAuth(connect, api, anon) {
     });
   } finally {
     await Promise.allSettled(clients.map(client => client.removeAllChannels()));
+  }
+}
+
+// The target lives only on the disposable stack. Reauthenticate through GoTrue,
+// using a separate session, then confirm the original Admin cookie survives.
+async function checkLifecycle(connect, page, client, adminId, password) {
+  const id=randomUUID(), name='QA'+id.slice(-8);
+  const db=await connect();
+  const notices=[];
+  let subscribed=false;
+  try {
+    await db.query(`insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data)
+      values($1,$1::uuid::text||'@example.invalid',now(),'{}')`,[id]);
+    await db.query('update public.dx_profiles set display_name=$2 where user_id=$1',[id,name]);
+    const dm=await rpc(client,'dx_start_direct',{p_other_user:id});
+    await client.realtime.setAuth();
+    client.channel('qa-life-'+randomUUID())
+      .on('postgres_changes',{event:'*',schema:'public',table:'dx_inbox_versions'},event=>notices.push(event.new))
+      .subscribe(status=>{subscribed=status==='SUBSCRIBED'});
+    await eventually(()=>subscribed);
+    await page.goto('/studio',{waitUntil:'networkidle'});
+    const row=page.locator('.desk-row').filter({hasText:name});
+    const modal=page.locator('dialog[open]');
+    const button=(area,label)=>area.getByRole('button',{name:label,exact:true});
+    await page.getByRole('searchbox').fill(name);
+    await eventually(async()=>await page.locator('.desk-row').count()===1);
+    const inbox=async()=> (await rpc(client,'dx_chat_inbox')).find(entry=>entry.conversation_id===dm);
+    for(const lock of [true,false]) {
+      await button(row,lock?'Khóa':'Mở khóa').click();
+      await modal.locator('textarea').fill('QA synthetic 053');
+      await button(modal,lock?'Khóa tài khoản':'Mở khóa').click();
+      await modal.waitFor({state:'hidden',timeout:10000});
+      assert.equal((await inbox()).peer_locked,lock);
+      await eventually(()=>notices.length>=(lock?1:2));
+    }
+    await button(row,'Chi tiết '+name).click();
+    await button(modal,'Xóa vĩnh viễn…').click();
+    await modal.locator('textarea').fill('QA synthetic 053');
+    await modal.locator('[name=confirmation]').fill('XÓA '+id.slice(-8));
+    const submit=button(modal,'Xóa vĩnh viễn');
+    await modal.locator('[name=password]').fill(randomUUID());
+    await submit.click();
+    await modal.getByRole('alert').filter({hasText:'Không thể xác thực lại'}).waitFor({timeout:10000});
+    assert.ok(await inbox());
+    await modal.locator('[name=password]').fill(password);
+    await submit.click();
+    await modal.waitFor({state:'hidden',timeout:12000});
+    await row.waitFor({state:'hidden',timeout:10000});
+    await eventually(()=>notices.length>=3);
+    assert.ok(notices.every(n=>n.user_id===adminId&&n.version&&Object.keys(n).length===2));
+    assert.equal(await inbox(),undefined);
+    assert.equal((await db.query(`select * from auth.users where id=$1 and email is null and deleted_at is not null`,[id])).rowCount,1);
+    assert.equal((await db.query("select 1 from dx_private.dx_admin_audit_events where target_key=$1 and action='member.delete'",[id])).rowCount,1);
+    await page.reload();
+    await page.getByRole('searchbox').waitFor();
+    assert.equal(await row.count(),0);
+    console.log('PASS Studio lock, unlock, private Realtime signals, wrong password denial, reauth and permanent deletion');
+  } finally {
+    await db.end();
   }
 }
