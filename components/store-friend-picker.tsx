@@ -48,6 +48,8 @@ export function StoreFriendPicker({
           </select>
         </label>
       )}
+      {friends.length>0 && listId && <datalist id={listId}>{friends.map(friend=>
+        <option key={friend.user_id} value={friend.user_id}>{friend.display_name}</option>)}</datalist>}
       <label>
         Mã tài khoản người nhận (không bắt buộc)
         <input

@@ -1,0 +1,18 @@
+.trinket{position:relative;display:inline-grid;place-items:center;isolation:isolate;width:132px;max-width:100%;aspect-ratio:1;vertical-align:middle;flex:none;--metal:#d8a659}
+.trinket .trinket-art,.trinket .trinket-portrait,.trinket-plain{position:absolute;display:grid;place-items:center;width:100%;height:100%;inset:0;object-fit:contain;filter:drop-shadow(0 5px 6px #39200625)}
+.trinket .trinket-portrait{border-radius:50%;object-fit:cover;background:var(--surface);color:var(--primary);font:600 1.45rem var(--font-body)}
+.trinket-profile_frame .trinket-portrait{width:76%;height:76%;inset:12%}
+.trinket-plain{border:4px double var(--dx-cosmetic-accent,var(--metal));border-radius:50%;background:var(--surface);color:var(--primary);font-size:2rem}
+.trinket-profile_frame .trinket-plain{background:none;inset:10%;width:80%;height:80%;color:transparent}
+.trinket-profile_theme{aspect-ratio:2;width:100%;border-radius:15px;overflow:hidden;background:linear-gradient(120deg,var(--surface),var(--dx-cosmetic-accent,var(--primary)))}
+.trinket-profile_theme .trinket-art{object-fit:cover}
+.trinket-profile_theme .trinket-plain{background:none;border:0}
+.trinket-name{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:10px;padding:26px 12px 10px;color:white;background:linear-gradient(transparent,#102520ef);text-align:left;overflow-wrap:anywhere}
+.trinket-name .trinket-portrait{position:static;width:38px;height:38px;border:2px solid white;flex:none;font-size:1rem}
+.trinket-badge{width:116px;filter:drop-shadow(0 5px 5px #502f163d)}
+.trinket-badge:before{content:"";position:absolute;inset:0;background:conic-gradient(from 50deg,#aa6621,#fff3c3,#bc7a27,#ffe5a1,#aa6621);clip-path:polygon(50% 0,66% 9%,85% 10%,90% 30%,100% 50%,90% 70%,85% 90%,64% 91%,50% 100%,34% 91%,15% 90%,9% 70%,0 50%,9% 30%,15% 10%,34% 9%)}
+.trinket-badge .trinket-art,.trinket-badge .trinket-plain{inset:8%;width:84%;height:84%;border-radius:50%;border:3px solid #ffdf96;box-shadow:0 0 0 2px #854711;object-fit:cover}
+.trinket-badge:after{content:"";position:absolute;bottom:4%;width:11%;aspect-ratio:1;transform:rotate(45deg);background:var(--dx-cosmetic-accent,#af4834);border:2px solid #ffdf96}
+.profile-cosmetic .trinket{width:32px}
+.member-profile-head>.trinket{width:112px}
+.dx-workspace .worn-landscape{width:100%;max-height:200px;object-fit:cover;border-radius:15px;display:block}

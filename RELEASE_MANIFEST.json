@@ -1,17 +1,17 @@
 {
   "product": "ĐÔNG XUYÊN • 东川",
   "engineering_iteration": 62,
-  "checkpoint": "62L-62N-post-release",
+  "checkpoint": "62O-commerce-community-experience",
   "runtime_version": "3.0.0-alpha.63",
   "migration_level": 51,
-  "integration_commit": "3ee1422f9edb9c38ab1fe60883a4cec449cb84d9",
+  "integration_commit": "6090ad221852d8cb3d55df33fba1b65e90b154d5",
   "tested_backend_commit": "2b34f471e1cbf91ed47d03bbb737bf576a3fd702",
-  "scope": "Post-release integration of 62L (reliability), 62M (Caro 15x15, Sudoku, avatar editor, typography, map overview), and 62N (Sơn Hà Đồ) onto merged Release 62 (PR #11, including PR #13 Coin transfer retry fix).",
+  "scope": "Thương Phố, digital cosmetics, inventory, verified checkout, gifts and community profiles on the approved 62L–62N baseline.",
   "handoff": {
-    "branch": "integration/62-post-release",
-    "title": "Post-release integration 62L–62N (62L reliability, 62M completion, 62N Sơn Hà Đồ)",
-    "prerequisite": 11,
-    "owner": "Anti",
+    "branch": "engineering/62o-commerce-community-experience",
+    "title": "62O · Thương Phố, Tàng Bảo Các và giao dịch vật phẩm số",
+    "prerequisite": 17,
+    "owner": "Codex",
     "rc_owner": "Anti"
   },
   "migration": "supabase/migrations/202612170051_lint_and_security_hardening.sql",
@@ -22,14 +22,14 @@
   "staging": "STAGING_READINESS_62G.md",
   "hosted_staging_status": "PENDING",
   "counts": {
-    "files_excluding_checksum": 610,
+    "files_excluding_checksum": 669,
     "migrations": 51,
     "sql_acceptance_files": 32,
-    "node_tests_source_verified": 355,
-    "node_tests_total": 362,
+    "node_tests_source_verified": 363,
+    "node_tests_total": 370,
     "rollbacks": 45
   },
-  "source_base_commit": "5e491e3702d7444bda6693f91c84636f176f4d06",
+  "source_base_commit": "6090ad221852d8cb3d55df33fba1b65e90b154d5",
   "hosted_rollback_status": "PASS",
   "hosted_rollback_evidence_commit": "eed881671f378f8f3caab21bdac890d0499a111a"
 }

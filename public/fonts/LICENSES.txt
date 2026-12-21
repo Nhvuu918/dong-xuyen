@@ -110,3 +110,6 @@ DX Atlas Han (dx-atlas-han.woff2) is a 19-character subset of Noto Serif CJK SC
 Regular, supplied by the fonts-noto-cjk package (https://github.com/notofonts/noto-cjk).
 Original copyright © 2017-2024 Adobe (http://www.adobe.com/). Modified with FontTools.
 Distributed under SIL OFL 1.1 as reproduced above.
+
+DX Shop Han (dx-shop-han.woff2) contains 商街 subset with FontTools from
+Noto Serif CJK SC Regular, Adobe, SIL Open Font License 1.1.
