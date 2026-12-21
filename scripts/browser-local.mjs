@@ -162,7 +162,7 @@ try {
   for (const width of [390, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 880 } });
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => errors.push(new URL(page.url()).pathname + ' ' + error.message));
     for (const route of ['/', '/login', '/games', '/map', '/store', ...gated]) {
       const response = await page.goto('http://127.0.0.1:' + port + route, { waitUntil: 'load', timeout: 60000 });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

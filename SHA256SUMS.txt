@@ -76,9 +76,9 @@ cf787b53f37bbad94c81d279de7299cbd8fa2c86e5ec9159d6dfeefadd123801  ./app/home.tsx
 e5a2d069568d0237f034ecee85e2b61ea5d5e789baf367b054983494b7da55a8  ./app/loading.tsx
 fea1dfa9292b727f823463bc054b630573ca9a65a88294d5b967671a37bec7d4  ./app/login/actions.ts
 4b0b2c918484c8707d0148e906a3dd3261de193f14db42151cd811c7aca62f78  ./app/login/page.tsx
+c00d013f64db8b6fdc171769985c2a0b85cf0ee1268655bb9eaacbc2f9041ebb  ./app/map/[slug]/loading.tsx
 042bc2002fb1d01b957b6790635ff6e02bc123097c84931dfc80d88a5203e023  ./app/map/[slug]/page.tsx
 1a3776f183e4c9641eadb0d551a9a672f715791ffcd5bbdcefa600224c8b0e5a  ./app/map/actions.ts
-25bf6dfb6f79a0dbb904de060415785c8bd931cddee53a2fa1e47bb92d3398d0  ./app/map/loading.tsx
 4e73dfcba6719c0c62b5c878a0609ec17c503948c105e483fe5d26c2a14ce7b6  ./app/map/page.tsx
 3ea11da3952db887f6d5bf74b1dd2ea0bcbc3955dfd85433b4742083fc426106  ./app/members/[id]/page.tsx
 47da9928460ec346f1cbc6f692cbb9b8368008237807b0b556705e9dcaf447d5  ./app/members/actions.ts
@@ -401,7 +401,7 @@ b7b7e2bf43d13edb9d10e39b49300155e4dc69b18fc2f858d07954a3a2904d3f  ./public/world
 786000902990abce976921561db7d35edef8a694599c499fc5a77b5bd00a9540  ./scripts/acceptance.mjs
 756cd0f91a845c6f09580eae5312de1706e316ff52e0ef1afd94b42c58772009  ./scripts/browser-e2e-62d.mjs
 0d456928c92ecd9a91784eb91087e624e97ee0d5e06ab4a58958e9f0b2b6703a  ./scripts/browser-e2e-62e.mjs
-8f67e68deff0d1ad2ab07211fd565362f61d18036c0123bd38baaa9024fdf538  ./scripts/browser-local.mjs
+a9d0c2721786c31704de0a6250f33ad6e46b01d63748006be57ebadf095ee5f0  ./scripts/browser-local.mjs
 2861baaeeb0822e6f656d0c9db3c4c89d7cf7f97fb356a52be0b2eb37fad3534  ./scripts/browser-memory.mjs
 4001a8192fe03d7b24baad6d74a3398a8bbb54770c409956c5a5952e50c7a052  ./scripts/browser-staging.mjs
 09315522aacdac72263eb8aa08ca413de6cc5747ffadee2d601f741b7fcb2722  ./scripts/check-dependencies.mjs
