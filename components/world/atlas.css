@@ -1,0 +1,224 @@
+@font-face {
+  font-family:"DX Atlas Han"; font-display:swap; font-style:normal; font-weight:400;
+  src:url(/fonts/dx-atlas-han.woff2) format("woff2");
+}
+.dx-workspace > main.world-page {
+  --ink:#173b35; --brass:#f9d891; --milk:#fffaeb;
+  width:100%; max-width:1420px; min-width:0; margin:auto;
+  padding:clamp(16px,2.2vw,34px); container-type:inline-size;
+}
+.world-page :lang(zh) { font:400 1rem/1.5 "DX Atlas Han",var(--font-han); letter-spacing:.09em }
+.world-page :is(a,button,select,input):focus-visible, .world-view:focus-visible {
+  outline:3px solid var(--primary); outline-offset:3px;
+}
+.world-page button { margin:0; min-height:44px; touch-action:manipulation; cursor:pointer }
+.world-page a { text-decoration:none; color:var(--primary); font-weight:600 }
+.world-page a:hover { text-decoration:underline; text-underline-offset:4px }
+.world-page .world-heading, .world-heading > div, .world-heading nav, .world-heading a,
+.world-settings, .world-settings label, .world-tools, .world-card-head, .world-enter, .world-links {
+  display:flex; align-items:center; gap:10px;
+}
+.world-page .world-heading {
+  position:static; flex-wrap:wrap; justify-content:space-between; max-width:none;
+  padding:0; margin:0 0 15px; background:transparent; border:0;
+}
+.world-page .world-heading h1 { margin:0; font-size:clamp(1.6rem,3.4cqw,2.35rem) }
+.world-heading :lang(zh) { padding:3px 8px; color:var(--seal); border:1px solid currentColor; border-radius:5px; font-size:.97rem }
+.world-heading nav { flex-wrap:wrap; gap:4px }
+.world-heading nav a { padding:9px 12px; gap:6px; min-height:44px; font-size:.91rem; border-radius:12px }
+.world-heading nav a:last-child { border:1px solid var(--dx-line); background:var(--surface) }
+.world-stage { position:relative; isolation:isolate; min-width:0 }
+.world-view {
+  position:relative; width:100%; aspect-ratio:3/2; overflow:clip; user-select:none; touch-action:none;
+  background:#d7e4db; border-radius:21px; box-shadow:var(--dx-shadow); cursor:grab;
+}
+.world-view:active { cursor:grabbing }
+.world-view::after {
+  position:absolute; inset:5px; content:""; border-radius:17px; border:1px solid #ffe2a875;
+  box-shadow:0 0 0 5px #14342921; pointer-events:none;
+}
+.world-scene,.world-art,.world-art picture,.world-art img,.world-light,.world-season {
+  position:absolute; inset:0; width:100%; height:100%;
+}
+.world-scene { transform-origin:0 0; will-change:transform }
+.world-art { pointer-events:none; overflow:hidden }
+.world-art img { max-width:none; object-fit:fill }
+.world-light { background:linear-gradient(180deg,#fff3b608,#ffde9706); transition:background-color .45s ease }
+.world-page[data-phase=dawn] .world-light { background:linear-gradient(175deg,#ffc3c887,#ffb48625 47%,#7967a438) }
+.world-page[data-phase=dusk] .world-light { background:linear-gradient(175deg,#97435d88,#fc88295e 37%,#48183670) }
+.world-page[data-phase=night] .world-light { background:radial-gradient(ellipse at 69% 6%,#15387388,#0d285a9e 35%,#061631cf) }
+.world-page[data-phase=night] .world-art img { filter:saturate(.72) }
+.world-mist {
+  position:absolute; width:39%; height:12%; pointer-events:none;
+  background:radial-gradient(ellipse at 30% 55%,#fffdea90,transparent 43%),radial-gradient(ellipse at 65% 46%,#f9ffffaa,transparent 41%);
+  animation:world-drift 34s ease-in-out infinite alternate;
+}
+.world-mist.far { top:9%; left:30% }
+.world-mist.near { top:25%; right:-12%; animation-delay:-12s; animation-duration:27s }
+.world-mist.bank { bottom:0; left:-9%; animation-delay:-7s; animation-duration:19s }
+.world-page[data-phase=night] .world-mist { opacity:.33 }
+.world-ripple {
+  position:absolute; width:4%; height:1.25%; border-radius:50%; border-bottom:1px solid #fff6c5;
+  opacity:.65; animation:world-wave 4s ease-out infinite;
+}
+.world-glow {
+  position:absolute; transform:translate(-50%,-50%); width:5%; aspect-ratio:1;
+  background:radial-gradient(circle,#ffffbb 0 3%,#ffb84bd1 9%,#ff7e3255 26%,transparent 66%);
+  opacity:.24; animation:world-fire 3s ease-in-out infinite alternate;
+}
+.world-page:is([data-phase=dusk],[data-phase=night]) .world-glow { opacity:1 }
+.world-page[data-phase=night] .world-ripple { opacity:.3 }
+.world-season i {
+  position:absolute; display:block; width:clamp(4px,.68cqw,10px); aspect-ratio:.78;
+  background:var(--tint); animation:world-fall linear infinite; opacity:.85;
+}
+.world-season:is(.petal,.leaf) i { border-radius:85% 10% 65% 10%; box-shadow:0 0 3px #82392763 }
+.world-season.leaf i { aspect-ratio:.55 }
+.world-season:is(.spark,.snow) i { width:.48%; border-radius:50%; box-shadow:0 0 7px var(--tint) }
+.world-season.spark i { animation-name:world-float }
+.world-season.lantern i {
+  width:1.45%; border-radius:35%; background:linear-gradient(90deg,var(--tint),#ffe79c,var(--tint));
+  border-block:2px solid #72351f; box-shadow:0 0 10px var(--tint); animation-name:world-float;
+}
+.world-season.lantern i::after { content:""; position:absolute; left:45%; top:100%; height:40%; width:12%; background:#bc5c31 }
+.world-season.star i { clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%) }
+@keyframes world-drift { from { transform:translate3d(-16%,0,0) } to { transform:translate3d(18%,8%,0) } }
+@keyframes world-wave { 0% { transform:scale(.4); opacity:0 } 28% { opacity:.84 } 100% { transform:scale(1.6); opacity:0 } }
+@keyframes world-fire { to { transform:translate(-50%,-50%) scale(.72) } }
+@keyframes world-fall { 0% { transform:translate(-2cqw,-6cqw) rotate(0); opacity:0 } 30%,70% { opacity:.93 } 100% { transform:translate(5cqw,9cqw) rotate(270deg); opacity:0 } }
+@keyframes world-float { 0% { transform:translateY(3cqw); opacity:0 } 25%,70% { opacity:.92 } 100% { transform:translate(1cqw,-6cqw); opacity:0 } }
+.world-page[data-paused=true] .world-art * { animation-play-state:paused }
+.world-page[data-paused=true] * { transition:none }
+.world-page[data-paused=false] .world-card:not([hidden]) { animation:world-enter .18s ease-out }
+@keyframes world-enter { from { opacity:0; transform:translateY(6px) } }
+@media(prefers-reduced-motion:reduce) {
+  .world-page .world-art *, .world-page .world-card { animation:none }
+  .world-page * { transition:none }
+}
+.world-page button.world-landmark, .world-page button.world-landmark:hover:not(:disabled) {
+  position:absolute; display:block; transform:translate(-50%,-50%); min-width:calc(44px * var(--inverse));
+  min-height:calc(44px * var(--inverse)); padding:0; border:none; background:transparent;
+  box-shadow:none; border-radius:45%; touch-action:none; font-size:.85rem; line-height:1.3; outline:0;
+}
+.world-landmark::before {
+  content:""; position:absolute; inset:0; border-radius:50%;
+  background:radial-gradient(ellipse,#fff5ae17 43%,#ffd68185 67%,transparent 73%);
+  opacity:0; transition:opacity .18s;
+}
+.world-landmark:is([aria-pressed=true],:focus-visible)::before { opacity:1 }
+.world-tag {
+  transform:translate(-50%,-50%) scale(var(--inverse)); position:absolute; top:calc(50% + var(--offset)); left:50%;
+  display:flex; align-items:center; gap:7px; background:var(--ink); color:var(--milk);
+  padding:5px 13px 5px 6px; border-radius:20px; border:1.5px solid var(--brass); width:max-content;
+  box-shadow:0 2px 0 #37220d85,0 5px 14px #281d0e52; font-weight:600;
+}
+.world-tag::after {
+  content:""; position:absolute; top:-6px; left:calc(50% - 4px); width:8px; height:8px; background:inherit;
+  transform:rotate(45deg); border-left:1.5px solid var(--brass); border-top:1.5px solid var(--brass);
+}
+.world-seal { display:grid; place-items:center; width:23px; height:23px; color:var(--brass) }
+.world-seal svg { width:19px; height:19px }
+.world-landmark[data-place=city] .world-tag { background:#862f23 }
+.world-landmark[data-place=beyond] .world-tag { background:#394456 }
+.world-tag small { font-size:.76rem; color:var(--brass) }
+.world-landmark:is(:focus-visible,[aria-pressed=true]) .world-tag { outline:3px solid #fff; outline-offset:2px; background:#843722 }
+@media(hover:hover) {
+  .world-landmark:hover::before { opacity:.84 }
+  .world-landmark:hover .world-tag { background:#863626; outline:2px solid #fff }
+}
+.world-tools {
+  position:absolute; left:50%; bottom:15px; transform:translateX(-50%); gap:0; padding:2px 5px;
+  border:1px solid var(--brass); border-radius:28px; color:var(--ink); background:var(--milk);
+  box-shadow:0 3px 12px #15272040; font-variant-numeric:tabular-nums;
+}
+.world-page .world-tools button, .world-page .world-card-head button {
+  display:grid; place-items:center; height:44px; width:44px; border-radius:50%; padding:0;
+  background:none; border:1px solid transparent; color:inherit; box-shadow:none;
+}
+.world-tools output { min-width:46px; text-align:center; font-size:.82rem; font-weight:600 }
+.world-page .world-tools button:hover:not(:disabled) { color:var(--ink); background:#dfdfc8 }
+.world-page .world-tools button:focus-visible { outline:2px solid var(--ink); outline-offset:-2px }
+.world-card {
+  position:absolute; top:18px; right:18px; width:min(36%,332px); max-height:calc(100% - 98px);
+  padding:18px 22px 21px; border:1px solid var(--dx-line); background:var(--surface); color:var(--text);
+  border-radius:16px; box-shadow:0 12px 38px #12211b50; overflow:auto; scroll-margin-block:140px 16px;
+}
+.world-card[data-left=true] { right:auto; left:18px }
+.world-card:focus { outline:2px solid var(--brass); outline-offset:2px }
+.world-card-head { justify-content:space-between; color:var(--primary) }
+.world-card-head :lang(zh) { font-size:1.16rem; color:var(--seal) }
+.world-page .world-card h2 { margin:0 0 10px }
+.world-card p { margin:0 0 15px; font-size:.94rem; line-height:1.65 }
+.world-status { color:var(--muted) }
+.world-page a.world-enter {
+  padding:10px; background:var(--primary); color:var(--on-primary); border-radius:12px; min-height:46px;
+  justify-content:center; margin-top:12px; font-size:.91rem;
+}
+.world-links { flex-wrap:wrap; margin-top:8px; gap:0 16px }
+.world-links a { padding-block:10px; font-size:.875rem; text-decoration:underline; text-underline-offset:4px }
+.world-settings { flex-wrap:wrap; margin:18px 0 8px; gap:10px 20px }
+.world-settings label { color:var(--muted); font-size:.86rem; gap:7px }
+.world-settings select { min-width:0; max-width:100%; width:auto; background:var(--surface); color:var(--text); padding:6px 8px; min-height:44px }
+.world-motion { cursor:pointer; min-height:44px; margin-left:auto }
+.world-motion input { width:19px; height:19px; margin:0; accent-color:var(--primary) }
+.world-page #world-help { font-size:.875rem; margin:0 0 24px }
+.world-index { scroll-margin-top:132px }
+.world-index h2 { margin:0 0 12px }
+.world-index ul { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; list-style:none; padding:0; margin:0 }
+.world-page .world-index button {
+  display:flex; gap:12px; align-items:center; text-align:left; width:100%; height:100%; min-width:0;
+  color:var(--primary); background:var(--surface); padding:14px; border:1px solid var(--dx-line); box-shadow:none;
+}
+.world-index svg { flex:none; color:var(--gold) }
+.world-index strong,.world-index small { display:block; overflow-wrap:anywhere }
+.world-index strong { font-size:.95rem; font-weight:600 }
+.world-index small { color:var(--muted); font-weight:400; font-size:.8rem; margin-top:3px }
+.world-index :lang(zh) { font-size:.85rem }
+.world-page .world-index button[aria-pressed=true] { border-color:var(--primary); box-shadow:inset 0 0 0 1px var(--primary) }
+.world-page .art-failure { margin:10px 0 }
+@container(max-width:930px) {
+  .world-index ul { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .world-tag { padding:4px 9px; font-size:.78rem; gap:3px }
+  .world-tag small { display:none }
+  .world-motion { margin:0 }
+  .world-card { width:38%; padding:14px }
+}
+@container(max-width:710px) {
+  .world-heading nav a { padding:7px; font-size:.84rem; gap:4px }
+  .world-page .world-heading { gap:4px; margin-bottom:8px }
+  .world-tag { padding:3px; border-radius:50%; border-width:1px }
+  .world-tag-text { display:none }
+  .world-tools { position:relative; bottom:auto; transform:none; left:auto; margin:9px auto 0; width:max-content; box-shadow:var(--dx-shadow-soft); background:var(--surface); color:var(--primary); border-color:var(--dx-line) }
+  .world-tools output { min-width:52px }
+  .world-card,.world-card[data-left=true] { position:relative; inset:auto; width:100%; max-height:none; margin-top:12px; box-shadow:var(--dx-shadow-soft) }
+  .world-settings { gap:4px 10px; margin-top:12px }
+  .world-settings label > span { display:none }
+  .world-settings label { max-width:100% }
+  .world-page #world-help { font-size:.82rem; margin-bottom:18px }
+  .world-view { border-radius:15px }
+  .world-view::after { border-radius:12px }
+}
+@container(max-width:470px) {
+  .world-page .world-index button { padding:10px; gap:7px }
+  .world-index svg { width:17px }
+  .world-index strong { font-size:.875rem }
+  .world-index small { font-size:.76rem }
+  .world-tag { padding:2px }
+  .world-seal { width:21px; height:21px }
+  .world-seal svg { width:16px }
+}
+@container(max-width:356px) {
+  .world-heading nav a svg { display:none }
+  .world-index svg { display:none }
+}
+@container(max-width:540px) {
+  .world-settings { display:grid; grid-template-columns:1fr 1fr }
+  .world-settings label { min-width:0 }
+  .world-settings label svg { display:none }
+  .world-settings label select { width:100% }
+  .world-motion { grid-column:1 / -1 }
+}
+@media(max-width:700px) {
+  .dx-workspace > main.world-page { padding:16px 10px 30px }
+  .world-page :is(.world-view,.world-index button,.world-landmark) { scroll-margin-top:140px }
+}

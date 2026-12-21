@@ -10,7 +10,7 @@ const baseDestinations: ReadonlyArray<readonly [string, NavIconName, string]> = 
   ['/', 'home', 'Trang chủ'],
   ['/community', 'community', 'Cộng đồng'],
   ['/games', 'games', 'Trò chơi'],
-  ['/map', 'map', 'Bản đồ'],
+  ['/map', 'map', 'Sơn Hà Đồ'],
   ['/store', 'store', 'Cửa hàng'],
   ['/notifications', 'notifications', 'Thông báo'],
   ['/account', 'account', 'Tài khoản'],
@@ -59,6 +59,7 @@ export default function FrontendShell({
             <Link
               key={href}
               href={href}
+              prefetch={href === '/map' ? false : undefined}
               title={label}
               aria-current={active(href) ? 'page' : undefined}
             >

@@ -112,6 +112,36 @@ async function checkUpload(page) {
   console.log('PASS pending profile upload blocks save, invalid result preserves previous media');
 }
 
+async function checkWorldAccess(page, admin) {
+  const response = await page.goto('/map',{waitUntil:'networkidle'});
+  assert.equal(response.status(),200);
+  const card = page.locator('#world-info');
+  await page.locator('[data-place=garden]').click();
+  await card.locator('a[href="/account#anh-dai-dien"]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('[data-place=arts]').click();
+  if (admin) await card.locator('a[href="/studio"]').waitFor();
+  else {
+    await card.getByText(/không có quyền vào Studio/).waitFor();
+    assert.equal(await card.locator('a').count(),0);
+  }
+}
+
+// Only in the disposable Supabase stack. Do not request GPS, embed tiles or submit a check-in.
+async function checkPlaces(page, slug) {
+  await page.goto('/map?q='+slug+'&country=VN');
+  await page.locator('#lich-su-checkin').waitFor();
+  await page.locator('#su-kien a[href="/map/'+slug+'"]').waitFor();
+  await page.locator('.atlas-pin').waitFor({state:'attached'});
+  await page.locator('.map-place-row').filter({hasText:slug}).click();
+  await page.locator('.leaflet-popup-content a[href="/map/'+slug+'"]').waitFor();
+  assert.equal(await page.locator('.world-view').count(),0);
+  const detail = await page.request.get('/map/'+slug);
+  assert.equal(detail.status(),200);
+  assert.match(await detail.text(),/Check-in tại địa điểm/);
+  console.log('PASS published place, legacy filters, pin, event, history and check-in entry');
+}
+
 async function checkRevocation([a, b], member, page) {
   const dm = await rpc(a, 'dx_start_direct', { p_other_user: member });
   // A live chat schedules router.refresh(). Avoid racing that navigation with
@@ -223,15 +253,25 @@ export async function testIsolatedAuth(connect, api, anon) {
       ids.push(data.user.id);
       console.log('PASS Gmail signup, unconfirmed denial, Mailpit verification and login for account', i + 1);
     }
+    const place = 'qa-'+randomUUID();
     const db = await connect();
     try {
+      await db.query(`with pin as (
+        insert into public.dx_map_places(slug,title,category,country_code,country_name,location_label,latitude,longitude,status)
+        values ($1,$1,'culture','VN','Việt Nam','Hà Nội',21.03,105.85,'published') returning id
+      ) insert into public.dx_map_events(place_id,slug,title,starts_at,ends_at,status)
+        select id,$1,$1,now()+interval '1 day',now()+interval '2 days','published' from pin`,[place]);
       await db.query('insert into dx_private.admin_slots(slot,user_id) values (1,$1)', [ids[0]]);
     } finally {
       await db.end();
     }
     await testAccounts({
       api, anon, accounts,
-      afterLogin: async page => {
+      afterLogin: async (page,admin) => {
+        await checkWorldAccess(admin,true);
+        await checkWorldAccess(page,false);
+        console.log('PASS isolated admin and member world navigation permissions');
+        await checkPlaces(page,place);
         const messageId = await checkRevocation(clients, ids[1], page);
         await clients[1].removeAllChannels();
         const again = await clients[1].auth.signInWithPassword(accounts[1]);

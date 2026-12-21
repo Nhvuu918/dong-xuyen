@@ -1,3 +1,6 @@
+import Atlas from '../../components/world/atlas';
+import { navigationAudience } from '../../lib/navigation-access';
+import { eventUrl, geographicView, placesUrl } from '../../lib/world';
 import { authFetch } from '../../lib/session-access';
 import { authClient } from '../../lib/auth';
 import { MAP_CATEGORIES } from '../../lib/map-security';
@@ -34,11 +37,12 @@ const categoryNames: Record<string, string> = {
   other: 'Khác',
 };
 
-export default async function MapPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; country?: string; status?: string }> }) {
+export default async function MapPage({ searchParams }: { searchParams: Promise<{ view?: string; q?: string; category?: string; country?: string; status?: string }> }) {
   const params = await searchParams;
-  const query = params.q?.trim() || '';
+  if (!geographicView(params)) return <Atlas audience={await navigationAudience()}/>;
+  const query = typeof params.q === 'string' ? params.q.trim() : '';
   const selectedCategory = params.category && MAP_CATEGORIES.includes(params.category as typeof MAP_CATEGORIES[number]) ? params.category : 'all';
-  const rawCountry = (params.country ?? '').trim().toUpperCase();
+  const rawCountry = typeof params.country === 'string' ? params.country.trim().toUpperCase() : '';
   const countryCode = /^[A-Z]{2}$/.test(rawCountry) ? rawCountry : null;
   const hasActiveFilters = Boolean(query || selectedCategory !== 'all' || countryCode);
 
@@ -47,6 +51,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
   let countriesError = false;
   let placesError = false;
   let events: Event[] = [];
+  let eventsError = false;
   let checkins: CheckinRow[] = [];
   let userId: string | null = null;
   try {
@@ -72,6 +77,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
       );
     }
     if (!e.error && Array.isArray(e.data)) events = e.data as Event[];
+    else eventsError = true;
     if (a.data.user?.email_confirmed_at) {
       const session = await client.rpc('dx_session_active');
       if (!session.error && session.data === true) {
@@ -81,6 +87,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
       }
     }
   } catch {
+    eventsError = true;
     countriesError = true;
     placesError = true;
     /* Public map gracefully degrades when backend configuration is absent. */
@@ -98,20 +105,22 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
         <SubNav
           label="Điều hướng Sơn Hà Đồ"
           items={[
-            { href: '/map', label: 'Sơn Hà Đồ', active: true },
-            { href: '/map#su-kien', label: 'Sự kiện' },
-            ...(userId ? [{ href: '/map#lich-su-checkin', label: 'Lịch sử check-in' }] : []),
+            { href: '/map', label: 'Sơn Hà Đồ' },
+            { href: placesUrl, label: 'Địa điểm', active: true },
+            { href: eventUrl, label: 'Sự kiện' },
+            ...(userId ? [{ href: placesUrl + '#lich-su-checkin', label: 'Lịch sử check-in' }] : []),
             { href: '/community', label: 'Cộng đồng' },
           ]}
         />
         <section className="panel map-hero">
-          {params.status && statusText[params.status] && (
+          {typeof params.status === 'string' && Object.hasOwn(statusText,params.status) && (
             <p role="status" className="dx-status-banner is-error">{statusText[params.status]}</p>
           )}
-          <h1>Bản đồ Đông Xuyên</h1>
+          <h1>Địa điểm ngoài đời</h1>
           <details open={hasActiveFilters}>
             <summary>Tìm kiếm và lọc địa điểm</summary>
             <form action="/map" method="get" className="map-search">
+              <input type="hidden" name="view" value="places" />
               <input name="q" maxLength={80} defaultValue={query} placeholder="Tìm địa điểm, khu vực…" aria-label="Tìm địa điểm" />
               <select name="category" defaultValue={selectedCategory} aria-label="Lọc theo danh mục">
                 <option value="all">Tất cả danh mục</option>
@@ -131,7 +140,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
                 ))}
               </select>
               <button type="submit">Tìm kiếm</button>
-              {hasActiveFilters && <a className="button-link button-subtle" href="/map">Xóa bộ lọc</a>}
+              {hasActiveFilters && <a className="button-link button-subtle" href={placesUrl}>Xóa bộ lọc</a>}
             </form>
             {countriesError && (
               <p role="status" className="muted map-filter-hint">
@@ -174,7 +183,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
             <p>Đăng ký tham gia những hoạt động tại các địa điểm Đông Xuyên.</p>
           </div>
         </div>
-        {events.length === 0 ? (
+        {eventsError ? <p role="status">Chưa tải được lịch sự kiện. <a href={eventUrl}>Thử lại</a></p> : events.length === 0 ? (
           <p className="muted">Chưa có sự kiện sắp diễn ra.</p>
         ) : (
           <div className="map-event-grid">

@@ -1,3 +1,12 @@
+# Iteration 62N · Sơn Hà Đồ · POST-RELEASE CANDIDATE · 3.0.0-alpha.63 · 051
+
+Nhánh `engineering/62n-dong-xuyen-world` nối tiếp [#15](https://github.com/Nhvuu918/dong-xuyen/pull/15) tại `55e2de458aed731b5b6ed73ab28ee7dbf4ff5975`. [#13](https://github.com/Nhvuu918/dong-xuyen/pull/13) đã vào `integration/62` tại `7b89580`, độc lập với chuỗi #14 → #15 → 62N. `integration_commit` trong manifest giữ mốc tổ tiên của chuỗi này. RC [#11](https://github.com/Nhvuu918/dong-xuyen/pull/11) do Anti phụ trách đã merge vào `main` tại `3ee1422`. #14 và #15 vẫn là Draft.
+
+- `/map` mở thế giới 1536 × 1024 theo tọa độ tranh. `lib/world.ts` mô tả vùng, công trình, phạm vi chạm, lối vào, ánh sáng và trang trí. `components/world` xử lý camera, thao tác, hiệu ứng, thẻ thông tin và danh sách thay thế. Bảy vùng dẫn đến tính năng hiện có. Vân Ngoại chưa mở. Thanh điều hướng và bản đồ dùng chung kết quả kiểm tra phiên trong một lần render. Trang đích vẫn tự kiểm tra quyền.
+- `/map?view=places` giữ Leaflet và Natural Earth. Các bộ lọc cũ, trạng thái chia sẻ, liên kết sự kiện, lịch sử và `/map/[slug]` tiếp tục trỏ tới địa điểm thật. Liên kết cũ chỉ có fragment chuyển sau khi trình duyệt đọc URL. GPS chỉ dùng khi chủ động check-in tại địa điểm. Không thay đổi quản trị, chia sẻ, RSVP, XP hoặc Coin.
+- Tranh gốc ImageGen và ký hiệu SVG tự vẽ. Nguồn ở `public/world/NOTICE.txt` và `public/fonts/LICENSES.txt`. Ngân sách AVIF 180/450 KiB, WebP dự phòng 230/640 KiB, font chữ Hán 10 KiB. Màn hình hẹp dùng bản 880 px rồi nâng lên bản 1536 px khi phóng to. Các lớp động tạm dừng khi ẩn tab, có lựa chọn tắt và hỗ trợ giảm chuyển động.
+- Xem [bàn giao](CODEX_TAKEOVER_HANDOFF.md) về dữ liệu và quyền riêng tư. Bằng chứng kiểm thử, đo lab và CI theo cặp SHA ghi ở PR 62N. 62N chưa được phê duyệt cho Production. Trạng thái merge của #11 không xác nhận việc triển khai.
+
 # Iteration 62M · POST-RELEASE CANDIDATE · 3.0.0-alpha.63 · 051
 
 Codex làm việc trên `engineering/62m-product-completion`, nối tiếp [#14](https://github.com/Nhvuu918/dong-xuyen/pull/14) tại `9d30d80`. [#12](https://github.com/Nhvuu918/dong-xuyen/pull/12) đã vào `integration/62` tại `6d74757`. [#13](https://github.com/Nhvuu918/dong-xuyen/pull/13) vẫn riêng. Anti giữ RC #11, staging và quyền quyết định tích hợp.

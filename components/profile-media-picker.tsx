@@ -100,7 +100,7 @@ export default function ProfileMediaPicker({
   }
 
   const picker = (
-    <div className="profile-media-picker">
+    <div className="profile-media-picker" id="anh-dai-dien">
       <input type="hidden" name="avatar_path" value={avatarPath} />
       <input type="hidden" name="cover_path" value={coverPath} />
       <div style={{ display: 'grid', gap: 8 }}>

@@ -60,4 +60,11 @@ body :where(button,.button-link,label,summary) { font-family:var(--font-body); l
   .dx-app-shell .dx-rail nav a { flex-direction:column; gap:3px; padding:5px 7px; font-size:.78rem }
   .dx-app-shell .dx-rail nav { padding:2px; gap:2px }
   .dx-app-shell .dx-rail { gap:4px }
+  .dx-workspace :is(#su-kien,#lich-su-checkin,#anh-dai-dien,#thanh-tuu,#gomoku-board,#sudoku-board,#xo-board) {
+    scroll-margin-top:138px;
+  }
+}
+@media(max-width:356px) {
+  .dx-app-shell .dx-rail nav a { padding-inline:4px }
+  .dx-app-shell .dx-rail-brand small { display:none }
 }

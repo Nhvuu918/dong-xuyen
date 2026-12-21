@@ -69,7 +69,7 @@ export default function MapExplorer({ places, hasActiveFilters = false, errorMes
                   : 'Chưa có địa điểm nào được xuất bản.')}
               </p>
               {errorMessage && <button type="button" onClick={() => location.reload()}>Tải lại danh sách</button>}
-              {hasActiveFilters && <a href="/map">Xóa bộ lọc tìm kiếm</a>}
+              {hasActiveFilters && <a href="/map?view=places">Xóa bộ lọc tìm kiếm</a>}
             </div>
           )}
         </div>

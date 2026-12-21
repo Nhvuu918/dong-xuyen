@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import ts from 'typescript';
 
 // Run against the local production build without Supabase configuration.
+const port = Number(process.env.DX_BROWSER_PORT ?? 3124);
+assert.ok(Number.isInteger(port) && port > 0 && port <= 65535);
 const gated = new Set(['/community', '/account', '/notifications', '/notifications/settings']);
 async function checkGames(page) {
   const board = page.locator('#gomoku-board');
@@ -76,6 +78,71 @@ async function checkMapPin(page) {
   console.log('PASS projected map with pin, popup and details link');
 }
 
+async function checkWorld(page) {
+  const view = page.locator('.world-view');
+  const card = page.locator('#world-info');
+  const games = view.locator('[data-place=games]');
+  await page.waitForSelector('.world-page[data-paused=false]');
+  await page.locator('.world-art img').evaluate(img => img.decode());
+  assert.equal(await view.locator('button').count(),8);
+  assert.equal(await page.locator('.world-index button').count(),8);
+  assert.equal(await page.locator('.atlas').count(),0);
+  assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
+    .some(e => /world-50m|noto-serif-sc-cjk-/.test(e.name))),false);
+
+  await view.focus();
+  await page.keyboard.press('=');
+  await page.waitForFunction(() => document.querySelector('.world-tools output').textContent === '140%');
+  const x = await games.evaluate(el => el.getBoundingClientRect().x);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(x => document.querySelector('[data-place=games]').getBoundingClientRect().x < x-10,x);
+  await page.keyboard.press('Home');
+  await page.waitForFunction(() => document.querySelector('.world-tools output').textContent === '100%');
+  await games.focus();
+  await page.keyboard.press('Enter');
+  await card.locator('a[href="/games#sudoku-board"]').waitFor();
+  await page.waitForSelector('#world-info:focus');
+  await page.keyboard.press('Escape');
+  await games.evaluate(el => { if (document.activeElement !== el) throw Error('Lost focus on close'); });
+
+  await page.locator('[data-place=tea]').click();
+  await card.locator('a[href="/login"]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.world-index button').filter({hasText:'Vân Ngoại'}).click();
+  await card.getByText('Chưa mở',{exact:true}).waitFor();
+  assert.equal(await card.locator('a').count(),0);
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForSelector('.world-page[data-paused=true] .world-motion input:disabled');
+  assert.equal(await page.locator('.world-mist').first().evaluate(el => getComputedStyle(el).animationName),'none');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('.world-heading a[href="/map?view=places"]').click();
+  await page.waitForURL('**/map?view=places');
+  assert.equal(await view.count(),0);
+  console.log('PASS Sơn Hà Đồ, keyboard, guest access, reduced motion and geographic entry');
+}
+
+async function checkWorldFallback(page) {
+  const abort = route => route.abort();
+  await page.route('**/world/*.avif',abort);
+  try {
+    await page.goto('http://127.0.0.1:' + port + '/map');
+    await page.waitForFunction(() => {
+      const img = document.querySelector('.world-art img');
+      return img?.currentSrc.endsWith('.webp') && img.naturalWidth > 0;
+    });
+    await page.route('**/world/*.webp',abort);
+    await page.reload();
+    await page.locator('.art-failure').waitFor();
+    await page.locator('.world-index button').filter({hasText:'Kỳ Viện'}).click();
+    await page.locator('#world-info a[href="/games"]').waitFor();
+    console.log('PASS WebP fallback and navigation without artwork');
+  } finally {
+    await page.unroute('**/world/*.avif',abort);
+    await page.unroute('**/world/*.webp',abort);
+  }
+}
+
 async function checkMap(page) {
   const atlas = page.locator('.atlas');
   await atlas.locator('.atlas-land').first().waitFor({ state: 'attached' });
@@ -97,7 +164,7 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     for (const route of ['/', '/login', '/games', '/map', '/store', ...gated]) {
-      const response = await page.goto('http://127.0.0.1:3124' + route, { waitUntil: 'load', timeout: 60000 });
+      const response = await page.goto('http://127.0.0.1:' + port + route, { waitUntil: 'load', timeout: 60000 });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       console.log(width, route, response.status(), new URL(page.url()).pathname, overflow, await page.title());
       assert.equal(new URL(page.url()).pathname, route);
@@ -122,10 +189,14 @@ try {
       }
       if (route === '/games') await checkGames(page);
       if (route === '/map') {
+        await checkWorld(page);
         await checkMap(page);
         if (width === 390) await checkMapPin(page);
+        await checkWorldFallback(page);
       }
       if (route === '/') {
+        assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
+          .some(e => e.name.includes('/world/song-nui-'))),false);
         await page.screenshot({ path: '/tmp/dx-home' + width + '.png' });
         await page.getByRole('button', { name: 'Diện mạo' }).click();
         await page.getByRole('combobox', { name: 'Tông màu' }).selectOption({ label: 'Thanh Mặc' });

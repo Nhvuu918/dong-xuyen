@@ -105,3 +105,8 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+DX Atlas Han (dx-atlas-han.woff2) is a 19-character subset of Noto Serif CJK SC
+Regular, supplied by the fonts-noto-cjk package (https://github.com/notofonts/noto-cjk).
+Original copyright © 2017-2024 Adobe (http://www.adobe.com/). Modified with FontTools.
+Distributed under SIL OFL 1.1 as reproduced above.
