@@ -3,7 +3,7 @@ import {useEffect,useRef} from 'react';
 import {markReadThrough} from '../app/community/actions';
 import {mayAcknowledge} from '../lib/chat-sync';
 
-export function useReadThrough(viewer:string,room:string,last:string|undefined,historyOpen:boolean) {
+export function useReadThrough(viewer:string,room:string,last:string|undefined,historyOpen:boolean,onRead?:()=>void) {
   const end = useRef<HTMLDivElement>(null);
   const confirmed = useRef('');
   useEffect(()=>{
@@ -35,7 +35,7 @@ export function useReadThrough(viewer:string,room:string,last:string|undefined,h
         try {
           if(await markReadThrough(room,last,viewer)) {
             failures=0;
-            if(!stopped) confirmed.current=target;
+            if(!stopped){confirmed.current=target;onRead?.()}
           } else {
             failures+=1;
           }
@@ -65,6 +65,6 @@ export function useReadThrough(viewer:string,room:string,last:string|undefined,h
       events.forEach(event=>window.removeEventListener(event,update));
       document.removeEventListener('visibilitychange',update);
     };
-  },[viewer,room,last,historyOpen]);
+  },[viewer,room,last,historyOpen,onRead]);
   return end;
 }

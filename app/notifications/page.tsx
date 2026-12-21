@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { authClient } from '../../lib/auth';
-import CommunitySync from '../../components/community-sync';
+import CommunitySync from '../../components/notification-sync';
 import { SubNav } from '../../components/sub-nav';
 import { SubmitButton } from '../../components/submit-button';
 import { markAllNotificationsRead, markNotificationRead } from './actions';

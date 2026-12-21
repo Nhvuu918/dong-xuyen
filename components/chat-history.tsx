@@ -10,12 +10,17 @@ const start: Cursor = { id: null, include: false };
 export default function ChatHistory({
   room,
   anchor,
+  viewer,
+  live,
+  onJump,
   close,
   onReturnFocus,
 }: {
   room: string;
   anchor: Cursor;
   live?: ChatMessage[];
+  viewer: string;
+  onJump: (id: string) => void;
   close: () => void;
   onReturnFocus?: () => void;
 }) {
@@ -30,6 +35,9 @@ export default function ChatHistory({
   const cursor = pages[pages.length - 1];
   const lookup = useRef(0);
 
+  const current = new Map(live?.map((row) => [row.id, row]));
+  const terms = useRef<string[]>([]);
+  const positions = useRef<number[]>([]);
   function handleClose() {
     close();
     if (onReturnFocus) {
@@ -45,15 +53,15 @@ export default function ChatHistory({
   }, []);
 
   useEffect(() => {
-    if (results.current) results.current.scrollTop = 0;
-  }, [cursor, query, pages]);
+    if (results.current) results.current.scrollTop = positions.current[pages.length - 1] ?? 0;
+  }, [cursor, query, pages, page]);
 
   useEffect(() => {
     const token = ++lookup.current;
     let active = true;
     async function load() {
       try {
-        const data = await readHistory(room, cursor.id, query, cursor.include);
+        const data = await readHistory(room, cursor.id, query, cursor.include, viewer);
         if (active && token === lookup.current) setPage(data);
       } catch {
         if (active && token === lookup.current) setPage(null);
@@ -63,9 +71,13 @@ export default function ChatHistory({
     return () => {
       active = false;
     };
-  }, [room, cursor, query, retry]);
+  }, [room, viewer, cursor, query, retry]);
 
   function navigate(stack: Cursor[], term = query) {
+    terms.current[pages.length - 1] = query;
+    positions.current[pages.length - 1] = results.current?.scrollTop ?? 0;
+    if (stack.length <= 1 && !stack[0].id && stack[0] === start && stack.length >= pages.length)
+      positions.current = [];
     lookup.current++;
     setPage(undefined);
     setQuery(term);
@@ -141,32 +153,51 @@ export default function ChatHistory({
           {page?.items.length === 0 && (
             <p>{query ? 'Không tìm thấy tin nhắn phù hợp.' : 'Đã đến đầu cuộc trò chuyện.'}</p>
           )}
-          {page?.items.map((m) => (
-            <article
-              key={m.id}
-              className={cursor.include && m.id === cursor.id ? 'history-target' : ''}
-            >
-              <div>
-                <strong>{m.sender_name}</strong>{' '}
-                <time dateTime={m.created_at} suppressHydrationWarning>
-                  {new Date(m.created_at).toLocaleString('vi-VN')}
-                </time>
-              </div>
-              <p>
-                {m.deleted_at ? (
-                  <i>Tin nhắn đã được thu hồi</i>
+          {page?.items
+            .map((item) => current.get(item.id) ?? item)
+            .map((m) => (
+              <article key={m.id} className={cursor.include && m.id === cursor.id ? 'history-target' : ''}>
+                <div>
+                  <strong>{m.sender_name}</strong>{' '}
+                  <time dateTime={m.created_at} suppressHydrationWarning>
+                    {new Date(m.created_at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
+                  </time>
+                </div>
+                <p>
+                  {m.deleted_at ? (
+                    <i>Tin nhắn đã được thu hồi</i>
+                  ) : (
+                    matchParts(m.body, query).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part))
+                  )}
+                </p>
+                {current.has(m.id) ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      onJump(m.id);
+                    }}
+                  >
+                    Đến tin nhắn
+                  </button>
                 ) : (
-                  matchParts(m.body, query).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part))
+                  !cursor.include && (
+                    <button
+                      type="button"
+                      onClick={() => navigate([...pages, { id: m.id, include: true }], '')}
+                    >
+                      Xem ngữ cảnh
+                    </button>
+                  )
                 )}
-              </p>
-            </article>
-          ))}
+              </article>
+            ))}
         </div>
         <div className="history-nav">
           <button
             type="button"
             disabled={pages.length === 1 || page === undefined}
-            onClick={() => navigate(pages.slice(0, -1))}
+            onClick={() => navigate(pages.slice(0, -1), terms.current[pages.length - 2])}
           >
             ← Quay lại
           </button>

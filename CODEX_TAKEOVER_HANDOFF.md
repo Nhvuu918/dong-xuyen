@@ -1,3 +1,31 @@
+# Bàn giao 62P · Trà Quán 2.0
+
+**Ứng viên độc lập** · Nền #17 trên `main` tại `6090ad221852d8cb3d55df33fba1b65e90b154d5`. Codex chỉ quản lý `engineering/62p-seamless-chat` và Draft PR. Anti phụ trách staging, hosted acceptance và tích hợp. Bằng chứng rollback trước đây trong manifest thuộc release cũ. Trạng thái của các iteration cũ bên dưới chỉ dùng để tra cứu.
+
+## Luồng dữ liệu và giới hạn
+
+1. Máy chủ dựng trang đầu. `components/use-conversations.ts` giữ cửa sổ tối đa 80 tin và một truy vấn đang chạy, gộp yêu cầu đến sau. Chuyển phòng hủy yêu cầu cũ và kiểm tra phiên bản trước khi nhận phản hồi. Khi đổi tài khoản hoặc mất phiên, dừng kênh và gỡ nội dung.
+2. Một kênh Supabase mỗi tab có hai bộ lọc Postgres Changes, gồm tin trong các phòng được phép và thông báo của chính người dùng. Phạm vi tối đa 100 UUID, ưu tiên phòng đang mở. Phần còn lại dựa vào thông báo hoặc đối chiếu. Sự kiện chỉ cung cấp khóa. `GET /api/community/sync` kiểm tra viewer, phiên và quyền qua danh sách hội thoại. Đọc tối đa 16 ID dưới RLS hoặc tải lại cửa sổ giới hạn. Loại DM không còn đối tác hợp lệ trước khi gửi preview. Phản hồi private, no-store. Không dùng khóa dịch vụ.
+3. Lúc kết nối, focus, hiện tab hoặc khôi phục trang, đối chiếu cả phòng. Khi tab hiện và có mạng, đối chiếu mỗi 45 giây hoặc 15 giây lúc kênh lỗi. RLS lọc hàng đã thu hồi nên thiết bị khác có thể còn thấy tin cũ đến lần đối chiếu kế tiếp. Quyền, thành viên và con trỏ DM cũng có độ trễ này. Không suy diễn đã đọc từ hoạt động hoặc giả lập từng người trong nhóm. Nếu cần thu hồi tức thời, đề xuất sự kiện riêng chỉ mang ID và phiên bản, kiểm tra thành viên tại thời điểm phát.
+4. `sendMessage` dùng `dx_send_message_idempotent`, xác thực ID, người gửi, phòng, nội dung và trích dẫn bằng truy vấn theo mã gửi. Khi mất phản hồi, đọc biên nhận trước khi gửi lại với cùng khóa. Nội dung đã sửa hoặc đổi trích dẫn sau lỗi được tính là tin mới. Chưa có hàng đợi tự gửi ngoại tuyến. Nháp nằm trên thiết bị theo tài khoản, phòng và tab, tối đa 5 bản trong 7 ngày. Nếu trình duyệt chặn lưu trữ, cần giữ tab mở. Sửa và thu hồi chỉ chốt sau RPC hiện có. Máy chủ quyết định quyền và hạn 15 phút.
+5. Lịch sử đọc 30 tin mỗi trang qua RPC có con trỏ. Nhảy đến tin trong cửa sổ hiện tại hoặc mở ngữ cảnh trang cũ. Thay đổi tin ngoài cửa sổ cần truy vấn lại trang lịch sử. Chỉ trang trung tâm thông báo sử dụng refresh theo cơ chế cũ. Các hành động quản trị phòng vẫn theo redirect hiện có.
+
+## Kiểm chứng và việc Anti cần thực hiện
+
+- Đọc SHA và run trong Draft PR, yêu cầu `application-acceptance` và `database-migrations` thành công cho cặp SHA tích hợp. `tests/chat-state.test.mjs` thử thứ tự, chống trùng, thu hồi, con trỏ, IME và nháp. `tests/integration/isolated-auth.mjs` thử hai tài khoản trên Supabase dùng một lần, từ chối sai người xem, sửa và thu hồi với cùng DOM. Không gán số đo Chromium dùng dịch vụ mô phỏng cho hosted.
+- Sau khi được duyệt, Anti nghiệm thu trên SHA đóng băng với hai tài khoản và hai thiết bị. Kiểm tra IME Việt–Hoa, bàn phím iOS/Android, vùng an toàn, thu hồi khi bị RLS lọc, đọc khi focus, mute, chặn hai chiều, mất vai trò, phiên bị thu hồi, tab ngủ, mạng yếu và backlog. So sánh độ trễ, số request và tải kênh trên dữ liệu đại diện. Không phát hành từ bằng chứng lab.
+- Nếu cần quay lui trước tích hợp, bỏ ứng viên. Nếu đã tích hợp, hoàn tác riêng thay đổi ứng dụng qua PR theo quy trình của Anti. Không có schema hay dữ liệu mới cần khôi phục. Nháp v1 vẫn tương thích.
+
+## Đề xuất riêng · DEFERRED
+
+- **Typing** · Chưa có kênh riêng kiểm tra thành viên và chặn hai chiều khi quyền thay đổi. Chỉ cân nhắc sau khi có kiểm soát kênh. Gửi trạng thái bắt đầu và dừng, không gửi nội dung, giới hạn tần suất, TTL ngắn, xóa khi đổi phòng hoặc mất quyền.
+- **Sticker** · Đã xem 4 bộ với 12 hình của #18 và danh sách sở hữu `dx_store_my_items`. Sau khi tích hợp cửa hàng, đề xuất loại tin sticker gồm mã sản phẩm và mã hình. RPC kiểm tra thành viên, chặn, sở hữu và biến thể hợp lệ trong cùng giao dịch với mã gửi. Chỉ render tài sản trong danh mục cho phép, có văn bản thay thế và trạng thái thu hồi. Không cấp vật phẩm hay trừ Coin khi gửi.
+- **Ảnh, tệp và tin thoại** · Cần bucket riêng, RLS theo thành viên và phiên, giới hạn MIME, dung lượng và thời lượng, kiểm tra nội dung và metadata, hạn ngạch, quét tệp, URL ký ngắn hạn, quy trình xóa theo thu hồi. Duyệt chi phí và quyền micro trước khi triển khai. Không mở upload hay cuộc gọi.
+- **Cảm xúc và ghim** · Cần RPC và khóa duy nhất theo người, tin và loại cảm xúc. Chỉ vai trò hợp lệ được ghim tin trong nhóm. Ghim hội thoại là tùy chọn riêng từng tài khoản. Xóa tham chiếu khi mất quyền.
+- **Thẻ bản đồ, hồ sơ, vật phẩm** · Đề xuất lưu loại và ID tham chiếu, kiểm tra lại quyền và trạng thái xuất bản mỗi lần hiển thị. Dùng fallback khi mục ẩn hoặc bị xóa. Không sao chép dữ liệu riêng vào preview.
+
+---
+
 # Bàn giao Tích hợp Hậu Release 62L–62N (`integration/62-post-release`)
 
 - **Nền đã nghiệm thu (Release 62):** `main` tại `3ee1422f9edb9c38ab1fe60883a4cec449cb84d9` ([PR #11](https://github.com/Nhvuu918/dong-xuyen/pull/11), gồm [PR #13](https://github.com/Nhvuu918/dong-xuyen/pull/13) Coin P1 retry fix), CI [50635081929](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50635081929) `SUCCESS`, hosted staging acceptance [50632691811](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50632691811) `PASS`, secrets `9/9`, SMTP `PASS`.
