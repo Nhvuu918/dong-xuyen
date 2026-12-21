@@ -327,6 +327,8 @@ language plpgsql stable security definer set search_path='' as $$
 declare
   s jsonb:=dx_private.dx_platform_release_status_v62op();
   ok boolean;
+  lint_ok boolean;
+  all_ok boolean;
 begin
   select not exists (
     select from (values
@@ -353,10 +355,38 @@ begin
   )
   into ok;
 
+  select exists(
+    select 1 from pg_catalog.pg_proc p
+    where p.oid=pg_catalog.to_regprocedure('public.dx_store_seller_product_save(uuid,text,text,text,text,integer,boolean,jsonb)')
+      and p.prosecdef and p.proconfig @> array['search_path=""']
+      and p.prosrc like '%and p.seller_id=v_user%'
+  )
+  and not exists (
+    select from (values
+      ('dx_private.dx_ttt_find_winning_cell(jsonb,text)',false,false),
+      ('dx_private.dx_gomoku_winner(jsonb,integer)',false,false),
+      ('dx_private.dx_game_record_completion(uuid,text,text)',false,false),
+      ('public.dx_store_checkout(uuid,uuid,text)',false,false),
+      ('public.dx_store_checkout(uuid,uuid,text,jsonb,integer,integer)',false,true),
+      ('public.dx_store_checkout_quote(uuid,text)',false,true),
+      ('public.dx_store_seller_product_save(uuid,text,text,text,text,integer,boolean,jsonb)',false,true)
+    ) as expected(signature,anon_ok,auth_ok)
+    left join pg_catalog.pg_proc p on p.oid=pg_catalog.to_regprocedure(expected.signature)
+    where p.oid is null or not p.prosecdef
+      or (p.proconfig @> array['search_path=""']) is not true
+      or pg_catalog.has_function_privilege('anon',p.oid,'EXECUTE') is distinct from expected.anon_ok
+      or pg_catalog.has_function_privilege('authenticated',p.oid,'EXECUTE') is distinct from expected.auth_ok
+  )
+  and pg_catalog.to_regclass('public.dx_notifications_user_feed_idx') is not null
+  and pg_catalog.to_regclass('public.dx_friendships_user_high_status_idx') is not null
+  into lint_ok;
+
   s:=pg_catalog.jsonb_set(s,'{version}',pg_catalog.to_jsonb('3.0.0-alpha.63'::text));
   s:=pg_catalog.jsonb_set(s,'{migration_level}',pg_catalog.to_jsonb(52));
+  s:=pg_catalog.jsonb_set(s,'{checks,lint_security_hardening}',pg_catalog.to_jsonb(lint_ok));
   s:=pg_catalog.jsonb_set(s,'{checks,checkout_pricing_integrity}',pg_catalog.to_jsonb(ok));
-  return pg_catalog.jsonb_set(s,'{ready}',pg_catalog.to_jsonb(ok and coalesce((s->>'ready')::boolean,false)));
+  select bool_and((val)::boolean) into all_ok from pg_catalog.jsonb_each_text(s->'checks') as t(k,val);
+  return pg_catalog.jsonb_set(s,'{ready}',pg_catalog.to_jsonb(coalesce(all_ok,false)));
 end $$;
 revoke all on function public.dx_platform_release_status() from public,anon,authenticated;
 grant execute on function public.dx_platform_release_status() to anon,authenticated;
