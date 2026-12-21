@@ -1,3 +1,15 @@
+# Integration 62O + 62P · Thương Phố & Trà Quán 2.0 · 3.0.0-alpha.63 · 051
+
+Nhánh `integration/62op-commerce-chat` tách từ `main` (`6090ad221852d8cb3d55df33fba1b65e90b154d5`, sau PR #17 62L–62N) và hợp nhất nguyên lịch sử [PR #18](https://github.com/Nhvuu918/dong-xuyen/pull/18) (`395f663076639e3f9b21d529ce83b49699720f83`, 62O) và [PR #19](https://github.com/Nhvuu918/dong-xuyen/pull/19) (`973fc6d5264ab0fac0397c46921b32a3916949b0`, 62P). Giữ nguyên `runtime_version: 3.0.0-alpha.63`, `migration_level: 51`, Sơn Hà Đồ, Caro, Sudoku, Avatar editor, Coin P1 retry fix (#13) và RLS.
+
+- **Xung đột đã xử lý:** `tests/integration/isolated-auth.mjs` (giữ cả bài thử Store 62O lẫn `checkRevocation(..., admin, ids)` của 62P), `CHECKPOINT.md`, `CODEX_TAKEOVER_HANDOFF.md`, `RELEASE_MANIFEST.json`, `SHA256SUMS.txt`. `app/notifications/page.tsx` tự động gộp cả `notification-sync` (62P) và liên kết biên nhận đơn hàng `?order=<id>#bien-nhan` (62O).
+- **Trạng thái hiện tại:** `hosted_staging_status=PENDING` cho SHA tích hợp mới, `production_ready=false`. Chưa triển khai Production. Giữ nguyên PR #18 và #19 cho đến khi hoàn tất nghiệm thu.
+- **Lưu ý giới hạn đã biết (không tự sửa schema/RPC):**
+  - **62O:** `dx_store_checkout` (051) chưa nhận tham số giá dự kiến/phiên bản giỏ nên còn cửa sổ TOCTOU hẹp giữa `dx_store_cart_get` và khóa `FOR UPDATE OF p`. 28 mẫu mới trong `catalog/62o.json` chờ phê duyệt, không tự xuất bản.
+  - **62P:** cập nhật thu hồi/RLS có thể trễ tối đa đến lần đối chiếu kế tiếp (focus/online/visibility hoặc chu kỳ 45s / 15s khi kênh lỗi). Typing, sticker trong chat, ảnh/tệp/thoại, ghim, cảm xúc giữ **DEFERRED**.
+
+## Lịch sử 62O · Thương Phố
+
 # 62O · Thương Phố · 商街 · 3.0.0-alpha.63 · 051
 
 Nhánh `engineering/62o-commerce-community-experience` tách từ `main` tại `6090ad221852d8cb3d55df33fba1b65e90b154d5`. [#17](https://github.com/Nhvuu918/dong-xuyen/pull/17) đã merge, [CI nền](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50719540181) thành công. Giữ nguyên Sơn Hà Đồ 62N, chuyển Coin #13, migration, giá bán, công thức Coin và phân quyền. Anti phụ trách tích hợp và nghiệm thu môi trường. Hosted 62O **PENDING**. Production **chưa duyệt**.
@@ -6,6 +18,19 @@ Nhánh `engineering/62o-commerce-community-experience` tách từ `main` tại `
 - 32 thiết kế cho 8 bộ, gồm 8 khung SVG, 8 tranh chủ đề, 8 huy hiệu, 4 bộ ba sticker và 4 kỷ vật. Bốn slug có sẵn theo seed, 28 mẫu chờ duyệt. Không suy ra số sản phẩm đang bán trên hosted từ seed. Xem [manifest](catalog/62o.json), [nguồn tranh](public/shop/NOTICE.txt) và [bàn giao](CODEX_TAKEOVER_HANDOFF.md).
 - Kiểm tra cục bộ với dịch vụ giả lập gồm đổi giá, mã hết hạn, nhấn hai lần, thử lại sau lỗi, mất phản hồi, nhận quà theo đơn, hiển thị và tháo khung sau tải lại, tải sticker. Bố cục ở 10 độ rộng từ 320 đến 1440 px, 6 bảng màu, sáng và tối. 363 kiểm thử nguồn. Xem PR để biết kết quả build, CI trên đúng SHA, bằng chứng và giới hạn đo.
 - Kiểm tra bắt buộc trên PR là `database-migrations` và `application-acceptance`. Bộ kiểm thử cơ sở dữ liệu chỉ chạy với Supabase dùng một lần. Chưa xuất bản sản phẩm hoặc triển khai. Phần bên dưới lưu lịch sử trước khi #17 merge.
+
+## Lịch sử 62P · Trà Quán 2.0
+
+# 62P · Trà Quán 2.0 · POST-RELEASE CANDIDATE
+
+Codex tách `engineering/62p-seamless-chat` từ `main` sau #17 tại `6090ad221852d8cb3d55df33fba1b65e90b154d5`. [#18](https://github.com/Nhvuu918/dong-xuyen/pull/18) là Draft riêng tại `395f663` khi kiểm tra nền. Giữ runtime `3.0.0-alpha.63`, migration `051`, Sơn Hà Đồ, Coin và cửa hàng. Không có thay đổi SQL hoặc phụ thuộc mới.
+
+- **COMPLETED** · Trang phòng vẫn kiểm tra quyền trên máy chủ. Khung Trà Quán giữ hộp thư khi chuyển phòng. Tin thường đi qua biên nhận hoặc truy vấn giới hạn theo phiên. Thử lại giữ mã gửi, sửa và thu hồi tại chỗ, trả lời có trích dẫn, lịch sử phân trang, bộ lọc có bàn phím, nháp theo tab và emoji.
+- **PARTIAL** · Chỉ hiện Đã xem trong DM khi có đủ con trỏ của người nhận. Với cập nhật bị RLS ẩn, phòng đối chiếu khi kết nối lại, khi quay về tab hoặc theo chu kỳ. Chưa kiểm tra máy thật và hệ thống hosted trên SHA này.
+- **DEFERRED** · Typing, sticker trả phí, tệp, thoại, ghim, thẻ chia sẻ và cảm xúc cần hợp đồng quyền riêng. Xem [bàn giao 62P](CODEX_TAKEOVER_HANDOFF.md).
+- **Phát hành** · Anti giữ staging, nghiệm thu hosted và tích hợp. `hosted_staging_status=PENDING`, `production_ready=false`. Dùng SHA và hai job của Draft PR 62P để xác định kết quả. Các mục từ 62L–62N trở xuống là lịch sử.
+
+---
 
 # Post-Release Integration 62L–62N · 3.0.0-alpha.63 · 051
 

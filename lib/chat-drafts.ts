@@ -28,7 +28,9 @@ export async function claimChatDraftTabIdentity(
   channelFactory: (name: string) => DraftTabChannel,
   randomId: () => string,
   probeWaitMs = 60,
+  signal?: AbortSignal,
 ): Promise<ChatDraftTabIdentity> {
+  signal?.throwIfAborted();
   let tabId = session.getItem(CHAT_DRAFT_TAB_SESSION_KEY) || '';
   if (!/^[a-zA-Z0-9_-]{8,80}$/.test(tabId)) tabId = randomId();
   if (!/^[a-zA-Z0-9_-]{8,80}$/.test(tabId)) throw new Error('Unable to create a valid chat draft tab id');
@@ -51,10 +53,19 @@ export async function claimChatDraftTabIdentity(
       collision = true;
     }
   };
+  // Strict Mode and fast room switches can dispose a probe before the timer.
+  // Never let a retired probe claim or rotate this tab's identity.
+  const close=()=>{
+    channel.removeEventListener('message', listener);
+    channel.close();
+  };
+  signal?.addEventListener('abort',close,{once:true});
   channel.addEventListener('message', listener);
   channel.postMessage({ type: 'probe', tabId, nonce });
   await new Promise((resolve) => setTimeout(resolve, Math.max(0, Math.min(probeWaitMs, 500))));
 
+  signal?.removeEventListener('abort',close);
+  signal?.throwIfAborted();
   if (collision) {
     const previous = tabId;
     for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -90,6 +101,7 @@ export type ChatDraftRecord = {
   body: string;
   updatedAt: number;
   clientMessageId?: string;
+  awaitingReceipt?: boolean;
   replyTo?: string | null;
 };
 
@@ -122,6 +134,7 @@ export function parseChatDraft(raw: string | null, userId: string, conversationI
       tabId: value.tabId,
       body: value.body,
       updatedAt: value.updatedAt as number,
+      ...(value.awaitingReceipt===true ? {awaitingReceipt:true} : {}),
       ...(value.clientMessageId ? { clientMessageId: value.clientMessageId } : {}),
       ...(value.replyTo !== undefined ? { replyTo: value.replyTo } : {}),
     };

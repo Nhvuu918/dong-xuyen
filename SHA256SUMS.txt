@@ -16,8 +16,8 @@ c7e1c52fc256e23253045706e26329cfc37c06d07b0ed1ddc95ffd7dfb061901  ./.github/work
 33172f426e2218b0096c8ff3ca7226ded75ec33b5852ae6f6c40e8b2aa49cc45  ./AGENTS.md
 65b314934adc15a189dce7d0f0c1ec6d6cc86d1acab50d47ce47f21570f4ddaa  ./BACKEND_HANDOVER_62A.md
 62fcebbf258026135c9c713d2e3b8abdb5a2f7c898a8037ca2d7e58ac847fbeb  ./CHANGELOG.md
-704ce43e418e999c88d64b5ceecb2bd0242701819f0f1c71c9c47a646d613f46  ./CHECKPOINT.md
-b688e3293ecc681fce52684548b9888531be42d8d2854f460505f1d856ca5b94  ./CODEX_TAKEOVER_HANDOFF.md
+4a9e69a8069b51e1805444152b089e16f3f7f49a50247f674da8e049a1944851  ./CHECKPOINT.md
+6af582628bc9fdced3140e640d9f32345a63a92b0b04ae10ebc012a6866f59db  ./CODEX_TAKEOVER_HANDOFF.md
 73b9ded2b0e4036025626cb4dda257aa75341f6dd149c4717dae495e33f33c9e  ./FRONTEND_BACKEND_INTEGRATION_62.md
 e911ec8dead87e23d2d9e3281e3d1b77f6338130cd4c3df6b2963a721c05ab83  ./FRONTEND_CHECKPOINT_61A.md
 95b59fc8fab3984dd8046edadc656231dd18f946032e685cba4fbd52a7991447  ./FRONTEND_CHECKPOINT_62.md
@@ -31,7 +31,7 @@ c0bca25aabd9cbc8ece0df1475c5ee62c874d48a5cc2bbc2bcd2f05192d4cab7  ./MIGRATION_OR
 ffebfbf38698771dc8bcdbccf439c067bbd52cb92745a011036d000b22c9b073  ./QA_ITERATION_61C.md
 f2ef71162c6ad12c2e45b72b243d48fdb320d8c597c3110a8deb82cf391959f6  ./QA_ITERATION_62A.md
 fd8c32d17645ed36665690d25bacad1c3dc964f6f594299cf8723b4641419a89  ./README.md
-c0bbb32401fc3f30a3b2fc89727f41a84ede1ca3aaeabf0a0f7203616d7fdbdb  ./RELEASE_MANIFEST.json
+c0c9d90cbd6cba35c7945f8d1f63e6b02fd77add4856aa383da12ffaeb127e3b  ./RELEASE_MANIFEST.json
 bd666c0bf4d53479842ffd1804662326fafe2f698e4869f8ab4cc8466ef24754  ./RELEASE_NOTES.md
 30aa97f3f35f46185b64ed8faa012f4478da0d97457f0ccfffec00468a7b7465  ./STAGING_62A.md
 482ea1ba1653d5d2c6a1e34d4cbea07bcde5a76987fb7bc7e89ec4265ee645a0  ./STAGING_READINESS_62C.md
@@ -39,6 +39,7 @@ bd666c0bf4d53479842ffd1804662326fafe2f698e4869f8ab4cc8466ef24754  ./RELEASE_NOTE
 d4397e18b01d8df5ad085519b0e47f5d88307ab0baa820ce0864830b07d4e3d3  ./app/account/actions.ts
 51e6dd3d3a95c44dd2aa034ff94d5c94033e8b4b4693301731428574eec4ee51  ./app/account/page.tsx
 c8b17df0603d051d34b7fa569a5fbc587c0de26d37b4a0587633e68ecbb9d2e3  ./app/api/account/sign-out-all/route.ts
+d9d9b3f143cec60eb16b00561877e3a11aa2636bf5f77c8d26d3a9d7664efed1  ./app/api/community/sync/route.ts
 402b7f33903f74be9ad532230912c6e938a0e588c9239c8660ae016db7dbe33d  ./app/api/health/route.ts
 ae94076a58ee808c85459c5be6fc82e21eb37795d4a7999e1737d717f42b1972  ./app/api/profile/media/route.ts
 f335d7c371d19a17113ec7de532187fc635085e9c83b6ebdebeebf083fe089ce  ./app/api/ready/route.ts
@@ -49,10 +50,12 @@ acf4c76112b9524cba756df62fc330e3e674362a611d67a9326c770374cce462  ./app/auth/cal
 ae8e5a9341a0009a06deb25f29cfc9da7abeb966fc01b9575cc27426dd352b82  ./app/auth/update-password/actions.ts
 e196e335f5d8f91c07b3697683b1a56cbbb57afb06c41cde43ee8cb6c865b3b4  ./app/auth/update-password/page.tsx
 4d69cc28210b686f6b52fefe61201db5a53f4f9ed0a3c2fd7d2e15f3fa23c9d7  ./app/chat.css
-c70838777039ac39856adcb3223cf819f057a56e8fc26639ddc5abbf201ca43e  ./app/community/[id]/page.tsx
-fb571663ced42aa9aaf57ed083708beb373a52ac91d9a4d611c3db288ada87cd  ./app/community/actions.ts
+2821dec75540cbca3ab3e6ed6b3a75518bbc2b2e5bdaf58777983a5d83aae789  ./app/community/[id]/loading.tsx
+39c1224afec65eedd9e0b73188837f1764e4ab87f9a5406894f1c3f818dce7dd  ./app/community/[id]/page.tsx
+46d7b5be38ec4d03eab839c93c9bf0c8549a80af82fbd52788def2493d092820  ./app/community/actions.ts
 6566ab1a76911316bd9df7c9d3f52dfbb619428e331b3338f6d512a80fd698dd  ./app/community/loading.tsx
-a2f778e7d337e000c524c386c408df7965a316dbc66207a3286673e7f1dc4526  ./app/community/page.tsx
+fe6b3ad8640db13dbb4068b5132c898f3170391d47db2ec656d8d99c3788b2fe  ./app/community/page.tsx
+3f1d2d7647f008bea94709b11f08bfdc118c7c13ddaf4d54d67f565ee6e05b10  ./app/community/tea.css
 31c634f2a7b4502fc033042d870912976fdd30b5047fd8579168bbb31a0e3e4a  ./app/error.tsx
 45a40b33235206b941a32dd2e2a498cabd1712c18e68aadc33c0b1beee3fb899  ./app/fonts.css
 b3b60eacab32a4db9617bc47119395171303ae32876c2ab9d8c6df14c7da75d6  ./app/forgot-password/actions.ts
@@ -85,7 +88,7 @@ c00d013f64db8b6fdc171769985c2a0b85cf0ee1268655bb9eaacbc2f9041ebb  ./app/map/[slu
 cd543e57bbd194064ae7ca770b3185fe6c27a45e4b4873dddd3f1a23a9094fb2  ./app/not-found.tsx
 d19177910ae4ff1efdeec9d3429fb823a4b2ace3a5d34393184a1201ed5f129c  ./app/notifications/actions.ts
 d07738f6839e081638486f88db2bd5848466e6841140b023f6e8a46be3eebca2  ./app/notifications/loading.tsx
-9dbf2d5177df99c1532934b17b1b5cdba01f6e16067a4493cad67a379334921b  ./app/notifications/page.tsx
+f00954dc11bc1b342fa064d190e592fc37dd92e81c7bd76c31f787efb226ee20  ./app/notifications/page.tsx
 c9b6b5e7381004f15512ced86777be6779c8f298528439410fd27a08e3844028  ./app/notifications/settings/page.tsx
 c15a5504c03724060540b928558c4e84f89e9f69222c1643b72577ea3472b7a1  ./app/page.tsx
 3caa8100cf8eef6634740269aea9dcec14721bf89b88c622f8d1c00c9af18959  ./app/store/actions.ts
@@ -152,11 +155,13 @@ d739dde6c1a69e8646664feb538949e655c5dc13d065309ae3afdbf1d4353c2b  ./archive/iter
 6a2b37c7347affd28a9da90e2fc80791765879463121c303e928051ce50b0670  ./catalog/62o.json
 4389c75c31097e0d32c484461a1872ee478dd5292f7d81036cd87919c12d94f4  ./components/auth-forms.tsx
 7cfd7103649a2d0650e87d4c81130ad1d8e29ed6358ae694bb683c7af9c55edb  ./components/avatar-image.tsx
-042d5ded9a83930b782ca5a3528269f13aa77963ebefb3323dbd48025c0f9c16  ./components/chat-history.tsx
+985860a43c8dd4c463b1d87cd91c7548e82fdf2124d91b39a1b3bcd8f7b9e4a7  ./components/chat-history.tsx
+9b574b1621de550489119429510484bab00690be03e6b8b605a9508b17baaa85  ./components/chat-options.tsx
+9745093d8c34f1333f10f1cb229c092a05cd659dad5095c09dde2d443df04379  ./components/chat-workspace.tsx
 d32e53e9992d6a778823519a57e50a2ff59d29cd0f493bcd35a804a30161eb47  ./components/coin-transfer-form.tsx
-b6e257670eaa26c8374c16b5fd685193d334ea03b10f62db404e99df6938a33b  ./components/community-chat.tsx
-9b21604e7d368255611ca91355dcab13146818029a704edb04d904c3f05db1f1  ./components/community-conversation-filter.tsx
-a5fa1ee25b127d643869d301c343388b7c24796e285c79bf2b6b7cc867fc305b  ./components/community-sync.tsx
+c4b0e3839bb7104e5956e58c9f12d28a86645eac1bfb00f6e35571e3ccda63c8  ./components/community-chat.tsx
+2d7bd0b1f804fc3b35d4b29a8b61ff5c409ab0481c2d1e86f1b44edc25f8c4de  ./components/community-conversation-filter.tsx
+64d5e4afc6a24949f073e9603b162abcbd2ed389fc09352ba6a8242cf6a9af58  ./components/community-sync.tsx
 29af08f92eecf4ef605302518f62828708eccaacea5e7f3ebbf63cd18c2613e9  ./components/cosmetic-helpers.ts
 6f010613dd41a403e9da9ef7ad1253d527b06f2f5ebce0e081fb4802ca90a101  ./components/game-center.tsx
 0d0cb9428bd5aec930fc378aaf3788a86d38ee9a2a23e07067471c5887cbf7cd  ./components/gomoku-center.tsx
@@ -165,6 +170,7 @@ e47f3789ce90c0eaefa97805969a4da54ff5aab4516a7459eab6d213c45a2227  ./components/m
 f0d599c2843a455edd7410befa35e91606b91465cd559e177c393753dcf40078  ./components/map-explorer.tsx
 b52467be02cd8c073946ebdfefd3f9b11947d93e4903e9f15d354ee377c41ebc  ./components/memory-art.tsx
 9f05023066367907a6171d2429423ee53ab9e1df2b95233928aa7efb0bf91930  ./components/notification-settings-toggle.tsx
+1ca5b6e8c4354330b88c48bb63928a62759e300e667d5a560c5f8c5e8249b07b  ./components/notification-sync.tsx
 c722db8a8679eb9348cc0bd93fd4c6cbf8e93a0d37adc5bd37274a84e69bdbef  ./components/place-map.css
 20ec8d8feb6398445c5d70305e86efca5bf04ee3d9831ffb47c4d98997d3297c  ./components/place-map.tsx
 641b1e49bc8ebf2d806134b40ea0c10d4ac9a6a98f305232b5d4e76ae4a1dfa0  ./components/presence-heartbeat.tsx
@@ -185,7 +191,8 @@ a0ee50ed065685f11b34404f9d5ce83378403401566640f41f33ecc8aba84aab  ./components/s
 4942fe920211d999801359c520eafaf06b2d1dd918238c86d907eb88a788f309  ./components/sub-nav.tsx
 ecc597fdece4fb63337bf3302f79d158674f850359b6b17d845349075fad9866  ./components/submit-button.tsx
 04af18f3fd487bbf1dd3040dfb774df5cae6ca63fb89374ae678a4a6c8d0c83e  ./components/sudoku-center.tsx
-645981393b1b478184e04f8b0260abd9809d45e2c52f56c9eb019d4c035d5796  ./components/use-read-through.ts
+585dc61e53efda95922321445d011983c0699a4f3732c2ef14cf71954ba2fcb0  ./components/use-conversations.ts
+94271dc723fa6d9e601d2e97d74bdfef6459e568a161b3e11b742d35061d9a2e  ./components/use-read-through.ts
 ddcf5ccdc8eec394b3a29d30da3cb023f231f81e50a9c61e01fee1dbef6d495a  ./components/wall-button.tsx
 2983aff3b0d1ab156f9e1686afef0b287a37f7bf4edf66bae482fb0f5879ded5  ./components/wall-media-input.tsx
 725bb5d61fd28fa2cf7e6c4bd808bb51d82f9ff6120eea6f8bfdfa03cc150bba  ./components/world/atlas.css
@@ -239,8 +246,10 @@ c599be0b9550d0f82bc9998b9f52a38a850be9724db0c93ecb321366e4fb7b47  ./docs/transfe
 98788ddfb103931a2ab77647ba74bd8738d007ca0588767409a8739d677677a4  ./lib/app-origin.ts
 b1cb9150716360a83a91a596236f5a634087706a0240e1a9727fb4422e2cfba3  ./lib/appearance.json
 4bf9f1bb05e18161f8fb1c6cfde51b446728e949b14cf4fdaf67ca8f0c89651a  ./lib/auth.ts
+de14a2ca26ab5bed90e8cbaaf5744a223bcf87b9a5d6b052d94b6aacee547af8  ./lib/chat-data.ts
 34da182eeb5d4f3b9b23196f269ae9e175d39cf48fcc23ec584321dfd7a60941  ./lib/chat-display.ts
-5e1bb9aeb355564f36a1b9e83b842f8ea4b65773013ca10e6816a76e04848a0f  ./lib/chat-drafts.ts
+524ce93e49b6c1f3af7237083dd99207a472ead5bc799368dbfa3b5dd9e09d59  ./lib/chat-drafts.ts
+322b48130b58d02fd9dee90fc6fc98c7b038c54467ab8f13e9b7631563584372  ./lib/chat-state.ts
 89bf1ea211490d1de1295e3da37af17a543d1891241504d7e7cb3a9ca59858c6  ./lib/chat-sync.ts
 2b92d7db819d7575cb0e4bb368e94592443c4679509c3e8ed90a5d77e507fd98  ./lib/client-privacy.ts
 045431a2f28d682c73b18231efbed2576298ed8b4e1e1697c01116dec336fd0c  ./lib/community-security.ts
@@ -450,6 +459,7 @@ e5d486a115a65a54552ae473e0c50fb3297d88a7a9f2844022036554003a9015  ./public/shop/
 e4d96e9ff9876edb6c943ae8f6562a0fe13b0ec8468fe1c0967e0744dc7bae91  ./public/shop/theme-peach.webp
 f6ba4683a769993de9d229276c598e18f20ab2829cb91a8ef47bfaa603e3735a  ./public/shop/theme-pear.webp
 36f608b0f7519ab378b2982c55c53f0fc78690d7ba016f8b490b4396d527a726  ./public/shop/theme-tet.webp
+0d1764bc753fde775cc011f67e9f8cc2f1ee070cf10a96b1f084a1fa0b10717e  ./public/tea-river.svg
 309b7a5689c682df1b90e3780f6408691ee8a1966ed248cc52f05dfc0efffced  ./public/world/NOTICE.txt
 a7673845d3af72c9eb9db1664456107d82df0f54dc286d31d8240e96828c2b6c  ./public/world/song-nui-1536.avif
 ce2287e874c893d4329550cba9b15f2e2c0b40be9bcbf11360e10963bc761d79  ./public/world/song-nui-1536.webp
@@ -613,6 +623,7 @@ aae107959a61a7cc31ba65a709757d7794b032342a734c7ee597973bebdbf13b  ./tests/action
 e11cbab45228548c4d35e935b38a1f7ae879a216306334451c1e22a2092e2b50  ./tests/chat-concurrency.test.mjs
 568913c0c69226f9dec8187b26f9569e490e4bc01210617f2ce9d22cf3a3fbcd  ./tests/chat-display.test.mjs
 4e0fa3b06493175cbecddeb9b82b9ee61e91d49f0989eece14b43d717b85ad23  ./tests/chat-drafts.test.mjs
+772bbeea4602235a5d3c601e8c38e8f002480171680d67a4d74a0b329b5b71f7  ./tests/chat-state.test.mjs
 301324b54ac14dfa016ef8fbbc855ab2368af0b17f4f93249ba358049cf71373  ./tests/chat-sync.test.mjs
 af94e94df1381918ca7b6a4a52e14399508bde514731aee5af50616e216a692a  ./tests/coin-economy-integrity.test.mjs
 8a6e07169248b6de6fb5416d1781fa7891fd328600464450e0c520d6b30783f1  ./tests/coin-retry.test.mjs
@@ -640,7 +651,7 @@ e6260e63e98a768ba47018c55a9ade5fc940de66c450683a379004f4d6e23ec6  ./tests/integr
 5522316a07e68559c6625cf4ab758be1c6bca2c5e98335b25cab863eaa2ed53a  ./tests/integration-handoff.test.mjs
 664dfd9701dad3dc3332f5246f669a5ef988e179116cee1d9cbe9a8b43d272b8  ./tests/integration/browser-accounts.mjs
 b878bfe4212bd7e60d3c3712bcb8071c082b1546d064ea86d7d17b9e170c8b32  ./tests/integration/game-economy.mjs
-4fb145abf5e3ddf6636195a6d6ef5c1292fb3d7d7bda0752bd6e10a6a92e77f7  ./tests/integration/isolated-auth.mjs
+ef4fe223abdd11646b1658f158f03add6473e01fa1a6ab8383520159527d7618  ./tests/integration/isolated-auth.mjs
 1494384bae9c3325de0546d0d7aa9b49fa207c625b7a442827ef6e1d297ce93d  ./tests/map-platform.test.mjs
 3ee14993e8ee07150153ac2b540fa2d2e47dcb72b83042d0f0e8fa66b1344de3  ./tests/media-security.test.mjs
 914a23df447fee017e0b06f6d37d6c8fca724447e05a218235f038a40e866fe5  ./tests/notification-auth.test.mjs

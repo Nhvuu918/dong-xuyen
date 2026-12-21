@@ -142,10 +142,58 @@ async function checkPlaces(page, slug) {
   console.log('PASS published place, legacy filters, pin, event, history and check-in entry');
 }
 
-async function checkRevocation([a, b], member, page) {
+async function checkSeamlessChat(sender, recipient, dm, accounts) {
+  const tabs = await Promise.all([sender, recipient].map(page => page.context().newPage()));
+  try {
+    const [mobile, desktop] = tabs;
+    await Promise.all(tabs.map(async (page, index) => {
+      await page.goto('/community/' + dm);
+      await page.locator('.tea-signal').getByText('Đang trực tuyến').waitFor();
+      await page.locator('.chat-composer textarea:not([readonly])').waitFor();
+      const wrongViewer = await page.request.get('/api/community/sync?room=' + dm + '&viewer=' + accounts[index]);
+      assert.equal(wrongViewer.status(), 401);
+      assert.match(wrongViewer.headers()['cache-control'], /no-store/);
+      await page.evaluate(() => {
+        const list = document.querySelector('.message-list');
+        window.sameTimeline = () => list.isConnected && list === document.querySelector('.message-list');
+      });
+    }));
+    const body = 'Đông 川 ' + randomUUID();
+    const message = (page, value) => page.locator('.chat-row:not(.optimistic)').getByText(value, { exact: true });
+    const editor = mobile.locator('.chat-composer textarea');
+    await editor.fill(body);
+    await editor.press('Control+Enter');
+    await Promise.all(tabs.map(page => message(page, body).waitFor({ timeout: 20000 })));
+    const row = mobile.locator('.chat-row.own:not(.optimistic)').filter({ hasText: body });
+    await row.locator('.more-trigger').click();
+    await row.getByText('Sửa', { exact: true }).click();
+    const revised = body + ' edited';
+    await row.getByLabel('Sửa tin nhắn').fill(revised);
+    await row.getByRole('button', { name: 'Lưu', exact: true }).click();
+    await Promise.all(tabs.map(page => message(page, revised).waitFor({ timeout: 20000 })));
+    await row.locator('.more-trigger').click();
+    await row.getByText('Thu hồi', { exact: true }).click();
+    await row.getByRole('button', { name: 'Xác nhận thu hồi' }).click();
+    await message(mobile, 'Tin nhắn đã được thu hồi').waitFor();
+    // RLS can withhold the recalled UPDATE. Exercise the focus recovery path.
+    await desktop.bringToFront();
+    await desktop.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await message(desktop, 'Tin nhắn đã được thu hồi').waitFor();
+    for (const page of tabs) {
+      assert.ok(await page.evaluate(() => window.sameTimeline()));
+      assert.equal(await page.locator('.message-list .chat-row').count(), 1);
+      assert.equal(await page.locator('.message-list').getByText(revised).count(), 0);
+    }
+    console.log('PASS isolated two-account DM, actor mismatch, live edit, recall, stable timelines');
+  } finally {
+    await Promise.all(tabs.map(tab => tab.close()));
+  }
+}
+
+async function checkRevocation([a, b], member, page, admin, ids) {
   const dm = await rpc(a, 'dx_start_direct', { p_other_user: member });
-  // A live chat schedules router.refresh(). Avoid racing that navigation with
-  // another route, and leave the original notification session untouched.
+  await checkSeamlessChat(page, admin, dm, ids);
+  // Leave the original notification session untouched.
   for (const check of [checkDraft, checkUpload]) {
     const tab = await page.context().newPage();
     try {
@@ -288,7 +336,7 @@ export async function testIsolatedAuth(connect, api, anon) {
         await page.getByText(/Chưa xác minh được biên nhận/).waitFor();
         assert.equal(await page.locator('.order-detail').count(),0);
         console.log('PASS mobile store preview, authenticated cart persistence, removal and forged receipt rejection');
-        const messageId = await checkRevocation(clients, ids[1], page);
+        const messageId = await checkRevocation(clients, ids[1], page, admin, ids);
         await clients[1].removeAllChannels();
         const again = await clients[1].auth.signInWithPassword(accounts[1]);
         assert.equal(again.data.user?.id, ids[1]);
