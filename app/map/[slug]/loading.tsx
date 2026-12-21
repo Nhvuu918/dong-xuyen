@@ -1,6 +1,6 @@
 export default function MapLoading() {
   return (
-    <main aria-busy="true" aria-label="Đang tải Sơn Hà Đồ">
+    <main aria-busy="true" aria-label="Đang tải địa điểm">
       <div className="dx-subnav-wrap">
         <div className="dx-skeleton dx-skeleton-line" style={{ width: '260px' }} />
       </div>

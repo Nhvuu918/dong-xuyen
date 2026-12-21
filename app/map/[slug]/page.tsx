@@ -59,8 +59,8 @@ export default async function MapPlacePage({ params }: { params: Promise<{ slug:
           { label: place.title },
         ]}
         items={[
-          { href: '/map', label: 'Tất cả địa điểm' },
-          { href: '/map#su-kien', label: 'Sự kiện' },
+          { href: '/map?view=places', label: 'Tất cả địa điểm' },
+          { href: '/map?view=places#su-kien', label: 'Sự kiện' },
           { href: '/community', label: 'Cộng đồng' },
         ]}
       />

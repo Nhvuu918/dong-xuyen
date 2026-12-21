@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import sharp from 'sharp';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createClient } from '@supabase/supabase-js';
@@ -49,8 +50,110 @@ async function setDirectAlerts(page, client, enabled) {
   assert.equal((await rpc(client, 'dx_notification_preferences_get')).direct_messages, enabled);
 }
 
+// Run only on the disposable stack. No uploaded media or messages are persisted.
+async function checkDraft(page, member, dm) {
+  await page.goto('/community/' + dm);
+  const editor = page.locator('textarea[name="body"]:not([readonly])');
+  await editor.fill('QA pending edit');
+  const saved = await page.evaluate(({ member, dm }) => {
+    window.dispatchEvent(new Event('pagehide'));
+    const tab = sessionStorage.getItem('dx.chat.draft.tab.v1');
+    const key = 'dx.chat.draft.v1.' + member + '.' + dm + '.' + tab;
+    const draft = JSON.parse(localStorage.getItem(key) || 'null');
+    const id = document.querySelector('input[name="client_message_id"]').value;
+    return Boolean(id && draft?.clientMessageId === id && draft.body === 'QA pending edit');
+  }, { member, dm });
+  assert.ok(saved, 'pagehide must save the latest edit and its retry id');
+  await editor.fill('');
+  console.log('PASS draft and retry id survive pagehide');
+}
+
+async function checkUpload(page) {
+  await page.goto('/account', { waitUntil: 'networkidle' });
+  const picker = page.locator('.profile-media-picker');
+  const previous = await picker.locator('[name="avatar_path"]').inputValue();
+  const save = page.getByRole('button', { name: 'Lưu hồ sơ', exact: true });
+  const endpoint = '**/api/profile/media';
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route(endpoint, async route => {
+    await pending;
+    await route.fulfill({ status: 201, json: {} });
+  });
+  try {
+    const input = await sharp({ create: { width: 900, height: 600, channels: 3, background: '#acf' } }).png().toBuffer();
+    await picker.locator('input[type=file]').first().setInputFiles({
+      name: 'fixture.png', mimeType: 'image/png', buffer: input,
+    });
+    const editor = picker.getByRole('dialog');
+    await editor.locator('.crop-frame').waitFor();
+    await editor.getByRole('button', { name: 'Phóng to' }).click();
+    await editor.locator('.crop-frame').press('ArrowRight');
+    await editor.getByRole('button', { name: 'Xoay 90°' }).click();
+    const request = page.waitForRequest(endpoint);
+    await editor.getByRole('button', { name: 'Dùng ảnh này' }).click();
+    const posted = await request;
+    const data = await new Response(posted.postDataBuffer(), {
+      headers: { 'content-type': posted.headers()['content-type'] },
+    }).formData();
+    const photo = await sharp(Buffer.from(await data.get('file').arrayBuffer())).metadata();
+    assert.equal(photo.format, 'webp');
+    assert.equal(photo.width, 500);
+    assert.equal(photo.height, 500);
+    assert.ok(await save.isDisabled(), 'cannot submit the old path during upload');
+  } finally {
+    release();
+  }
+  await picker.getByRole('status').filter({ hasText: 'Chưa xác nhận' }).waitFor();
+  assert.equal(await picker.locator('[name="avatar_path"]').inputValue(), previous);
+  await picker.getByRole('button', { name: 'Hủy', exact: true }).click();
+  assert.ok(await save.isEnabled());
+  await page.unroute(endpoint);
+  console.log('PASS pending profile upload blocks save, invalid result preserves previous media');
+}
+
+async function checkWorldAccess(page, admin) {
+  const response = await page.goto('/map',{waitUntil:'networkidle'});
+  assert.equal(response.status(),200);
+  const card = page.locator('#world-info');
+  await page.locator('[data-place=garden]').click();
+  await card.locator('a[href="/account#anh-dai-dien"]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('[data-place=arts]').click();
+  if (admin) await card.locator('a[href="/studio"]').waitFor();
+  else {
+    await card.getByText(/không có quyền vào Studio/).waitFor();
+    assert.equal(await card.locator('a').count(),0);
+  }
+}
+
+// Only in the disposable Supabase stack. Do not request GPS, embed tiles or submit a check-in.
+async function checkPlaces(page, slug) {
+  await page.goto('/map?q='+slug+'&country=VN');
+  await page.locator('#lich-su-checkin').waitFor();
+  await page.locator('#su-kien a[href="/map/'+slug+'"]').waitFor();
+  await page.locator('.atlas-pin').waitFor({state:'attached'});
+  await page.locator('.map-place-row').filter({hasText:slug}).click();
+  await page.locator('.leaflet-popup-content a[href="/map/'+slug+'"]').waitFor();
+  assert.equal(await page.locator('.world-view').count(),0);
+  const detail = await page.request.get('/map/'+slug);
+  assert.equal(detail.status(),200);
+  assert.match(await detail.text(),/Check-in tại địa điểm/);
+  console.log('PASS published place, legacy filters, pin, event, history and check-in entry');
+}
+
 async function checkRevocation([a, b], member, page) {
   const dm = await rpc(a, 'dx_start_direct', { p_other_user: member });
+  // A live chat schedules router.refresh(). Avoid racing that navigation with
+  // another route, and leave the original notification session untouched.
+  for (const check of [checkDraft, checkUpload]) {
+    const tab = await page.context().newPage();
+    try {
+      await check(tab, member, dm);
+    } finally {
+      await tab.close();
+    }
+  }
   const received = [new Set(), new Set()];
   const notices = new Set();
   const live = [false, false, false];
@@ -150,15 +253,25 @@ export async function testIsolatedAuth(connect, api, anon) {
       ids.push(data.user.id);
       console.log('PASS Gmail signup, unconfirmed denial, Mailpit verification and login for account', i + 1);
     }
+    const place = 'qa-'+randomUUID();
     const db = await connect();
     try {
+      await db.query(`with pin as (
+        insert into public.dx_map_places(slug,title,category,country_code,country_name,location_label,latitude,longitude,status)
+        values ($1,$1,'culture','VN','Việt Nam','Hà Nội',21.03,105.85,'published') returning id
+      ) insert into public.dx_map_events(place_id,slug,title,starts_at,ends_at,status)
+        select id,$1,$1,now()+interval '1 day',now()+interval '2 days','published' from pin`,[place]);
       await db.query('insert into dx_private.admin_slots(slot,user_id) values (1,$1)', [ids[0]]);
     } finally {
       await db.end();
     }
     await testAccounts({
       api, anon, accounts,
-      afterLogin: async page => {
+      afterLogin: async (page,admin) => {
+        await checkWorldAccess(admin,true);
+        await checkWorldAccess(page,false);
+        console.log('PASS isolated admin and member world navigation permissions');
+        await checkPlaces(page,place);
         const messageId = await checkRevocation(clients, ids[1], page);
         await clients[1].removeAllChannels();
         const again = await clients[1].auth.signInWithPassword(accounts[1]);

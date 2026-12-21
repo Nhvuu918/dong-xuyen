@@ -155,12 +155,12 @@ export default async function Account({
                 <textarea name="bio" maxLength={500} defaultValue={profile?.bio ?? ''} />
               </label>
               <ProfileMediaPicker
+                userId={user.id}
                 initialAvatarPath={profile?.avatar_path ?? null}
                 initialCoverPath={profile?.cover_path ?? null}
                 initialAvatarUrl={avatarUrl}
                 initialCoverUrl={coverUrl}
               />
-              <SubmitButton pendingText="Đang lưu…">Lưu hồ sơ</SubmitButton>
             </form>
             <section
               aria-label="Vật phẩm hồ sơ"

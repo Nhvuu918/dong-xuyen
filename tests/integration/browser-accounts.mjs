@@ -66,7 +66,8 @@ export async function testAccounts({ api, anon, accounts, afterLogin, afterSignO
     const pages = [];
     const members = new Set();
     for (const { email, password } of accounts) {
-      const page = await browser.newPage({ baseURL, viewport: { width: pages.length ? 390 : 1440, height: 880 } });
+      const context = await browser.newContext({ baseURL, viewport: { width: pages.length ? 390 : 1440, height: 880 } });
+      const page = await context.newPage();
       page.setDefaultTimeout(60000);
       pages.push(page);
       await checkRedirect(page, '/login');
@@ -84,7 +85,7 @@ export async function testAccounts({ api, anon, accounts, afterLogin, afterSignO
       const path = '/api/account/sign-out-all';
       const post = (page, origin) => page.request.post(path, { headers: { Origin: origin } });
       assert.equal((await post(pages[0], 'https://wrong.invalid')).status(), 403);
-      await afterLogin(pages[1]);
+      await afterLogin(pages[1],pages[0]);
       await checkRedirect(pages[1], '/login?status=session');
       await checkNotifications(pages[0]);
       assert.equal((await post(pages[1], baseURL)).status(), 401);

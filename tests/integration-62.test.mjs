@@ -83,3 +83,34 @@ test('Realtime sync and game polling stop cleanly when session ends or expires',
   const gomoku = readFileSync('components/gomoku-center.tsx', 'utf8');
   assert.match(gomoku, /result\.error === 'auth'[\s\S]{0,60}window\.clearInterval\(timer\)/);
 });
+
+test('a blocked sessionStorage getter cannot stop private draft cleanup or the session-ended event', async t => {
+  const { notifySessionEnded } = await import('../lib/client-privacy.ts');
+  const localStorage = memoryStorage({ 'dx.chat.draft.v1.private': 'draft', theme: 'jade' });
+  const events = [];
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'window', original);
+    else delete globalThis.window;
+  });
+  globalThis.window = {
+    get sessionStorage() { throw new DOMException('Blocked', 'SecurityError'); },
+    localStorage, dispatchEvent: event => events.push(event.type),
+  };
+  notifySessionEnded();
+  assert.deepEqual(localStorage.snapshot(), { theme: 'jade' });
+  assert.deepEqual(events, [SESSION_ENDED_EVENT]);
+});
+
+test('profile upload accepts only a matching media path and preview for the current account', async () => {
+  const { profileUploadResult } = await import('../lib/upload-feedback.ts');
+  const user = '10000000-0000-4000-8000-000000000001';
+  const path = user + '/10000000-0000-4000-8000-000000000002.webp';
+  const publicUrl = 'https://example.invalid/storage/v1/object/public/dx-member-media/' + path;
+  assert.deepEqual(profileUploadResult({ path, publicUrl }, user), { path, publicUrl });
+  for (const result of [null, {}, { path }, { publicUrl }, { path, publicUrl: 'invalid' },
+    { path, publicUrl: publicUrl + '.jpg' }, { path, publicUrl: publicUrl.replace('https:', 'data:') }]) {
+    assert.equal(profileUploadResult(result, user), null);
+  }
+  assert.equal(profileUploadResult({ path, publicUrl }, '10000000-0000-4000-8000-000000000003'), null);
+});

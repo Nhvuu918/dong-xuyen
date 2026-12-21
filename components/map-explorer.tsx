@@ -1,6 +1,7 @@
 'use client';
-import { useState } from 'react';
-import { osmEmbedUrl, osmExternalUrl } from '../lib/map-security';
+import { useCallback, useRef, useState } from 'react';
+import PlaceMap from './place-map';
+import { isValidMapCoordinates, osmExternalUrl } from '../lib/map-security';
 
 type Place = {
   place_id: string; slug: string; title: string; summary: string; category: string;
@@ -8,35 +9,18 @@ type Place = {
   latitude: number; longitude: number; map_zoom: number; featured: boolean;
 };
 
-export default function MapExplorer({ places, hasActiveFilters = false }: { places: Place[]; hasActiveFilters?: boolean }) {
-  const [selectedId, setSelectedId] = useState(places[0]?.place_id ?? '');
+export default function MapExplorer({ places, hasActiveFilters = false, errorMessage }: { places: Place[]; hasActiveFilters?: boolean; errorMessage?: string }) {
+  const panel = useRef<HTMLElement>(null);
+  const [selection, setSelection] = useState({ id:'' });
+  const select = useCallback((id: string) => setSelection({ id }), []);
 
-  const selected = places.find((p) => p.place_id === selectedId) ?? places[0] ?? null;
-  const iframeUrl = selected ? osmEmbedUrl(Number(selected.latitude), Number(selected.longitude), Number(selected.map_zoom)) : null;
-
+  const selected = places.find((p) => p.place_id === selection.id) ?? null;
   return (
-    <div className="map-explorer">
-      <section className="map-canvas-panel" aria-label="Bản đồ địa điểm">
-        {iframeUrl ? (
-          <iframe className="map-iframe" src={iframeUrl} title={`Bản đồ ${selected.title}`} loading="lazy" referrerPolicy="no-referrer" />
-        ) : (
-          <div className="map-empty">
-            <span>梨</span>
-            {hasActiveFilters ? (
-              <>
-                <strong>Không tìm thấy địa điểm phù hợp</strong>
-                <p>Hãy thử nới lỏng từ khóa tìm kiếm hoặc đặt lại bộ lọc danh mục, quốc gia.</p>
-                <a className="button-link button-subtle" href="/map">Xóa bộ lọc</a>
-              </>
-            ) : (
-              <>
-                <strong>Chưa có địa điểm được xuất bản</strong>
-                <p>Admin có thể thêm địa điểm trong Đông Xuyên Studio.</p>
-              </>
-            )}
-          </div>
-        )}
-        {selected && (
+    <div className={places.length ? 'map-explorer' : 'map-explorer overview-only'}>
+      <section ref={panel} className="map-canvas-panel" aria-label="Bản đồ địa điểm">
+        <PlaceMap places={places} selection={selection} select={select} />
+        <small className="muted atlas-note">Bản đồ tổng quan · Kéo để di chuyển, dùng + / − hoặc hai ngón để thu phóng.</small>
+        {selected && isValidMapCoordinates(Number(selected.latitude), Number(selected.longitude)) && (
           <div className="map-selected-card">
             <span className="map-pin-mark">✿</span>
             <div>
@@ -60,7 +44,10 @@ export default function MapExplorer({ places, hasActiveFilters = false }: { plac
                 aria-pressed={isSelected}
                 className={`map-place-row${isSelected ? ' is-selected' : ''}`}
                 key={place.place_id}
-                onClick={() => setSelectedId(place.place_id)}
+                onClick={() => {
+                  select(place.place_id);
+                  panel.current?.scrollIntoView({ block:'center' });
+                }}
               >
                 <span className="map-place-symbol">
                   {place.category === 'nature' ? '山' : place.category === 'food' ? '茶' : place.category === 'culture' ? '文' : place.category === 'community' ? '梨' : '✿'}
@@ -76,12 +63,13 @@ export default function MapExplorer({ places, hasActiveFilters = false }: { plac
           })}
           {places.length === 0 && (
             <div className="muted">
-              <p>
-                {hasActiveFilters
+              <p role={errorMessage ? 'alert' : 'status'}>
+                {errorMessage || (hasActiveFilters
                   ? 'Không có địa điểm nào khớp bộ lọc hiện tại.'
-                  : 'Chưa có địa điểm nào được xuất bản.'}
+                  : 'Chưa có địa điểm nào được xuất bản.')}
               </p>
-              {hasActiveFilters && <a href="/map">Xóa bộ lọc tìm kiếm</a>}
+              {errorMessage && <button type="button" onClick={() => location.reload()}>Tải lại danh sách</button>}
+              {hasActiveFilters && <a href="/map?view=places">Xóa bộ lọc tìm kiếm</a>}
             </div>
           )}
         </div>
