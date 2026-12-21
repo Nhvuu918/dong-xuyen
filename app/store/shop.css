@@ -1,0 +1,123 @@
+@font-face{font-family:"DX Shop Han";font-weight:400;src:url("/fonts/dx-shop-han.woff2") format("woff2");font-display:swap}
+.dx-workspace .dx-subnav[aria-label="Điều hướng cửa hàng"]{display:flex;flex-wrap:wrap;white-space:normal;overflow:visible;gap:4px}
+.dx-workspace .dx-subnav[aria-label="Điều hướng cửa hàng"] a{flex:0 1 auto;white-space:normal;text-align:center}
+.dx-workspace>main.shop-page{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-content:start;overflow-wrap:anywhere}
+.shop-page .dx-subnav-wrap{margin-bottom:0}
+.shop-page :where(section,aside)[id]{scroll-margin-top:24px}
+.shop-page :is(h2,h3,p){margin:0}
+.shop-page :is(button,a,input,select):focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.shop-page .shop-banner{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background:#112f34;color:#fff6dc;box-shadow:0 6px 24px #182f381c}
+.shop-banner picture,.shop-banner picture img,.shop-banner:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:64% 48%;z-index:-2}
+.shop-banner:before{content:"";z-index:-1;background:linear-gradient(100deg,#08282cf7 0%,#103335d6 32%,#10333555 58%,transparent 78%)}
+.shop-banner>div{display:grid;justify-items:start;gap:12px;align-content:center;min-height:clamp(270px,24vw,352px);padding:clamp(24px,3vw,48px)}
+.shop-page .shop-banner h1{color:#fff3ce;font-family:"Lora",var(--font-body);font-size:clamp(2rem,4.5vw,4rem);line-height:1.18;margin:0;text-shadow:0 2px 9px #112526}
+.shop-banner h1 span{display:inline-block;font:400 .54em "DX Shop Han",serif;color:#f8d892;letter-spacing:.1em;vertical-align:middle;margin-left:.22em}
+.shop-page .shop-banner p{color:#fff9ed;max-width:38ch;text-shadow:0 1px 4px #101f25}
+.shop-page .shop-banner a{color:#ffe8b7;font-weight:600}
+.shop-actions,.shop-quick,.shop-row,.shop-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.shop-page .shop-actions a,.shop-page .shop-quick a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;padding:8px 14px;font-weight:600;border:1px solid var(--dx-line);background:var(--surface);color:var(--primary);text-decoration:none}
+.shop-page .shop-banner .shop-actions a{border-color:#ffe2a775;background:#102d30ba;color:#fff6dc}
+.shop-page .shop-banner .shop-actions a:first-child{background:linear-gradient(#ffeec3,#eac17d);color:#38260e}
+.shop-page .shop-banner a:focus-visible{outline-color:white}
+.shop-page .shop-actions a:hover,.shop-page .shop-quick a:hover{text-decoration:underline}
+.shop-quick{gap:8px;font-size:.91rem}
+.shop-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+.shop-layout.with-cart{grid-template-columns:minmax(0,1fr) minmax(286px,29%)}
+.shop-page :is(.shop-market,.shop-gallery,.shop-guide,.shop-basket,#kho-do,#don-hang,#bien-nhan){display:grid;gap:16px;align-content:start;grid-template-columns:minmax(0,1fr);min-width:0}
+.shop-page :is(.shop-guide,.shop-state,.shop-basket,.shop-gallery){padding:clamp(14px,1.7vw,24px);border-radius:20px;background:var(--surface);border:1px solid var(--dx-line)}
+.shop-state a,.shop-guide a,.shop-basket a,#kho-do a,#don-hang>.shop-row a{text-decoration:underline;text-underline-offset:3px}
+.shop-row{justify-content:space-between}
+.shop-row select{max-width:100%;width:auto}
+.shop-filters{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.shop-tabs{grid-column:1/-1;gap:6px}
+.shop-page .shop-tabs button{min-height:40px;padding:7px 12px;font-size:.87rem;background:var(--surface);border:1px solid var(--dx-line);color:var(--text);border-radius:99px;box-shadow:none}
+.shop-page .shop-tabs button:is([aria-pressed=true],:hover){background:var(--primary);color:var(--on-primary)}
+.shop-page label{display:grid;gap:5px;font-size:.88rem;min-width:0}
+.shop-page label.shop-worn{display:flex;align-items:center;min-height:44px;gap:8px}
+.shop-worn input[type=checkbox]{width:20px;height:20px}
+.shop-page :is(input,select){min-width:0;max-width:100%;min-height:44px}
+.shop-cards,.shop-showcase{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,196px),1fr));gap:14px}
+.shop-showcase{grid-template-columns:repeat(4,minmax(0,1fr))}
+.shop-card,.shop-showcase article{background:var(--surface);border:1px solid var(--dx-line);border-radius:18px;box-shadow:0 6px 15px #28170706;min-width:0;display:flex;flex-direction:column}
+.shop-showcase article{gap:4px;padding-bottom:14px}
+.shop-showcase article>:is(strong,small){padding:0 14px}
+.shop-showcase article>strong{margin-top:8px}
+.shop-meta{display:flex;flex-direction:column;align-items:stretch;padding:14px;gap:6px;flex:1}
+.shop-page :is(.shop-meta,.shop-showcase,.shop-line,.shop-dialog) small{display:block;color:var(--muted);font-size:.81rem;line-height:1.55}
+.shop-meta :is(.shop-row,form){margin-top:auto}
+.shop-meta .shop-row+form{margin-top:0}
+.shop-price{color:var(--primary);font-size:1.04rem}
+.shop-meta button,.shop-basket .store-checkout button{width:100%;min-height:44px}
+.shop-meta>a{margin-top:auto;display:flex;align-items:center;min-height:44px;font-size:.9rem;font-weight:600}
+.shop-page .shop-preview,.shop-page .shop-preview:hover:not(:disabled),.shop-try{
+  position:relative;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;height:174px;overflow:hidden;
+  border-radius:17px 17px 0 0;border:0;box-shadow:none;padding:10px;
+  background:radial-gradient(ellipse at 50% 42%,#fff2c845,transparent 64%),linear-gradient(145deg,color-mix(in srgb,var(--primary) 12%,var(--surface)),color-mix(in srgb,#dca458 18%,var(--surface)))
+}
+.shop-preview>span:last-child{position:absolute;bottom:8px;right:8px;font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--surface);color:var(--primary);border:1px solid var(--dx-line)}
+.shop-preview:hover>span:last-child{background:var(--primary);color:var(--on-primary)}
+.shop-page .shop-dialog{box-sizing:border-box;width:min(92vw,490px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--text);border:1px solid var(--dx-line);border-radius:23px;box-shadow:0 18px 82px #070d1099;padding:clamp(16px,3vw,26px);margin:auto}
+.shop-dialog[open]{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.shop-dialog::backdrop{background:#071b20bc}
+.shop-dialog .shop-row>button{font-size:1.4rem;min-width:44px;min-height:44px}
+.shop-try{height:auto;min-height:180px;padding:18px;border-radius:14px}
+.shop-try .trinket{width:200px;flex-shrink:1;min-width:0}
+.shop-try .trinket-profile_theme{width:100%}
+.shop-line{display:flex;align-items:center;gap:8px;font-size:.9rem;border-bottom:1px solid var(--dx-line);padding-bottom:12px}
+.shop-line .trinket{width:42px}
+.shop-line form{margin-left:auto}
+.shop-line button{padding:6px 9px;font-size:.85rem}
+.shop-basket .store-checkout,.shop-basket fieldset{display:grid;gap:12px;padding:0;margin:0;min-width:0;border:0;grid-template-columns:minmax(0,1fr)}
+.shop-confirm,.shop-basket [role=alert]{padding:12px;border:1px solid var(--dx-line);border-radius:14px;display:grid;gap:8px;background:var(--surface-soft)}
+.shop-guide{font-size:.94rem}
+@media(max-width:1100px){
+ .shop-layout.with-cart{grid-template-columns:minmax(0,1fr)}
+ .shop-showcase{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .dx-workspace>main.shop-page{padding:14px;gap:16px}
+ .dx-workspace .dx-subnav[aria-label="Điều hướng cửa hàng"] a{padding:6px 10px;flex:1 0 auto;min-height:42px;font-size:.86rem}
+ .shop-page :where(section,aside)[id]{scroll-margin-top:144px}
+ .shop-banner picture img{object-position:78% center}
+ .shop-banner:before{background:linear-gradient(10deg,#08272afc 8%,#092b2ced 40%,#0a242632 74%,#0a242600)}
+ .shop-banner>div{min-height:332px;align-content:end;padding:18px;gap:10px}
+ .shop-banner>div>a{position:absolute;top:14px;left:14px;background:#08272ac9;padding:7px 12px;border-radius:99px;font-size:.86rem}
+ .shop-page .shop-banner h1{font-size:clamp(1.7rem,8.5vw,2.6rem)}
+ .shop-banner p,.shop-page .shop-actions a,.shop-page .shop-quick a{font-size:.87rem}
+ .shop-page .shop-actions a,.shop-page .shop-quick a{padding:7px 10px}
+ .shop-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .shop-search{grid-column:1/-1}
+ .shop-page .shop-tabs button{font-size:.81rem;padding:6px 10px}
+ .shop-cards,.shop-showcase{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .shop-meta{padding:10px;gap:6px}
+ .shop-page .shop-preview,.shop-page .shop-preview:hover:not(:disabled){height:148px}
+ .shop-preview .trinket{max-width:112px}
+ .shop-preview .trinket-profile_theme{max-width:100%;aspect-ratio:1.25}
+ .shop-page .shop-meta h3{font-size:.98rem}
+ .shop-meta button{font-size:.84rem;padding:7px}
+ .shop-showcase article>:is(strong,small){padding:0 9px}
+ .shop-page .shop-gallery{padding:12px}
+ .shop-page .ledger-row{flex-wrap:wrap;gap:8px}
+}
+@media(max-width:359px){
+ .shop-page .shop-gallery{padding:10px}
+ .shop-page .shop-cards,.shop-page .shop-showcase,.shop-filters{grid-template-columns:minmax(0,1fr)}
+}
+.shop-page .shop-card,.shop-page .shop-showcase article{padding:0}
+.shop-page .shop-showcase article{padding-bottom:14px}
+.shop-page :where(.shop-layout,.shop-gallery,.shop-guide,#kho-do,#don-hang) a{color:var(--primary)}
+.shop-page .shop-filters input[type=search]{padding:10px 12px;border:1px solid var(--dx-line);background:var(--surface);color:var(--text);border-radius:12px}
+.shop-page .shop-meta form button,.shop-page .store-checkout button[type=submit],.shop-page .shop-dialog form button{background:var(--primary);color:var(--on-primary)}
+.shop-page .shop-meta form button:hover,.shop-page .store-checkout button[type=submit]:hover{filter:brightness(1.12)}
+@media(max-width:700px){
+ .dx-app-shell .dx-rail nav:has(a[href="/store"][aria-current]) a{padding-inline:4px}
+ .shop-page .shop-banner picture img{object-position:94% 38%}
+}
+@media(min-width:375px) and (max-width:450px){
+ .dx-app-shell .dx-rail nav:has(a[href="/store"][aria-current]){padding-inline:0;gap:0}
+ .dx-app-shell .dx-rail nav:has(a[href="/store"][aria-current]) a{flex:0 0 20%;padding-inline:1px;font-size:.76rem}
+}
+.shop-page .shop-preview .trinket-name{bottom:12px}
+.shop-page .shop-filters input::placeholder{color:var(--muted)}
+.shop-page :is(.shop-confirm,.shop-state) a,.shop-page .shop-quick a{color:var(--primary)}
+.shop-basket fieldset[hidden]{display:none}

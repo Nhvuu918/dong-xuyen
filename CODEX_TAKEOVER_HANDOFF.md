@@ -1,3 +1,34 @@
+# Bàn giao 62O · Thương Phố
+
+Codex giữ nhánh `engineering/62o-commerce-community-experience` từ `6090ad221852d8cb3d55df33fba1b65e90b154d5` (#17). Anti giữ quyền tích hợp. Xem hai job trên PR theo SHA đầu nhánh và SHA nền. Các ghi chú trước 62O ở cuối tài liệu là lịch sử. Không dùng kết quả nghiệm thu 62 cũ để xác nhận hosted 62O.
+
+## Những gì có thể dùng
+
+| Phần | Mức | Cách xác minh |
+| --- | --- | --- |
+| Hồ sơ | COMPLETED trong mã | Khung Hoa Lê dùng ảnh đại diện, chủ đề Thanh Ngọc giữ ảnh bìa, huy hiệu Bình Minh đi cùng tên. Kiểm tra trên kho, tài khoản và hồ sơ thành viên sau tải lại. RPC xác nhận quyền sở hữu. |
+| Sticker và kỷ vật | PARTIAL | Bộ Hoa Lê có ba WebP nền trong suốt. Tải từ kho với quyền sở hữu. Tranh xem thử là tài nguyên công khai, không có DRM. Kỷ vật chỉ có mẫu chờ duyệt. Chat thiếu loại tin nhắn xác thực quyền dùng sticker, chưa bật trình chọn hoặc diễn giải văn bản thành ảnh. |
+| Thanh toán | COMPLETED trong phạm vi RPC 051 | Xác nhận người nhận và tổng trước giảm. Giữ khóa theo tài khoản, bản chụp giỏ, mã và người nhận, khóa nhấn lặp. Đối chiếu mã đơn, người nhận, từng dòng, số giảm và tổng trả. Sau mất phản hồi, đối chiếu lịch sử và sổ ví trước khi tạo giao dịch khác. |
+| Tặng bạn | PARTIAL | RPC kiểm tra kết bạn, chặn và sở hữu. Người mua đã sở hữu không thêm lại được theo quy tắc sẵn có. Biên nhận mở từ thông báo. Kho hiển thị ngày nhận. Lịch sử hiện 40 đơn, đánh dấu quà nhận khi có trong 50 thông báo kinh tế mới nhất. Không tự suy ra người tặng. Chưa có lời nhắn. |
+| Gian hàng và Studio | PARTIAL | Thử màu, kiểm tra trường, gửi duyệt lại, giới hạn mã khuyến mãi và thời hạn UTC+7. Chỉ quản trị duyệt qua RPC cũ. Danh sách duyệt thiếu metadata và biểu mẫu nền tảng không lưu tranh. Bộ ảnh mới cần duyệt riêng. Không cung cấp đường dẫn ảnh tùy ý. Nhật ký theo tính năng hiện có. |
+
+## Danh mục và giới hạn
+
+- Chạy `node --experimental-strip-types scripts/catalog-proposal.mjs` để so với `catalog/62o.json`. Thêm `--sql` chỉ in SQL tham khảo với 28 INSERT ở trạng thái archived, bỏ qua slug trùng và kết thúc rollback. Không kết nối DB. Bốn slug đã seed chỉ làm tham chiếu. Chủ dự án duyệt từng mẫu, giá và quyền tặng trước khi có quy trình nhập riêng. Không dùng ảnh trong phòng trưng bày làm bằng chứng đã mở bán.
+- 051 kiểm tra giá hiện tại rồi khóa sản phẩm, giỏ và ví trong checkout. Vẫn có khoảng thời gian giữa đọc giỏ và RPC. Đề xuất riêng sau phê duyệt là truyền phiên bản giỏ và giá dự kiến để đối chiếu trong cùng giao dịch, trả ID từng dòng trong biên nhận, và cho phép dọn dòng đã lưu trữ bị RPC đọc giỏ lọc mất. Không sửa schema trong 62O.
+- Kiểm thử source và strict trên máy. Trình duyệt production cục bộ khi thiếu cấu hình kiểm tra lỗi và phòng trưng bày. Ảnh đăng nhập và các tình huống mất phản hồi dùng API mô phỏng. CI dùng Supabase tạm riêng cho xác thực, RPC, tranh chấp, sổ ví, thông báo và quyền sở hữu. Chưa kiểm chứng dịch vụ hosted, thiết bị thật, dữ liệu catalog thật hoặc mạng di động.
+- Khi được duyệt staging, Anti đối chiếu mã bản dựng, tài khoản người mua, bạn bè, người bị chặn, người bán và quản trị. Kiểm tra danh mục ẩn, hết hàng, đổi giá, khuyến mãi, thử lại cùng khóa ở hai phiên, một khoản trừ cho mỗi đơn, người nhận và lịch sử. Xác nhận ảnh trên hồ sơ sau tải lại, các trạng thái từ chối, nhật ký và độ trễ trên điện thoại. Chỉ dùng tài khoản và dữ liệu thử đã duyệt. Giữ các quyết định kinh tế và xuất bản riêng.
+
+## Đề xuất chờ duyệt · DEFERRED
+
+1. **Tư Viện** dùng danh sách vị trí đặt đồ, tham chiếu vật phẩm còn quyền sở hữu và quy tắc xem riêng tư. Cần duyệt lưu bố cục và RLS.
+2. **Giao diện trò chơi** dùng bảng màu và họa tiết cục bộ. Không thay luật chơi. Kiểm tra độ tương phản quân cờ và quyền sử dụng trước khi đồng bộ lựa chọn.
+3. **Linh thú** dùng hoạt ảnh nhẹ tùy chọn, có ảnh tĩnh cho người giảm chuyển động. Cần quyết định vị trí trang bị, không có lợi thế thi đấu.
+4. **Bang hội** cần mô hình thành viên, vai trò, lời mời, báo cáo, chặn và rời nhóm. Tách riêng quyết định về tài sản chung.
+5. **Bộ sưu tập nâng cao** tính tiến độ từ danh mục đã công bố và quyền sở hữu đang hiệu lực. Duyệt mã bộ ổn định trước khi lưu tiến độ. Không gắn thưởng tự động.
+6. **Community presence** chỉ công bố tổng hợp theo vùng, gộp nhiều tab, có thời hạn, quyền từ chối và ẩn nhóm nhỏ. Duyệt chi phí trước khi phát sinh truy vấn định kỳ.
+7. **Thiên Hạ** dùng quốc gia tự khai tự nguyện và có thể xóa. Chỉ công bố nhóm đủ lớn theo kỳ. Không suy ra vị trí từ IP, GPS hay phiên truy cập.
+
 # Bàn giao Tích hợp Hậu Release 62L–62N (`integration/62-post-release`)
 
 - **Nền đã nghiệm thu (Release 62):** `main` tại `3ee1422f9edb9c38ab1fe60883a4cec449cb84d9` ([PR #11](https://github.com/Nhvuu918/dong-xuyen/pull/11), gồm [PR #13](https://github.com/Nhvuu918/dong-xuyen/pull/13) Coin P1 retry fix), CI [50635081929](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50635081929) `SUCCESS`, hosted staging acceptance [50632691811](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50632691811) `PASS`, secrets `9/9`, SMTP `PASS`.

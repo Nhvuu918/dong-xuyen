@@ -198,6 +198,22 @@ try {
         });
         assert.deepEqual(brand, { subset: 1, fullSlices: 0 }, 'login should only load the small local brand subset for Han text');
       }
+      if (route === '/store') {
+        await page.locator('.shop-market [role=alert]').waitFor();
+        assert.equal(await page.locator('.shop-card').count(),0);
+        await page.getByLabel('Chọn bộ sưu tập').selectOption('moon');
+        const open=page.getByRole('button',{name:'Xem thử Trăng non',exact:true});
+        await open.click();
+        const dialog=page.locator('.shop-dialog[open]');
+        await dialog.waitFor();
+        await dialog.locator('img[src="/shop/frame-moon.svg"]').evaluate(img=>img.decode());
+        assert.equal(await dialog.locator('form').count(),0);
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({state:'detached'});
+        assert.ok(await open.evaluate(button=>document.activeElement===button));
+        assert.ok(await page.locator('.dx-subnav').evaluate(nav=>nav.scrollWidth<=nav.clientWidth+1));
+        console.log('PASS catalogue failure, local try-on, keyboard and store navigation');
+      }
       if (route === '/games') await checkGames(page);
       if (route === '/map') {
         await checkWorld(page);

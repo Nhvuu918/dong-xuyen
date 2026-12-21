@@ -1,3 +1,12 @@
+# 62O · Thương Phố · 商街 · 3.0.0-alpha.63 · 051
+
+Nhánh `engineering/62o-commerce-community-experience` tách từ `main` tại `6090ad221852d8cb3d55df33fba1b65e90b154d5`. [#17](https://github.com/Nhvuu918/dong-xuyen/pull/17) đã merge, [CI nền](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50719540181) thành công. Giữ nguyên Sơn Hà Đồ 62N, chuyển Coin #13, migration, giá bán, công thức Coin và phân quyền. Anti phụ trách tích hợp và nghiệm thu môi trường. Hosted 62O **PENDING**. Production **chưa duyệt**.
+
+- `/store` tách danh mục RPC khỏi phòng trưng bày. Tìm không dấu, lọc giá theo ví, quà tặng và quyền sở hữu. Khi kết nối lỗi vẫn thử được tranh. `/store/orders` tách Tàng Bảo Các và đơn, kiểm tra biên nhận, liên kết hồ sơ, thông báo và ví.
+- 32 thiết kế cho 8 bộ, gồm 8 khung SVG, 8 tranh chủ đề, 8 huy hiệu, 4 bộ ba sticker và 4 kỷ vật. Bốn slug có sẵn theo seed, 28 mẫu chờ duyệt. Không suy ra số sản phẩm đang bán trên hosted từ seed. Xem [manifest](catalog/62o.json), [nguồn tranh](public/shop/NOTICE.txt) và [bàn giao](CODEX_TAKEOVER_HANDOFF.md).
+- Kiểm tra cục bộ với dịch vụ giả lập gồm đổi giá, mã hết hạn, nhấn hai lần, thử lại sau lỗi, mất phản hồi, nhận quà theo đơn, hiển thị và tháo khung sau tải lại, tải sticker. Bố cục ở 10 độ rộng từ 320 đến 1440 px, 6 bảng màu, sáng và tối. 363 kiểm thử nguồn. Xem PR để biết kết quả build, CI trên đúng SHA, bằng chứng và giới hạn đo.
+- Kiểm tra bắt buộc trên PR là `database-migrations` và `application-acceptance`. Bộ kiểm thử cơ sở dữ liệu chỉ chạy với Supabase dùng một lần. Chưa xuất bản sản phẩm hoặc triển khai. Phần bên dưới lưu lịch sử trước khi #17 merge.
+
 # Post-Release Integration 62L–62N · 3.0.0-alpha.63 · 051
 
 Nhánh `integration/62-post-release` tách từ `origin/main` (`3ee1422f9edb9c38ab1fe60883a4cec449cb84d9`) và hợp nhất nguyên chuỗi lịch sử `#14 → #15 → #16` (`5e491e3702d7444bda6693f91c84636f176f4d06`), giữ nguyên toàn bộ bản sửa Coin P1 từ [PR #13](https://github.com/Nhvuu918/dong-xuyen/pull/13) (`3f0f001164010f89edb489b16ed677b454178a26`). Không thay đổi `runtime_version` (`3.0.0-alpha.63`), `migration_level` (`51`), schema hoặc nghiệp vụ kinh tế.

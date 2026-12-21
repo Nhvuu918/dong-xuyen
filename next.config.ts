@@ -24,6 +24,8 @@ const nextConfig = {
     const artwork = [{ key:'Cache-Control', value:'public, max-age=86400, stale-while-revalidate=604800' }];
     return [
       { source: '/:path*', headers: securityHeaders },
+      { source: '/shop/:path*', headers: artwork },
+      { source: '/fonts/dx-shop-han.woff2', headers: artwork },
       { source: '/world/:path*', headers: artwork },
       { source: '/fonts/dx-atlas-han.woff2', headers: artwork },
     ];

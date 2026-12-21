@@ -70,6 +70,11 @@ export async function testGameEconomy(connect) {
     assert.equal(duplicate, transfer);
     await assert.rejects(gift(retry, giftKey, 41), { code: '22023', message: 'transfer key conflict' });
     await add('first-light-badge');
+    await assert.rejects(checkout(first,randomUUID(),randomUUID()),{code:'42501',message:'recipient unavailable'});
+    await db.query(`insert into public.dx_store_promotions(code,discount_bps,max_discount_coins,starts_at,ends_at)
+      values ('QA-EXPIRED',1000,10,now()-interval '2 days',now()-interval '1 day')`);
+    await assert.rejects(rpc(first,"dx_store_checkout($1,null,'QA-EXPIRED')",[randomUUID()]),
+      {code:'22023',message:'promotion unavailable'});
     const [order, replay] = await contend(checkout);
     assert.ok(order.order_id);
     assert.equal(order.status, 'paid');
@@ -77,6 +82,20 @@ export async function testGameEconomy(connect) {
     assert.equal(replay.order_id, order.order_id);
     assert.equal(replay.idempotent, true);
     await assert.rejects(checkout(retry, orderKey, bob), { code: '22023', message: 'checkout key conflict' });
+
+    const detail=await rpc(first,'dx_store_order_detail($1)',[order.order_id]);
+    assert.equal(detail.id,order.order_id);
+    assert.equal(detail.recipient_id,alice);
+    assert.equal(detail.items[0].unit_price_coins,order.total_coins);
+    await assert.rejects(rpc(peer,'dx_store_order_detail($1)',[order.order_id]),{code:'42501'});
+    const badge=(await first.query("select product_id from public.dx_store_my_items() where product_type='badge'")).rows[0].product_id;
+    await assert.rejects(rpc(peer,'dx_store_equip_item($1)',[badge]),{code:'22023'});
+    await assert.rejects(add('first-light-badge'),{code:'22023',message:'product unavailable'});
+    assert.equal(await rpc(first,'dx_store_equip_item($1)',[badge]),true);
+    const worn=async()=> (await retry.query('select is_equipped from public.dx_store_my_items() where product_id=$1',[badge])).rows[0].is_equipped;
+    assert.equal(await worn(),true);
+    assert.equal(await rpc(first,"dx_store_unequip_item('badge')"),true);
+    assert.equal(await worn(),false);
 
     // Both operations fit the remaining 125 Coin separately. Only the first may spend.
     await add('pear-sticker-pack');
@@ -116,6 +135,32 @@ export async function testGameEconomy(connect) {
       ]);
     }
 
+    // Disposable, isolated fixtures only. Never change a seeded product.
+    const slug='qa-'+randomUUID();
+    const {rows:[product]}=await db.query(`insert into public.dx_store_products
+      (category_id,slug,title,product_type,price_coins,status)
+      select id,$1,'Fixture','badge',1,'active' from public.dx_store_categories where slug='badge'
+      returning id`,[slug]);
+    const sticker=(await first.query("select product_id from public.dx_store_cart_get() where slug='pear-sticker-pack'")).rows[0];
+    assert.equal(await rpc(first,'dx_store_cart_remove($1)',[sticker.product_id]),true);
+    await add(slug);
+    await db.query("update public.dx_store_products set status='archived' where id=$1",[product.id]);
+    await assert.rejects(checkout(first,randomUUID(),bob),{code:'22023',message:'cart contains unavailable items'});
+    await db.query("update public.dx_store_products set status='active' where id=$1",[product.id]);
+    const key=randomUUID();
+    const sent=await checkout(first,key,bob);
+    assert.equal(sent.total_coins,1);
+    assert.equal((await checkout(retry,key,bob)).order_id,sent.order_id);
+    assert.equal((await rpc(peer,'dx_store_order_detail($1)',[sent.order_id])).recipient_id,bob);
+    assert.equal((await peer.query('select product_id from public.dx_store_my_items() where product_id=$1',[product.id])).rowCount,1);
+    const alerts=await rpc(peer,"dx_notification_center_search('economy')");
+    assert.equal(alerts.items.filter(e=>e.entity_id===sent.order_id && e.payload.gifted===true).length,1);
+    await add(slug);
+    await assert.rejects(checkout(first,randomUUID(),bob),{code:'22023',message:'cart contains unavailable items'});
+    const entries=await first.query("select delta_coins::int from public.dx_store_coin_ledger_get(100) where entry_type='purchase' order by id");
+    assert.deepEqual(entries.rows.map(row=>row.delta_coins),[-60,-1]);
+    console.log('PASS store ownership, receipt privacy, unavailable products, expired code, gifts and ledger');
+
     // A revoked session must not retrieve another session's cached results, even for the same user.
     const session = await rpc(retry, 'dx_session_active()');
     assert.equal(session, true);
@@ -131,7 +176,7 @@ export async function testGameEconomy(connect) {
     assert.equal(await rpc(peer, 'dx_block_user($1)', [alice]), true);
     assert.equal(await gift(first), transfer);
     await assert.rejects(gift(first, randomUUID()), { code: '42501' });
-    for (const [member, self, other, opening] of [[first, alice, bob, 85], [peer, bob, alice, 80]]) {
+    for (const [member, self, other, opening] of [[first, alice, bob, 85 - sent.total_coins], [peer, bob, alice, 80]]) {
       const ranks = await member.query("select user_id from public.dx_game_leaderboard_v2(null,'xp',50)");
       assert.ok(ranks.rows.some(row => row.user_id === self));
       assert.ok(!ranks.rows.some(row => row.user_id === other));
