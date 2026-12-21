@@ -8,6 +8,10 @@ await db.exec(`create role authenticated; create role anon; create role service_
 create schema auth; create schema storage;
 grant usage on schema auth,storage to authenticated,anon;
 create table auth.users(id uuid primary key,email text,encrypted_password text,phone text,deleted_at timestamptz,updated_at timestamptz,raw_app_meta_data jsonb,email_confirmed_at timestamptz,banned_until timestamptz,raw_user_meta_data jsonb,created_at timestamptz default now());
+create table auth.refresh_tokens(user_id varchar);
+create table auth.one_time_tokens(user_id uuid);
+create table auth.mfa_factors(user_id uuid);
+create table auth.identities(user_id uuid);
 create table auth.sessions(id uuid primary key,user_id uuid,created_at timestamptz default now(),not_after timestamptz);
 create function auth.jwt() returns jsonb language sql stable as $$select nullif(current_setting('request.jwt.claims',true),'')::jsonb$$;
 create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;

@@ -314,15 +314,16 @@ grant execute on function public.dx_admin_begin_deletion(uuid,integer,uuid,text)
 -- The UUID must survive RESTRICT FKs (orders, reward records, messages, ledger).
 -- Destroy login material, revoke credentials and de-identify the Auth anchor.
 create function dx_private.erase_login(p_id uuid) returns void language plpgsql security definer set search_path='' as $$
-declare col text; tab text;
+declare col text;
 begin
   perform 1 from auth.users where id=p_id for update;
   if not found then raise exception 'missing principal' using errcode='40001'; end if;
-  foreach tab in array array['refresh_tokens','one_time_tokens','mfa_factors','identities','sessions'] loop
-    if to_regclass('auth.'||tab) is not null then
-      execute format('delete from auth.%I where user_id::text=$1',tab) using p_id::text;
-    end if;
-  end loop;
+  -- Fail closed on a missing Auth dependency. Keep the user_id indexes usable.
+  delete from auth.refresh_tokens where user_id=p_id::text;
+  delete from auth.one_time_tokens where user_id=p_id;
+  delete from auth.mfa_factors where user_id=p_id;
+  delete from auth.identities where user_id=p_id;
+  delete from auth.sessions where user_id=p_id;
   update auth.users set email=null,phone=null,email_confirmed_at=null,encrypted_password=null,
     banned_until='9999-12-31 00:00:00+00',raw_app_meta_data='{}',raw_user_meta_data='{}',
     deleted_at=clock_timestamp(),updated_at=clock_timestamp() where id=p_id;
