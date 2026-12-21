@@ -653,7 +653,7 @@ e3a0fd8caff6aa17c540b0ad5d4babb4a4d498916159a0c10c8349ac46d085aa  ./tests/image-
 e6260e63e98a768ba47018c55a9ade5fc940de66c450683a379004f4d6e23ec6  ./tests/integration-62f.test.mjs
 5522316a07e68559c6625cf4ab758be1c6bca2c5e98335b25cab863eaa2ed53a  ./tests/integration-handoff.test.mjs
 664dfd9701dad3dc3332f5246f669a5ef988e179116cee1d9cbe9a8b43d272b8  ./tests/integration/browser-accounts.mjs
-d9f1bf39844b10b8f575a42b8303da6e11adbfe7718069c8ee39e6a2033ba424  ./tests/integration/game-economy.mjs
+f30dd547d081eb8a72a75f5f878cda50402477533ca42d4670b4069d40cd72b7  ./tests/integration/game-economy.mjs
 ef4fe223abdd11646b1658f158f03add6473e01fa1a6ab8383520159527d7618  ./tests/integration/isolated-auth.mjs
 1494384bae9c3325de0546d0d7aa9b49fa207c625b7a442827ef6e1d297ce93d  ./tests/map-platform.test.mjs
 3ee14993e8ee07150153ac2b540fa2d2e47dcb72b83042d0f0e8fa66b1344de3  ./tests/media-security.test.mjs

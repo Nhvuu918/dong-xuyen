@@ -166,19 +166,20 @@ export async function testGameEconomy(connect) {
     const sticker=(await first.query("select product_id from public.dx_store_cart_get() where slug='pear-sticker-pack'")).rows[0];
     assert.equal(await rpc(first,'dx_store_cart_remove($1)',[sticker.product_id]),true);
     await add(slug);
+    const giftQuote=await quote(first,bob);
     await db.query("update public.dx_store_products set status='archived' where id=$1",[product.id]);
-    await assert.rejects(checkout(first,randomUUID(),bob),{code:'22023',message:'cart contains unavailable items'});
+    await assert.rejects(checkout(first,randomUUID(),bob,giftQuote),{code:'22023',message:'cart contains unavailable items'});
     await db.query("update public.dx_store_products set status='active' where id=$1",[product.id]);
     const key=randomUUID();
-    const sent=await checkout(first,key,bob);
+    const sent=await checkout(first,key,bob,giftQuote);
     assert.equal(sent.total_coins,1);
-    assert.equal((await checkout(retry,key,bob)).order_id,sent.order_id);
+    assert.equal((await checkout(retry,key,bob,giftQuote)).order_id,sent.order_id);
     assert.equal((await rpc(peer,'dx_store_order_detail($1)',[sent.order_id])).recipient_id,bob);
     assert.equal((await peer.query('select product_id from public.dx_store_my_items() where product_id=$1',[product.id])).rowCount,1);
     const alerts=await rpc(peer,"dx_notification_center_search('economy')");
     assert.equal(alerts.items.filter(e=>e.entity_id===sent.order_id && e.payload.gifted===true).length,1);
     await add(slug);
-    await assert.rejects(checkout(first,randomUUID(),bob),{code:'22023',message:'cart contains unavailable items'});
+    await assert.rejects(checkout(first,randomUUID(),bob,giftQuote),{code:'22023',message:'cart contains unavailable items'});
     const entries=await first.query("select delta_coins::int from public.dx_store_coin_ledger_get(100) where entry_type='purchase' order by id");
     assert.deepEqual(entries.rows.map(row=>row.delta_coins),[-60,-1]);
     console.log('PASS store ownership, receipt privacy, unavailable products, expired code, gifts and ledger');
@@ -191,8 +192,8 @@ export async function testGameEconomy(connect) {
     assert.equal(revoked.rowCount, 1);
     assert.equal(await rpc(retry, 'dx_session_active()'), false);
     await assert.rejects(gift(retry), { code: '22023' });
-    await assert.rejects(checkout(retry), { code: '42501' });
-    assert.equal((await checkout(first)).order_id, order.order_id);
+    await assert.rejects(checkout(retry, orderKey, null, badgeQuote), { code: '42501' });
+    assert.equal((await checkout(first, orderKey, null, badgeQuote)).order_id, order.order_id);
 
     // A committed gift remains retryable after blocking. New gifts and peer rankings are unavailable.
     assert.equal(await rpc(peer, 'dx_block_user($1)', [alice]), true);
