@@ -1,3 +1,4 @@
+import { Artwork } from '../../components/shop/art';
 import Link from 'next/link';
 import { authClient } from '../../lib/auth';
 import { redirect } from 'next/navigation';
@@ -177,6 +178,8 @@ export default async function Account({
               }}
             >
               <h2>Trang bị hồ sơ</h2>
+              {[equippedTheme,equippedFrame,equippedBadge].map(item=>item &&
+                <Artwork key={item.product_id} item={item} viewer={{name:profile?.display_name||'Bạn', avatar:avatarUrl}}/>)}
               {myItemsError ? (
                 <p role="alert" className="dx-status-banner is-error">
                   Không tải được danh sách vật phẩm đã trang bị. Vui lòng tải lại trang.

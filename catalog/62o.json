@@ -1,0 +1,445 @@
+{
+  "status": "pending-review",
+  "items": [
+    {
+      "title": "Nhật luân",
+      "product_type": "profile_frame",
+      "slug": "dx-dawn-profile-frame",
+      "metadata": {
+        "design": "dawn",
+        "accent": "#b74a2c"
+      },
+      "collection": "Đông Xuyên Khai Nguyên",
+      "category_slug": "profile-style",
+      "action": "proposed",
+      "suggested_coins": 120,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Vân Thành",
+      "product_type": "profile_theme",
+      "slug": "dx-dawn-profile-theme",
+      "metadata": {
+        "design": "dawn",
+        "accent": "#b74a2c"
+      },
+      "collection": "Đông Xuyên Khai Nguyên",
+      "category_slug": "profile-style",
+      "action": "proposed",
+      "suggested_coins": 180,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Bình Minh",
+      "product_type": "badge",
+      "slug": "first-light-badge",
+      "metadata": {
+        "design": "dawn",
+        "accent": "#b74a2c"
+      },
+      "collection": "Đông Xuyên Khai Nguyên",
+      "category_slug": "badge",
+      "action": "reference-only"
+    },
+    {
+      "title": "Bảo rương Khai Nguyên",
+      "product_type": "gift",
+      "slug": "dx-dawn-gift",
+      "metadata": {
+        "design": "dawn",
+        "accent": "#b74a2c"
+      },
+      "collection": "Đông Xuyên Khai Nguyên",
+      "category_slug": "gift",
+      "action": "proposed",
+      "suggested_coins": 100,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Hoa Lê",
+      "product_type": "profile_frame",
+      "slug": "pear-blossom-frame",
+      "metadata": {
+        "design": "pear",
+        "accent": "#597255"
+      },
+      "collection": "Hoa Lê",
+      "category_slug": "profile-style",
+      "action": "reference-only"
+    },
+    {
+      "title": "Vườn lê tĩnh lặng",
+      "product_type": "profile_theme",
+      "slug": "dx-pear-profile-theme",
+      "metadata": {
+        "design": "pear",
+        "accent": "#597255"
+      },
+      "collection": "Hoa Lê",
+      "category_slug": "profile-style",
+      "action": "proposed",
+      "suggested_coins": 180,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Bạch Lê",
+      "product_type": "badge",
+      "slug": "dx-pear-badge",
+      "metadata": {
+        "design": "pear",
+        "accent": "#597255"
+      },
+      "collection": "Hoa Lê",
+      "category_slug": "badge",
+      "action": "proposed",
+      "suggested_coins": 60,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Sticker Hoa Lê",
+      "product_type": "sticker_pack",
+      "slug": "pear-sticker-pack",
+      "metadata": {
+        "design": "pear",
+        "accent": "#597255"
+      },
+      "collection": "Hoa Lê",
+      "category_slug": "sticker-pack",
+      "action": "reference-only"
+    },
+    {
+      "title": "Đào duyên",
+      "product_type": "profile_frame",
+      "slug": "dx-peach-profile-frame",
+      "metadata": {
+        "design": "peach",
+        "accent": "#b64259"
+      },
+      "collection": "Đào Hoa",
+      "category_slug": "profile-style",
+      "action": "proposed",
+      "suggested_coins": 120,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Cầu Hồng",
+      "product_type": "profile_theme",
+      "slug": "dx-peach-profile-theme",
+      "metadata": {
+        "design": "peach",
+        "accent": "#b64259"
+      },
+      "collection": "Đào Hoa",
+      "category_slug": "profile-style",
+      "action": "proposed",
+      "suggested_coins": 180,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Đào xuân",
+      "product_type": "badge",
+      "slug": "dx-peach-badge",
+      "metadata": {
+        "design": "peach",
+        "accent": "#b64259"
+      },
+      "collection": "Đào Hoa",
+      "category_slug": "badge",
+      "action": "proposed",
+      "suggested_coins": 60,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Hồ ly nhỏ",
+      "product_type": "sticker_pack",
+      "slug": "dx-peach-sticker-pack",
+      "metadata": {
+        "design": "peach",
+        "accent": "#b64259"
+      },
+      "collection": "Đào Hoa",
+      "category_slug": "sticker-pack",
+      "action": "proposed",
+      "suggested_coins": 90,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Trăng non",
+      "product_type": "profile_frame",
+      "slug": "dx-moon-profile-frame",
+      "metadata": {
+        "design": "moon",
+        "accent": "#5d4b93"
+      },
+      "collection": "Nguyệt Hạ",
+      "category_slug": "profile-style",
+      "action": "proposed",
+      "suggested_coins": 120,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Thủy nguyệt",
+      "product_type": "profile_theme",
+      "slug": "dx-moon-profile-theme",
+      "metadata": {
+        "design": "moon",
+        "accent": "#5d4b93"
+      },
+      "collection": "Nguyệt Hạ",
+      "category_slug": "profile-style",
+      "action": "proposed",
+      "suggested_coins": 180,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Tử nguyệt",
+      "product_type": "badge",
+      "slug": "dx-moon-badge",
+      "metadata": {
+        "design": "moon",
+        "accent": "#5d4b93"
+      },
+      "collection": "Nguyệt Hạ",
+      "category_slug": "badge",
+      "action": "proposed",
+      "suggested_coins": 60,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Mộng trăng",
+      "product_type": "sticker_pack",
+      "slug": "dx-moon-sticker-pack",
+      "metadata": {
+        "design": "moon",
+        "accent": "#5d4b93"
+      },
+      "collection": "Nguyệt Hạ",
+      "category_slug": "sticker-pack",
+      "action": "proposed",
+      "suggested_coins": 90,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Bích thủy",
+      "product_type": "profile_frame",
+      "slug": "dx-jade-profile-frame",
+      "metadata": {
+        "design": "jade",
+        "accent": "#16665c"
+      },
+      "collection": "Sơn Thủy",
+      "category_slug": "profile-style",
+      "action": "proposed",
+      "suggested_coins": 120,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Thanh Ngọc",
+      "product_type": "profile_theme",
+      "slug": "jade-river-theme",
+      "metadata": {
+        "design": "jade",
+        "accent": "#16665c"
+      },
+      "collection": "Sơn Thủy",
+      "category_slug": "profile-style",
+      "action": "reference-only"
+    },
+    {
+      "title": "Thác mây",
+      "product_type": "badge",
+      "slug": "dx-jade-badge",
+      "metadata": {
+        "design": "jade",
+        "accent": "#16665c"
+      },
+      "collection": "Sơn Thủy",
+      "category_slug": "badge",
+      "action": "proposed",
+      "suggested_coins": 60,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Ấm trà Sơn Thủy",
+      "product_type": "gift",
+      "slug": "dx-jade-gift",
+      "metadata": {
+        "design": "jade",
+        "accent": "#16665c"
+      },
+      "collection": "Sơn Thủy",
+      "category_slug": "gift",
+      "action": "proposed",
+      "suggested_coins": 100,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Lửa thiêng",
+      "product_type": "profile_frame",
+      "slug": "dx-dragon-profile-frame",
+      "metadata": {
+        "design": "dragon",
+        "accent": "#963126"
+      },
+      "collection": "Long Phượng",
+      "category_slug": "profile-style",
+      "action": "proposed",
+      "suggested_coins": 120,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Long Phượng vũ",
+      "product_type": "profile_theme",
+      "slug": "dx-dragon-profile-theme",
+      "metadata": {
+        "design": "dragon",
+        "accent": "#963126"
+      },
+      "collection": "Long Phượng",
+      "category_slug": "profile-style",
+      "action": "proposed",
+      "suggested_coins": 180,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Kim Long",
+      "product_type": "badge",
+      "slug": "dx-dragon-badge",
+      "metadata": {
+        "design": "dragon",
+        "accent": "#963126"
+      },
+      "collection": "Long Phượng",
+      "category_slug": "badge",
+      "action": "proposed",
+      "suggested_coins": 60,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Ngọc bội song linh",
+      "product_type": "gift",
+      "slug": "dx-dragon-gift",
+      "metadata": {
+        "design": "dragon",
+        "accent": "#963126"
+      },
+      "collection": "Long Phượng",
+      "category_slug": "gift",
+      "action": "proposed",
+      "suggested_coins": 100,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Đèn xuân",
+      "product_type": "profile_frame",
+      "slug": "dx-tet-profile-frame",
+      "metadata": {
+        "design": "tet",
+        "accent": "#bc3e26"
+      },
+      "collection": "Tết Đông Xuyên",
+      "category_slug": "profile-style",
+      "action": "proposed",
+      "suggested_coins": 120,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Phố đón giao thừa",
+      "product_type": "profile_theme",
+      "slug": "dx-tet-profile-theme",
+      "metadata": {
+        "design": "tet",
+        "accent": "#bc3e26"
+      },
+      "collection": "Tết Đông Xuyên",
+      "category_slug": "profile-style",
+      "action": "proposed",
+      "suggested_coins": 180,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Phúc lộc",
+      "product_type": "badge",
+      "slug": "dx-tet-badge",
+      "metadata": {
+        "design": "tet",
+        "accent": "#bc3e26"
+      },
+      "collection": "Tết Đông Xuyên",
+      "category_slug": "badge",
+      "action": "proposed",
+      "suggested_coins": 60,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Lân chúc Tết",
+      "product_type": "sticker_pack",
+      "slug": "dx-tet-sticker-pack",
+      "metadata": {
+        "design": "tet",
+        "accent": "#bc3e26"
+      },
+      "collection": "Tết Đông Xuyên",
+      "category_slug": "sticker-pack",
+      "action": "proposed",
+      "suggested_coins": 90,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Thỏ ngọc",
+      "product_type": "profile_frame",
+      "slug": "dx-harvest-profile-frame",
+      "metadata": {
+        "design": "harvest",
+        "accent": "#975626"
+      },
+      "collection": "Trung Thu",
+      "category_slug": "profile-style",
+      "action": "proposed",
+      "suggested_coins": 120,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Trăng rằm",
+      "product_type": "profile_theme",
+      "slug": "dx-harvest-profile-theme",
+      "metadata": {
+        "design": "harvest",
+        "accent": "#975626"
+      },
+      "collection": "Trung Thu",
+      "category_slug": "profile-style",
+      "action": "proposed",
+      "suggested_coins": 180,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Vọng nguyệt",
+      "product_type": "badge",
+      "slug": "dx-harvest-badge",
+      "metadata": {
+        "design": "harvest",
+        "accent": "#975626"
+      },
+      "collection": "Trung Thu",
+      "category_slug": "badge",
+      "action": "proposed",
+      "suggested_coins": 60,
+      "suggested_giftable": true
+    },
+    {
+      "title": "Đèn cá chép",
+      "product_type": "gift",
+      "slug": "dx-harvest-gift",
+      "metadata": {
+        "design": "harvest",
+        "accent": "#975626"
+      },
+      "collection": "Trung Thu",
+      "category_slug": "gift",
+      "action": "proposed",
+      "suggested_coins": 100,
+      "suggested_giftable": true
+    }
+  ]
+}

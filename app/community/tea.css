@@ -1,0 +1,147 @@
+.dx-workspace > main.tea-page {
+  height:var(--tea-height,100dvh); width:100%; max-width:none; margin:0;
+  padding:clamp(10px,1.4vw,24px); min-width:0; min-height:0;
+}
+.tea-workspace {
+  height:100%; display:grid; grid-template-columns:clamp(284px,24vw,356px) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr); background:var(--surface); border:1px solid var(--border);
+  border-radius:22px; overflow:hidden; box-shadow:var(--dx-shadow-soft);
+}
+.tea-workspace :is(.tea-side,.tea-stage,.chat-shell,.chat-main), .tea-side .tea-inbox {
+  display:flex; flex-direction:column; align-items:stretch; min-width:0; min-height:0;
+}
+.tea-workspace :is(.chat-shell,.chat-main), .tea-side .tea-inbox {flex:1}
+.tea-side {padding:12px; border-right:1px solid var(--border)}
+.tea-brand {display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:.86rem; padding:0 5px}
+.tea-brand a {color:var(--primary); text-decoration:none; padding:8px 0}
+.tea-brand a:hover {text-decoration:underline}
+.tea-side nav {border-top:1px solid var(--border)}
+.tea-side h1 {margin:5px 6px 16px; font:600 2rem var(--font-display); color:var(--primary)}
+.tea-side h1 span {display:inline-block; padding:4px 5px; vertical-align:middle; border-radius:5px;
+  color:var(--seal); border:1px solid currentColor; font:500 .86rem var(--font-han); letter-spacing:2px}
+.tea-inbox input {width:100%; min-width:0; background:var(--bg); border:1px solid var(--border);
+  color:var(--text); border-radius:14px; font:inherit; font-size:.92rem; padding:10px 13px}
+.tea-tabs {display:flex; flex-wrap:wrap; gap:3px; padding:10px 0}
+.tea-inbox .tea-tabs button {background:none; border:none; color:var(--muted); font-size:.8rem; min-height:36px;
+  border-radius:12px; padding:4px 7px; margin:0}
+.tea-inbox .tea-tabs button[aria-pressed=true] {background:var(--primary); color:var(--on-primary)}
+.tea-inbox .conversation-list {display:flex; flex-direction:column; gap:5px; overflow:auto; padding:3px}
+.tea-side .conversation-list {flex:1}
+.tea-inbox .conversation-row {display:flex; flex-direction:row; align-items:center; gap:10px; padding:12px 8px;
+  border-radius:14px; border:1px solid transparent; flex:none; text-decoration:none; background:none}
+.tea-inbox .conversation-row:is(:hover,[aria-current]),.tea-tabs button:hover,.tea-head button:hover {
+  background:color-mix(in srgb,var(--primary) 9%,var(--surface)); color:var(--primary)
+}
+.tea-inbox .conversation-row[aria-current] {border-color:color-mix(in srgb,var(--primary) 24%,transparent)}
+.tea-inbox .conversation-copy {flex:1; min-width:0; display:grid; gap:2px; grid-template-columns:minmax(0,1fr)}
+.tea-inbox .conversation-copy > *, .tea-title > * {white-space:nowrap; text-overflow:ellipsis; overflow:hidden}
+.tea-inbox .conversation-copy small {display:block; color:var(--muted); font-size:.83rem}
+.tea-inbox .conversation-meta {display:grid; justify-items:end; gap:4px; color:var(--muted); font-size:.75rem}
+.tea-inbox .conversation-meta b {border-radius:16px; padding:0 6px; background:var(--primary); color:var(--on-primary)}
+.tea-face,.tea-page .chat-face {border-radius:50%; object-fit:cover; flex:none; display:grid; place-items:center;
+  background:color-mix(in srgb,var(--primary) 14%,var(--surface)); color:var(--primary); font:600 1.14rem var(--font-display)}
+.tea-face {height:44px; width:44px}
+.tea-face.group {background:color-mix(in srgb,var(--gold) 23%,var(--surface)); color:var(--text)}
+.tea-face.system {background:var(--primary); color:var(--on-primary); font-family:var(--font-han)}
+.tea-stage {position:relative}
+.tea-page .tea-stage .chat-main {padding:0; border:0; border-radius:0; box-shadow:none; position:relative}
+.tea-page .tea-head {width:100%; max-width:none; display:flex; gap:10px; padding:12px 18px; margin:0;
+  border-bottom:1px solid var(--border); flex-wrap:nowrap; background:var(--surface)}
+.tea-title {min-width:0; flex:1}
+.tea-title h2 {font:600 1.25rem var(--font-display); color:var(--primary); margin:0}
+.tea-title small {display:block; color:var(--muted); font-size:.8rem}
+.tea-head button,.tea-brand button,.tea-emoji button,.tea-stage .more-trigger {
+  display:grid; place-items:center; padding:0; width:40px; min-height:40px; background:transparent;
+  color:var(--primary); border:none; border-radius:50%; flex:none
+}
+.tea-head .tea-back,.tea-back,.tea-mobile {display:none}
+.tea-signal {position:absolute; top:16px; right:126px; z-index:1}
+.tea-signal .chat-connection {padding:0; border:none; font-size:.75rem; gap:6px}
+.tea-signal span::before {content:""; display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:6px; background:currentColor}
+.tea-title {padding-right:206px}
+.tea-stage .tea-alert {order:1; font-size:.84rem; padding:4px 12px; background:var(--bg); color:var(--text)}
+.tea-page .tea-stage .chat-main .message-list {
+  flex:1; display:block; overflow:auto; overflow-anchor:none; border:0; border-radius:0;
+  min-height:0; max-height:none; padding:0 clamp(14px,2.4vw,40px) 14px;
+}
+.tea-stage .message-list[data-paper=plain] {
+  background:linear-gradient(color-mix(in srgb,var(--bg) 46%,transparent),transparent),
+    url('/tea-river.svg') center bottom / 100% auto no-repeat, var(--bg)
+}
+.tea-day,.tea-unread {text-align:center; color:var(--muted); font-size:.78rem; padding:15px 0 2px}
+.tea-day span {display:inline-block; background:var(--surface); padding:3px 13px; border-radius:18px; border:1px solid var(--border)}
+.tea-unread {display:flex; align-items:center; gap:12px; color:var(--primary)}
+.tea-unread::before,.tea-unread::after {content:""; flex:1; height:1px; background:currentColor; opacity:.32}
+.tea-entry .chat-row {margin-top:14px}
+.tea-entry .grouped {margin-top:4px}
+.tea-entry .grouped .face-link {visibility:hidden}
+.tea-entry .own .face-link {display:none}
+.tea-page .chat-row .chat-message {position:relative; padding:9px 14px; max-width:min(75%,620px,100% - 95px)}
+.tea-page .chat-row .chat-message p {line-height:1.5; margin:2px 0}
+.tea-page .tea-stage .mine.chat-message {background:var(--primary); color:var(--on-primary); border-color:transparent}
+.tea-stage .mine :is(time,small,.muted) {color:inherit}
+.tea-stage .bubble-head {font-size:.73rem; gap:14px; line-height:1.45}
+.tea-stage .chat-message:has(.message-tools) {width:min(360px,100% - 95px)}
+.tea-stage .chat-message .message-tools {display:flex; border-radius:12px; color:var(--text); background:var(--surface);
+  margin-top:8px; padding:5px 10px; font-size:.88rem}
+.tea-stage .more-trigger {position:absolute; left:calc(100% + 3px); top:0; font-size:.8rem}
+.tea-stage .own .more-trigger {right:calc(100% + 3px); left:auto}
+.tea-stage .more-trigger:hover,.tea-stage .more-trigger[aria-expanded=true] {background:var(--surface)}
+@media (hover:hover) {
+  .tea-stage .chat-row:not(:hover,:focus-within) .more-trigger[aria-expanded=false] {opacity:0}
+}
+.tea-stage .optimistic {margin-top:10px; white-space:pre-wrap}
+.tea-stage .chat-jump {position:absolute; bottom:106px; z-index:1; left:50%; transform:translateX(-50%);
+  border-radius:25px; color:var(--primary); background:var(--surface); box-shadow:var(--dx-shadow-soft)}
+.tea-bottom {position:relative; padding:12px 18px max(8px,env(safe-area-inset-bottom)); border-top:1px solid var(--border);
+  max-height:65%; overflow:auto}
+.tea-page .chat-main .chat-composer {display:flex; gap:6px; padding:0; align-items:flex-end}
+.tea-page .tea-stage .chat-composer textarea {resize:none; margin:0; padding:10px 16px; border-radius:22px; min-height:44px;
+  line-height:1.45; font-size:1rem; max-height:min(132px,26dvh)}
+.tea-page .tea-stage .chat-composer button {display:grid; place-items:center; padding:0; width:44px; height:44px;
+  align-self:flex-end; min-width:44px; flex:none; border-radius:50%; border:none}
+.tea-page .tea-stage .chat-composer button:disabled {background:var(--bg);color:var(--muted);opacity:.86}
+.tea-stage .chat-composer .tea-smile {background:var(--bg); color:var(--primary)}
+.tea-page #tea-help {display:flex; justify-content:space-between; gap:6px; padding:5px 8px 0; color:var(--muted); font-size:.75rem}
+.tea-emoji {display:flex; flex-wrap:wrap; gap:2px; margin-bottom:6px}
+.tea-emoji button {font-size:1.35rem}
+.tea-emoji button:hover {background:var(--bg)}
+.tea-bottom .reply-preview {margin:0 0 8px}
+.tea-bottom .reply-preview span {max-height:3.2em; overflow:auto}
+.tea-page .tea-options {margin:0 0 0 auto; width:min(435px,100%); height:100dvh; max-height:none;
+  border:0; padding:18px; background:var(--surface); color:var(--text); overflow-wrap:anywhere; overscroll-behavior:contain}
+.tea-options::backdrop {background:#081d2291}
+.tea-options .tea-brand {font:600 1.28rem var(--font-display); color:var(--primary); margin-bottom:16px}
+.tea-options select {max-width:100%}
+.tea-options .tea-guide {font-size:.92rem; margin:15px 0}
+.tea-options summary {cursor:pointer}
+.tea-page .tea-options .chat-members {max-height:none; margin-bottom:16px}
+.tea-wait {margin:auto; color:var(--muted); padding:20px}
+.tea-loading::before {display:block; content:""; width:100%; height:84px; border-radius:14px; margin-bottom:12px;
+  background:linear-gradient(var(--bg) 42%,transparent 42% 58%,var(--bg) 58%)}
+@media(max-width:1060px) {
+  .tea-workspace {grid-template-columns:minmax(0,1fr)}
+  .tea-workspace[data-list=false] .tea-side,.tea-workspace[data-list=true] .tea-stage {display:none}
+  .tea-head .tea-back,.tea-back {display:grid; font-size:1.65rem}
+  .tea-side {border:none}
+}
+@media(max-width:700px) {
+  .dx-workspace > main.tea-page {padding:0}
+  .tea-workspace {border-radius:0; border:none}
+  .tea-page .tea-head {gap:3px; padding:6px 4px; min-height:60px}
+  .tea-title {padding:0 0 0 5px}
+  .tea-title h2 {font-size:1.05rem}
+  .tea-title small,.tea-shortcut {display:none}
+  .tea-face {width:38px;height:38px}
+  .tea-signal {top:31px; left:95px; right:88px; pointer-events:none}
+  .tea-signal .chat-connection {display:block; font-size:.68rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .tea-signal .sync-now {display:none}
+  .tea-title {padding-bottom:16px}
+  .tea-mobile {display:block}
+  .tea-bottom {padding:8px 8px max(6px,env(safe-area-inset-bottom))}
+  .tea-page .tea-stage .message-list .chat-message {padding:8px 10px; max-width:calc(100% - 80px); font-size:.95rem}
+  .tea-page .tea-stage .chat-main .message-list {padding:0 9px 10px}
+  .tea-page .chat-jump {bottom:90px}
+  .tea-page .tea-inbox input {font-size:16px}
+  .tea-inbox .tea-tabs button {min-height:40px}
+}

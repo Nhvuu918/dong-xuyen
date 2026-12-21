@@ -34,17 +34,23 @@ try {
     // Only the empty, loopback-only GitHub fixture may execute the release rollback.
     const status = async () => (await check.query('select public.dx_platform_release_status() as release')).rows[0].release;
     const sql = async file => check.query(await readFile(new URL('../supabase/' + file, import.meta.url), 'utf8'));
-    stage = 'verify migration 051 before rollback';
-    assert.equal((await status()).migration_level, 51);
+    stage = 'verify migration 052 before rollback';
+    assert.equal((await status()).migration_level, 52);
+    stage = 'rollback 052 to 051';
+    await sql('rollback/202612170052_checkout_pricing_integrity.rollback.sql');
+    const prev51 = await status();
+    assert.equal(prev51.migration_level, 51);
+    assert.ok(!Object.hasOwn(prev51.checks, 'checkout_pricing_integrity'));
     stage = 'rollback 051 to 050';
     await sql('rollback/202612170051_lint_and_security_hardening.rollback.sql');
     const previous = await status();
     assert.equal(previous.migration_level, 50);
     assert.ok(!Object.hasOwn(previous.checks, 'lint_security_hardening'));
-    stage = 'reapply 051 and verify grants, indexes and seller ownership';
+    stage = 'reapply 051 and 052 and verify contracts';
     await sql('migrations/202612170051_lint_and_security_hardening.sql');
-    await sql('tests/lint_and_security_hardening.sql');
-    console.log('PASS disposable rollback 051 -> 050 -> 051');
+    await sql('migrations/202612170052_checkout_pricing_integrity.sql');
+    await sql('tests/checkout_pricing_integrity.sql');
+    console.log('PASS disposable rollback 052 -> 051 -> 050 -> 051 -> 052');
   } finally {
     await check.end();
   }

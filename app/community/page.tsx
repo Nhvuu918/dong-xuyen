@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import CommunitySync from '../../components/community-sync';
-import CommunityConversationFilter, {
-  type CommunityConversationItem,
-} from '../../components/community-conversation-filter';
+import {inboxRows} from '../../lib/chat-data';
+import CommunityConversationFilter from '../../components/community-conversation-filter';
+import './tea.css';
 import { AvatarImage } from '../../components/avatar-image';
 import { SubNav } from '../../components/sub-nav';
 import { SubmitButton } from '../../components/submit-button';
@@ -19,12 +18,6 @@ import {
 import PresenceHeartbeat from '../../components/presence-heartbeat';
 
 type SearchParams = Promise<{ q?: string; status?: string }>;
-
-const timeFormatter = new Intl.DateTimeFormat('vi-VN', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-  timeZone: 'Asia/Ho_Chi_Minh',
-});
 
 const errorStatuses = new Set([
   'friend_failed',
@@ -75,20 +68,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
       ? client.storage.from('dx-member-media').getPublicUrl(f.avatar_path).data.publicUrl
       : null,
   }));
-  const conversationRows: CommunityConversationItem[] = (conversations.data ?? []).map((c: any) => ({
-    conversation_id: c.conversation_id,
-    kind: c.kind,
-    title: c.title,
-    description: c.description ?? null,
-    last_message_at: c.last_message_at ?? null,
-    last_message_label: c.last_message_at
-      ? timeFormatter.format(new Date(c.last_message_at))
-      : null,
-    last_message_preview: c.last_message_preview ?? null,
-    unread_count: c.unread_count ?? 0,
-    member_count: c.member_count ?? 0,
-  }));
-
+  const conversationRows=inboxRows(client,conversations.data??[]);
   const statusText: Record<string, string> = {
     place_shared: 'Đã chia sẻ địa điểm vào cuộc trò chuyện.',
     friend_sent: 'Đã gửi lời mời kết bạn.',
@@ -125,7 +105,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
   return (
     <main>
       <PresenceHeartbeat />
-      <CommunitySync userId={user.id} label="Đồng bộ cộng đồng" />
+
       <SubNav
         label="Điều hướng cộng đồng"
         items={[
@@ -157,8 +137,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
         <section className="panel">
           <div className="section-heading">
             <div>
-              <h2>Cuộc trò chuyện</h2>
-              <p>Nhóm chung, nhóm riêng và tin nhắn cá nhân.</p>
+              <h2>Trà Quán</h2>
+              <p>Chọn một phòng để trò chuyện.</p>
             </div>
           </div>
           {conversations.error ? (
@@ -166,12 +146,12 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
               Chưa tải được danh sách cuộc trò chuyện.
             </p>
           ) : (
-            <CommunityConversationFilter conversations={conversationRows} />
+            <CommunityConversationFilter key={user.id} viewer={user.id} conversations={conversationRows} />
           )}
         </section>
         <aside className="community-side">
           <section className="panel">
-            <h2>Tạo nhóm riêng</h2>
+            <h2 id="tao-nhom">Tạo nhóm riêng</h2>
             <form action={createGroup} className="community-form">
               <label>
                 Tên nhóm
@@ -191,7 +171,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
             </form>
           </section>
           <section className="panel">
-            <h2>Tìm thành viên</h2>
+            <h2 id="tim-ban">Tìm thành viên</h2>
             <form action="/community" method="get" className="community-search">
               <input
                 name="q"
@@ -296,7 +276,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
             )}
           </section>
           <section className="panel">
-            <h2>Bạn bè</h2>
+            <h2 id="ban-be">Bạn bè</h2>
             {friends.error ? (
               <p role="alert" className="dx-status-banner is-error">
                 Chưa tải được danh sách bạn bè.
@@ -377,7 +357,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Se
           )}
           {(blocked.error || blockedRows.length > 0) && (
             <section className="panel">
-              <h2>Đã chặn</h2>
+              <h2 id="da-chan">Đã chặn</h2>
               {blocked.error ? (
                 <p role="alert" className="dx-status-banner is-error">
                   Chưa tải được danh sách đã chặn.

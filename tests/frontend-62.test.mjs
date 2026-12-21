@@ -113,7 +113,7 @@ test('Iteration 62B StoreCheckoutForm, /store, /store/wallet, and CoinTransferFo
     /if \(status === 'paid' \|\| status === 'key_conflict'\)[\s\S]*?sessionStorage\.removeItem\(STORAGE_KEY\)/,
   );
   assert.match(checkoutForm, /const submittingRef = useRef\(false\)/);
-  assert.match(checkoutForm, /if \(submittingRef\.current\) return;\s*submittingRef\.current = true;/);
+  assert.match(checkoutForm, /if \(submittingRef\.current \|\| !quoted\) return;\s*submittingRef\.current = true;/);
 
   const storePage = read('app/store/page.tsx');
   assert.doesNotMatch(storePage, /randomUUID/);

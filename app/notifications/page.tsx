@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { authClient } from '../../lib/auth';
-import CommunitySync from '../../components/community-sync';
+import CommunitySync from '../../components/notification-sync';
 import { SubNav } from '../../components/sub-nav';
 import { SubmitButton } from '../../components/submit-button';
 import { markAllNotificationsRead, markNotificationRead } from './actions';
@@ -79,7 +79,7 @@ function describe(item: NotificationItem, viewerId: string) {
       return {
         title: payload.gifted ? `${actor} đã tặng bạn một vật phẩm` : 'Mua vật phẩm thành công',
         detail: String(payload.title ?? 'Vật phẩm số trong cửa hàng'),
-        href: '/store/orders',
+        href: isCommunityUuid(item.entity_id) ? '/store/orders?order='+item.entity_id+'#bien-nhan' : '/store/orders',
       };
     case 'game_result': {
       const result =

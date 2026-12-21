@@ -1,3 +1,4 @@
+import { DesignPicker } from '../../../components/shop/design-picker';
 import { redirect } from 'next/navigation';
 import { authClient } from '../../../lib/auth';
 import { SubNav } from '../../../components/sub-nav';
@@ -57,8 +58,10 @@ export default async function SellerPage({ searchParams }: { searchParams: Promi
     applied: 'Đã gửi hồ sơ người bán. Chờ Admin xét duyệt.',
     product_pending: 'Sản phẩm đã gửi duyệt.',
     apply_failed: 'Không thể gửi hồ sơ.',
-    product_failed: 'Không thể lưu sản phẩm.',
-    invalid: 'Thông tin không hợp lệ.',
+    product_failed: 'Không thể lưu. Hãy kiểm tra quyền bán và trạng thái sản phẩm.',
+    immutable: 'Vật phẩm đã bán không thể đổi loại. Hãy giữ loại cũ.',
+    assets: 'Bộ ảnh cần được duyệt riêng. Giữ nguyên sản phẩm hiện có.',
+    invalid: 'Kiểm tra tên, độ dài mô tả và giá từ 1 đến 100.000 Coin.',
   };
 
   return (
@@ -76,7 +79,8 @@ export default async function SellerPage({ searchParams }: { searchParams: Promi
         <p className="eyebrow">东川 · KÊNH NGƯỜI BÁN</p>
         <h1>Gian hàng thành viên</h1>
         <p>Người bán có thể đăng sản phẩm số, nhận Coin khi có đơn. Hoa hồng nền tảng là 10%. Không hỗ trợ sản phẩm vật lý hoặc rút Coin ra tiền thật.</p>
-        {status && notices[status] && (
+        <p>Gửi tên và mô tả gian hàng, chờ quản trị viên duyệt, rồi tạo vật phẩm. Mỗi lần sửa sản phẩm sẽ chuyển về chờ duyệt và tạm dừng mở bán.</p>
+        {status && Object.hasOwn(notices,status) && (
           <p role="status" className={`dx-status-banner ${OK_STATUSES.has(status) ? 'is-ok' : 'is-error'}`}>
             {notices[status]}
           </p>
@@ -131,25 +135,7 @@ export default async function SellerPage({ searchParams }: { searchParams: Promi
                   Mô tả
                   <textarea name="description" maxLength={800} />
                 </label>
-                <label>
-                  Danh mục
-                  <select name="category_slug">
-                    <option value="profile-style">Diện mạo hồ sơ</option>
-                    <option value="sticker-pack">Sticker</option>
-                    <option value="badge">Huy hiệu</option>
-                    <option value="gift">Quà tặng</option>
-                  </select>
-                </label>
-                <label>
-                  Loại vật phẩm
-                  <select name="product_type">
-                    <option value="profile_frame">Khung avatar</option>
-                    <option value="profile_theme">Chủ đề hồ sơ</option>
-                    <option value="sticker_pack">Bộ sticker</option>
-                    <option value="badge">Huy hiệu</option>
-                    <option value="gift">Quà tặng số</option>
-                  </select>
-                </label>
+                <DesignPicker/>
                 <label>
                   Giá (Coin)
                   <input name="price_coins" type="number" min="1" max="100000" required />
@@ -196,25 +182,7 @@ export default async function SellerPage({ searchParams }: { searchParams: Promi
                           Mô tả
                           <textarea name="description" maxLength={800} defaultValue={p.description ?? ''} />
                         </label>
-                        <label>
-                          Danh mục
-                          <select name="category_slug" defaultValue={p.category_slug || defaultCategorySlug(p.product_type)}>
-                            <option value="profile-style">Diện mạo hồ sơ</option>
-                            <option value="sticker-pack">Sticker</option>
-                            <option value="badge">Huy hiệu</option>
-                            <option value="gift">Quà tặng</option>
-                          </select>
-                        </label>
-                        <label>
-                          Loại vật phẩm
-                          <select name="product_type" defaultValue={p.product_type}>
-                            <option value="profile_frame">Khung avatar</option>
-                            <option value="profile_theme">Chủ đề hồ sơ</option>
-                            <option value="sticker_pack">Bộ sticker</option>
-                            <option value="badge">Huy hiệu</option>
-                            <option value="gift">Quà tặng số</option>
-                          </select>
-                        </label>
+                        <DesignPicker type={p.product_type} metadata={p.metadata} category={p.category_slug || defaultCategorySlug(p.product_type)}/>
                         <label>
                           Giá (Coin)
                           <input name="price_coins" type="number" min="1" max="100000" defaultValue={p.price_coins} required />

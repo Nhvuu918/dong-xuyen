@@ -1,3 +1,4 @@
+import { DesignPicker } from '../../../components/shop/design-picker';
 import { redirect } from 'next/navigation';
 import { authClient } from '../../../lib/auth';
 import { cosmeticTypeLabel } from '../../../components/cosmetic-helpers';
@@ -9,6 +10,9 @@ export const dynamic = 'force-dynamic';
 
 const REVIEW_STATUS_LABELS: Record<string, string> = {
   pending: 'Chờ duyệt',
+  draft:'Bản nháp',
+  active:'Đang bán',
+  archived:'Đã lưu trữ',
   approved: 'Đã duyệt',
   rejected: 'Từ chối',
   suspended: 'Tạm ngưng',
@@ -37,10 +41,10 @@ export default async function StudioStorePage({ searchParams }: { searchParams: 
     reviewed: 'Đã cập nhật trạng thái duyệt.',
     review_failed: 'Không thể cập nhật.',
     promotion_saved: 'Đã lưu mã khuyến mãi.',
-    promotion_failed: 'Không thể lưu mã khuyến mãi.',
+    promotion_failed: 'Chưa lưu được khuyến mãi. Kiểm tra thời gian áp dụng và giới hạn mã.',
     product_saved: 'Đã lưu sản phẩm nền tảng.',
-    product_save_failed: 'Không thể lưu sản phẩm.',
-    invalid: 'Thông tin không hợp lệ.',
+    product_save_failed: 'Chưa tạo được sản phẩm. Kiểm tra danh mục và slug trùng.',
+    invalid: 'Kiểm tra giá, mức giảm, lượt sử dụng và thời gian kết thúc theo UTC+7.',
   };
   const isOk = Boolean(status && OK_STATUSES.has(status));
 
@@ -65,7 +69,7 @@ export default async function StudioStorePage({ searchParams }: { searchParams: 
         <p className="eyebrow"><span lang="zh-Hans">东川</span> · QUẢN LÝ CỬA HÀNG</p>
         <h1>Quản lý cửa hàng</h1>
         <p>Hai Admin có quyền ngang nhau. Mọi quyết định duyệt người bán, sản phẩm và khuyến mãi được ghi nhận tại database.</p>
-        {status && notices[status] && (
+        {status && Object.hasOwn(notices,status) && (
           <p role={isOk ? 'status' : 'alert'} className={`dx-status-banner ${isOk ? 'is-ok' : 'is-error'}`}>
             {notices[status]}
           </p>
@@ -124,6 +128,7 @@ export default async function StudioStorePage({ searchParams }: { searchParams: 
       </section>
       <section className="panel">
         <h2>Duyệt sản phẩm</h2>
+        <p>Đối chiếu mô tả, giá và quyền sử dụng trước khi duyệt. Danh sách xét duyệt chưa cung cấp tệp hình. <a href="/studio/audit">Xem nhật ký</a></p>
         {products.error ? (
           <p role="alert" className="dx-status-banner is-error">Không tải được sản phẩm.</p>
         ) : !products.data?.length ? (
@@ -133,6 +138,7 @@ export default async function StudioStorePage({ searchParams }: { searchParams: 
             <div className="admin-review-row" key={p.product_id}>
               <div>
                 <strong>{p.title}</strong>
+                <small>{p.seller_id?'Gian hàng thành viên':'Đông Xuyên'} · #{String(p.product_id).slice(0,8)}</small>
                 <small>{cosmeticTypeLabel(p.product_type)} · {Number(p.price_coins).toLocaleString('vi-VN')} Coin · {REVIEW_STATUS_LABELS[p.status] ?? p.status}</small>
                 <p>{p.description}</p>
               </div>
@@ -162,30 +168,12 @@ export default async function StudioStorePage({ searchParams }: { searchParams: 
       </section>
       <section className="panel">
         <h2>Tạo sản phẩm của Đông Xuyên</h2>
-        <p className="muted">Admin có thể tự tạo và bật/tắt vật phẩm số mà không cần sửa mã nguồn.</p>
+        <p className="muted">Biểu mẫu tạo vật phẩm cơ bản. Mẫu có tranh riêng cần nhập qua danh mục đã duyệt.</p>
         <form action={savePlatformProduct} className="store-checkout studio-form-grid">
-          <label>Slug<input name="slug" required minLength={3} maxLength={90} pattern="[a-z0-9-]{3,90}" placeholder="new-pear-frame" /></label>
+          <label>Slug<input name="slug" required minLength={3} maxLength={90} pattern="[a-z0-9\-]{3,90}" placeholder="new-pear-frame" /></label>
           <label>Tên sản phẩm<input name="title" minLength={2} maxLength={80} required /></label>
           <label className="is-full">Mô tả<textarea name="description" maxLength={800} /></label>
-          <label>
-            Danh mục
-            <select name="category_slug">
-              <option value="profile-style">Diện mạo hồ sơ</option>
-              <option value="sticker-pack">Sticker</option>
-              <option value="badge">Huy hiệu</option>
-              <option value="gift">Quà tặng</option>
-            </select>
-          </label>
-          <label>
-            Loại
-            <select name="product_type">
-              <option value="profile_frame">Khung avatar</option>
-              <option value="profile_theme">Chủ đề hồ sơ</option>
-              <option value="sticker_pack">Bộ sticker</option>
-              <option value="badge">Huy hiệu</option>
-              <option value="gift">Quà tặng số</option>
-            </select>
-          </label>
+          <DesignPicker platform/>
           <label>Giá Coin<input name="price_coins" type="number" min="1" max="100000" required /></label>
           <label>Có thể tặng<select name="giftable"><option value="true">Có</option><option value="false">Không</option></select></label>
           <label>Trạng thái<select name="enabled"><option value="true">Hiển thị</option><option value="false">Ẩn</option></select></label>
@@ -196,7 +184,7 @@ export default async function StudioStorePage({ searchParams }: { searchParams: 
         <h2>Mã khuyến mãi</h2>
         <p className="muted">Thời gian nhập theo giờ Việt Nam (UTC+7).</p>
         <form action={saveStorePromotion} className="store-checkout studio-form-grid">
-          <label>Mã code<input name="code" minLength={3} maxLength={24} pattern="[A-Za-z0-9-]{3,24}" required placeholder="PEAR10" /></label>
+          <label>Mã code<input name="code" minLength={3} maxLength={24} pattern="[A-Za-z0-9\-]{3,24}" required placeholder="PEAR10" /></label>
           <label>
             Giảm giá (basis points)
             <input name="discount_bps" type="number" min="1" max="5000" required defaultValue="1000" />
@@ -222,7 +210,10 @@ export default async function StudioStorePage({ searchParams }: { searchParams: 
                 <strong>{p.code}</strong>
                 <small>Giảm {p.discount_bps / 100}% · Tối đa {Number(p.max_discount_coins).toLocaleString('vi-VN')} Coin</small>
               </div>
-              <span>{p.enabled ? 'Đang bật' : 'Tắt'}</span>
+              <div>
+                <strong>{!p.enabled?'Đã tắt':Date.now()<Date.parse(p.starts_at)?'Chưa bắt đầu':Date.now()>Date.parse(p.ends_at)?'Đã hết hạn':'Trong thời gian áp dụng'}</strong>
+                <small>{[p.starts_at,p.ends_at].map(d=>new Date(d).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})).join(' – ')} (UTC+7)</small>
+              </div>
             </div>
           ))
         )}

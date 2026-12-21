@@ -23,7 +23,11 @@ begin
    raise exception 'public catalog RPC must be available to anon';
  end if;
  if has_function_privilege('anon','public.dx_store_checkout(uuid,uuid,text)','EXECUTE')
-   or not has_function_privilege('authenticated','public.dx_store_checkout(uuid,uuid,text)','EXECUTE') then
+   or has_function_privilege('authenticated','public.dx_store_checkout(uuid,uuid,text)','EXECUTE') then
+   raise exception 'legacy checkout RPC must remain revoked';
+ end if;
+ if has_function_privilege('anon','public.dx_store_checkout(uuid,uuid,text,jsonb,integer,integer)','EXECUTE')
+   or not has_function_privilege('authenticated','public.dx_store_checkout(uuid,uuid,text,jsonb,integer,integer)','EXECUTE') then
    raise exception 'checkout RPC grants are invalid';
  end if;
  if has_function_privilege('anon','public.dx_store_coin_transfer(uuid,integer,text,uuid)','EXECUTE')

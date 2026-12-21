@@ -1,5 +1,7 @@
 'use server';
-import { historyPage } from '../../lib/chat-display';
+import {authFetch} from '../../lib/session-access';
+import { available, type Room } from '../../lib/chat-state';
+import { historyPage, type ChatMessage } from '../../lib/chat-display';
 import { authClient } from '../../lib/auth';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -46,29 +48,65 @@ export async function addGroupMember(form: FormData) {
   redirect(`/community/${conversationId}?status=invited`);
 }
 
-export async function sendMessage(form: FormData) {
+// Caller identity is checked again on every mutation, including after a tab
+// resumes with cookies for another account. RPCs still perform authorization.
+async function chatClient(viewer:unknown,room:string) {
+  if(!isCommunityUuid(viewer) || !isCommunityUuid(room))return null;
+  const client=await authClient(true,authFetch(AbortSignal.timeout(9500)));
+  const {data:{user},error}=await client.auth.getUser();
+  if(error || !user?.email_confirmed_at || user.id!==viewer)return null;
+  const session=await client.rpc('dx_session_active');
+  if(session.error || session.data!==true)return null;
+  const list=await client.rpc('dx_list_conversations');
+  if(list.error || !Array.isArray(list.data) || !list.data.some((r:Room)=>r.conversation_id===room && available(r)))return null;
+  return client;
+}
+
+type Receipt={ok:true;row:ChatMessage}|{ok:false;message:string;missing?:boolean};
+const unknownSend={ok:false as const,message:'Chưa xác nhận được kết quả. Bản nháp vẫn được giữ. Thử lại sẽ dùng cùng mã gửi.'};
+async function receipt(client:Awaited<ReturnType<typeof authClient>>,viewer:string,room:string,key:string,
+  body:string,reply:string|null,expected?:string):Promise<Receipt>{
+  const {data,error}=await client.from('dx_messages')
+    .select('id,conversation_id,sender_id,client_message_id,body,reply_to,created_at,edited_at,deleted_at')
+    .eq('conversation_id',room).eq('sender_id',viewer).eq('client_message_id',key).maybeSingle();
+  if(!error && !data)return {...unknownSend,missing:true};
+  if(error || !data || !isCommunityUuid(data.id) || data.deleted_at || data.sender_id!==viewer ||
+    data.conversation_id!==room || data.client_message_id!==key || (expected && data.id!==expected) ||
+    data.body!==body || data.reply_to!==reply || !Number.isFinite(Date.parse(data.created_at)))return unknownSend;
+  return {ok:true,row:{id:data.id,sender_id:viewer,sender_name:'Bạn',body,reply_to:reply,
+    created_at:data.created_at,edited_at:data.edited_at,deleted_at:null}};
+}
+
+export async function sendMessage(form: FormData, checkOnly=false):Promise<Receipt> {
   const conversationId = String(form.get('conversation_id') ?? '');
+  const viewer=String(form.get('viewer')??'');
   const replyTo = form.get('reply_to') || null;
   const clientMessageId = String(form.get('client_message_id') ?? '');
   const body = normalizeCommunityMessage(form.get('body'));
   if (!isCommunityUuid(conversationId) || !body
     || (replyTo !== null && !isCommunityUuid(replyTo))
-    || !isCommunityUuid(clientMessageId)) {
+    || !isCommunityUuid(clientMessageId) || typeof checkOnly!=='boolean') {
     return { ok: false, message: 'Vui lòng kiểm tra nội dung tin nhắn.' };
   }
-  const { client } = await activeClient();
+  const client=await chatClient(viewer,conversationId);
+  if(!client)return {ok:false,message:'Không xác nhận được quyền gửi. Kiểm tra kết nối và phiên đăng nhập.'};
+  const lookup=(expected?:string)=>receipt(client,viewer,conversationId,clientMessageId,body,replyTo,expected);
+  if(checkOnly)return lookup();
   const { data, error } = await client.rpc('dx_send_message_idempotent', {
     p_conversation_id: conversationId,
     p_body: body,
     p_reply_to: replyTo,
     p_client_message_id: clientMessageId,
   });
-  if (error || !data) return { ok: false, message: 'Chưa gửi được. Nội dung vẫn ở ô soạn để bạn thử lại.' };
-  revalidatePath(`/community/${conversationId}`);
-  revalidatePath('/community');
-  return { ok: true, message: '' };
+  if(error || !isCommunityUuid(data)){
+    const previous=await lookup();
+    if(previous.ok)return previous;
+    if(error?.code==='42501')return {ok:false,message:'Bạn không thể gửi vào phòng này. Kiểm tra tư cách thành viên và chặn liên lạc.'};
+    if(error?.code==='54000')return {ok:false,message:'Bạn gửi quá nhanh. Hãy đợi một chút rồi thử lại.'};
+    return unknownSend;
+  }
+  return lookup(data);
 }
-
 
 export async function sendFriendRequest(form: FormData) {
   const userId = String(form.get('user_id') ?? '');
@@ -152,22 +190,22 @@ export async function reportCommunityItem(form: FormData) {
   redirect(`${returnTo}?status=reported`);
 }
 
-export async function editMessage(form: FormData) {
-  const conversationId=String(form.get('conversation_id')??''), messageId=String(form.get('message_id')??''), body=normalizeCommunityMessage(form.get('body'));
-  if (!isCommunityUuid(conversationId)) redirect('/community?status=invalid');
-  if (!isCommunityUuid(messageId) || !body) redirect(`/community/${conversationId}?status=edit_failed`);
-  const {client}=await activeClient(); const { data, error }=await client.rpc('dx_edit_message',{p_message_id:messageId,p_body:body});
-  if (error || data !== true) redirect(`/community/${conversationId}?status=edit_failed`);
-  revalidatePath(`/community/${conversationId}`); redirect(`/community/${conversationId}`);
+async function changeMessage(form:FormData,remove:boolean) {
+  const conversationId=String(form.get('conversation_id')??''),messageId=String(form.get('message_id')??'');
+  const viewer=String(form.get('viewer')??'');
+  const body=normalizeCommunityMessage(form.get('body'));
+  if(!isCommunityUuid(messageId) || (!remove && !body))return false;
+  const client=await chatClient(viewer,conversationId);
+  if(!client)return false;
+  const current=await client.from('dx_messages').select('id').eq('id',messageId)
+    .eq('conversation_id',conversationId).eq('sender_id',viewer).maybeSingle();
+  if(current.error || current.data?.id!==messageId)return false;
+  const result=remove ? await client.rpc('dx_delete_message',{p_message_id:messageId}) :
+    await client.rpc('dx_edit_message',{p_message_id:messageId,p_body:body});
+  return !result.error && result.data===true;
 }
-
-export async function deleteMessage(form: FormData) {
-  const conversationId=String(form.get('conversation_id')??''), messageId=String(form.get('message_id')??'');
-  if(!isCommunityUuid(conversationId)||!isCommunityUuid(messageId)) redirect('/community?status=invalid');
-  const {client}=await activeClient(); const { data, error }=await client.rpc('dx_delete_message',{p_message_id:messageId});
-  if (error || data !== true) redirect(`/community/${conversationId}?status=delete_failed`);
-  revalidatePath(`/community/${conversationId}`); redirect(`/community/${conversationId}`);
-}
+export async function editMessage(form:FormData){return changeMessage(form,false)}
+export async function deleteMessage(form:FormData){return changeMessage(form,true)}
 
 export async function removeGroupMember(form: FormData) {
   const conversationId=String(form.get('conversation_id')??''), userId=String(form.get('user_id')??'');
@@ -201,11 +239,12 @@ export async function setGroupMemberRole(form: FormData) {
   revalidatePath(`/community/${conversationId}`); redirect(`/community/${conversationId}?status=role_saved`);
 }
 
-export async function readHistory(room:string,cursor:string|null,query:string,includeCursor:boolean) {
+export async function readHistory(room:string,cursor:string|null,query:string,includeCursor:boolean,viewer:string) {
   if (!isCommunityUuid(room) || (cursor!==null && !isCommunityUuid(cursor)) ||
       typeof query!=='string' || [...query].length>120 || typeof includeCursor!=='boolean' ||
       (includeCursor && (!cursor || query))) return null;
-  const {client}=await activeClient();
+  const client=await chatClient(viewer,room);
+  if(!client)return null;
   const {data,error}=await client.rpc('dx_chat_history',{
     p_room:room,p_cursor:cursor,p_query:query.trim(),p_include_cursor:includeCursor,
   });

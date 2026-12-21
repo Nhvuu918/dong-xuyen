@@ -2,7 +2,7 @@ export default function StoreLoading() {
   return (
     <main aria-busy="true" aria-label="Đang tải Cửa hàng Đông Xuyên">
       <div className="dx-subnav-wrap">
-        <div className="dx-skeleton dx-skeleton-line" style={{ width: '320px' }} />
+        <div className="dx-skeleton dx-skeleton-line" style={{ width: 'min(320px, 100%)' }} />
       </div>
       <section className="panel store-hero dx-skeleton" style={{ display: 'grid', gap: '12px', padding: '24px' }}>
         <div className="dx-skeleton-line" style={{ width: '160px' }} />

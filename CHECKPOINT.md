@@ -1,3 +1,37 @@
+# Integration 62O + 62P · Migration 052 · Thương Phố & Trà Quán 2.0 · 3.0.0-alpha.63 · 052
+
+Nhánh `integration/62op-commerce-chat` tách từ `main` (`6090ad221852d8cb3d55df33fba1b65e90b154d5`, sau PR #17 62L–62N) và hợp nhất nguyên lịch sử [PR #18](https://github.com/Nhvuu918/dong-xuyen/pull/18) (`395f663076639e3f9b21d529ce83b49699720f83`, 62O) và [PR #19](https://github.com/Nhvuu918/dong-xuyen/pull/19) (`973fc6d5264ab0fac0397c46921b32a3916949b0`, 62P). Giữ nguyên `runtime_version: 3.0.0-alpha.63`, Sơn Hà Đồ, Caro, Sudoku, Avatar editor, Coin P1 retry fix (#13) và RLS.
+
+- **Migration `052` (phê duyệt Phương án A):** `supabase/migrations/202612170052_checkout_pricing_integrity.sql` (cùng rollback `supabase/rollback/202612170052_checkout_pricing_integrity.rollback.sql` và SQL test `supabase/tests/checkout_pricing_integrity.sql`) xử lý triệt để Checkout Pricing Race (`TOCTOU`): bổ sung `dx_store_checkout_quote(uuid,text)`, thu hồi và khóa cứng RPC cũ `dx_store_checkout(uuid,uuid,text)` (`checkout_quote_required`), yêu cầu `dx_store_checkout(uuid,uuid,text,jsonb,integer,integer)` đối chiếu items/subtotal/total trên các dòng đã khóa `FOR UPDATE` trước khi trừ Coin (`cart_changed`/`price_changed` mã `40001`). Kiểm tra idempotency vẫn chạy trước để retry sau khi đã commit luôn trả biên nhận gốc.
+- **Sửa lỗi Realtime JWT (`57e47ba`):** `components/community-sync.tsx` chờ `client.realtime.setAuth()` trước khi `channel.subscribe()` và làm mới JWT khi `TOKEN_REFRESHED`, chặn lỗi RLS lọc mất 100% sự kiện `dx_messages` trên Supabase hosted.
+- **Xung đột đã xử lý:** `tests/integration/isolated-auth.mjs` (giữ cả bài thử Store 62O lẫn `checkRevocation(..., admin, ids)` của 62P), `CHECKPOINT.md`, `CODEX_TAKEOVER_HANDOFF.md`, `RELEASE_MANIFEST.json`, `SHA256SUMS.txt`. `app/notifications/page.tsx` tự động gộp cả `notification-sync` (62P) và liên kết biên nhận đơn hàng `?order=<id>#bien-nhan` (62O).
+- **Trạng thái hiện tại:** `migration_level: 52`, `33` tệp SQL acceptance, `hosted_staging_status=PENDING` cho SHA mới chứa migration 052, `production_ready=false`. Chưa triển khai Production.
+- **DEFERRED / PROPOSAL:** 28 mẫu catalog mới chưa xuất bản, không tự đặt giá, sticker trong chat, typing, ảnh/tệp/thoại, ghim, cảm xúc, Presence, Thiên Hạ.
+
+## Lịch sử 62O · Thương Phố
+
+# 62O · Thương Phố · 商街 · 3.0.0-alpha.63 · 051
+
+Nhánh `engineering/62o-commerce-community-experience` tách từ `main` tại `6090ad221852d8cb3d55df33fba1b65e90b154d5`. [#17](https://github.com/Nhvuu918/dong-xuyen/pull/17) đã merge, [CI nền](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50719540181) thành công. Giữ nguyên Sơn Hà Đồ 62N, chuyển Coin #13, migration, giá bán, công thức Coin và phân quyền. Anti phụ trách tích hợp và nghiệm thu môi trường. Hosted 62O **PENDING**. Production **chưa duyệt**.
+
+- `/store` tách danh mục RPC khỏi phòng trưng bày. Tìm không dấu, lọc giá theo ví, quà tặng và quyền sở hữu. Khi kết nối lỗi vẫn thử được tranh. `/store/orders` tách Tàng Bảo Các và đơn, kiểm tra biên nhận, liên kết hồ sơ, thông báo và ví.
+- 32 thiết kế cho 8 bộ, gồm 8 khung SVG, 8 tranh chủ đề, 8 huy hiệu, 4 bộ ba sticker và 4 kỷ vật. Bốn slug có sẵn theo seed, 28 mẫu chờ duyệt. Không suy ra số sản phẩm đang bán trên hosted từ seed. Xem [manifest](catalog/62o.json), [nguồn tranh](public/shop/NOTICE.txt) và [bàn giao](CODEX_TAKEOVER_HANDOFF.md).
+- Kiểm tra cục bộ với dịch vụ giả lập gồm đổi giá, mã hết hạn, nhấn hai lần, thử lại sau lỗi, mất phản hồi, nhận quà theo đơn, hiển thị và tháo khung sau tải lại, tải sticker. Bố cục ở 10 độ rộng từ 320 đến 1440 px, 6 bảng màu, sáng và tối. 363 kiểm thử nguồn. Xem PR để biết kết quả build, CI trên đúng SHA, bằng chứng và giới hạn đo.
+- Kiểm tra bắt buộc trên PR là `database-migrations` và `application-acceptance`. Bộ kiểm thử cơ sở dữ liệu chỉ chạy với Supabase dùng một lần. Chưa xuất bản sản phẩm hoặc triển khai. Phần bên dưới lưu lịch sử trước khi #17 merge.
+
+## Lịch sử 62P · Trà Quán 2.0
+
+# 62P · Trà Quán 2.0 · POST-RELEASE CANDIDATE
+
+Codex tách `engineering/62p-seamless-chat` từ `main` sau #17 tại `6090ad221852d8cb3d55df33fba1b65e90b154d5`. [#18](https://github.com/Nhvuu918/dong-xuyen/pull/18) là Draft riêng tại `395f663` khi kiểm tra nền. Giữ runtime `3.0.0-alpha.63`, migration `051`, Sơn Hà Đồ, Coin và cửa hàng. Không có thay đổi SQL hoặc phụ thuộc mới.
+
+- **COMPLETED** · Trang phòng vẫn kiểm tra quyền trên máy chủ. Khung Trà Quán giữ hộp thư khi chuyển phòng. Tin thường đi qua biên nhận hoặc truy vấn giới hạn theo phiên. Thử lại giữ mã gửi, sửa và thu hồi tại chỗ, trả lời có trích dẫn, lịch sử phân trang, bộ lọc có bàn phím, nháp theo tab và emoji.
+- **PARTIAL** · Chỉ hiện Đã xem trong DM khi có đủ con trỏ của người nhận. Với cập nhật bị RLS ẩn, phòng đối chiếu khi kết nối lại, khi quay về tab hoặc theo chu kỳ. Chưa kiểm tra máy thật và hệ thống hosted trên SHA này.
+- **DEFERRED** · Typing, sticker trả phí, tệp, thoại, ghim, thẻ chia sẻ và cảm xúc cần hợp đồng quyền riêng. Xem [bàn giao 62P](CODEX_TAKEOVER_HANDOFF.md).
+- **Phát hành** · Anti giữ staging, nghiệm thu hosted và tích hợp. `hosted_staging_status=PENDING`, `production_ready=false`. Dùng SHA và hai job của Draft PR 62P để xác định kết quả. Các mục từ 62L–62N trở xuống là lịch sử.
+
+---
+
 # Post-Release Integration 62L–62N · 3.0.0-alpha.63 · 051
 
 Nhánh `integration/62-post-release` tách từ `origin/main` (`3ee1422f9edb9c38ab1fe60883a4cec449cb84d9`) và hợp nhất nguyên chuỗi lịch sử `#14 → #15 → #16` (`5e491e3702d7444bda6693f91c84636f176f4d06`), giữ nguyên toàn bộ bản sửa Coin P1 từ [PR #13](https://github.com/Nhvuu918/dong-xuyen/pull/13) (`3f0f001164010f89edb489b16ed677b454178a26`). Không thay đổi `runtime_version` (`3.0.0-alpha.63`), `migration_level` (`51`), schema hoặc nghiệp vụ kinh tế.

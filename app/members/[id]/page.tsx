@@ -1,3 +1,5 @@
+import { Artwork } from '../../../components/shop/art';
+import { artUrl, artwork } from '../../../lib/cosmetics';
 import Link from 'next/link';
 import ProfileWall, { type WallQuery } from '../../../components/profile-wall';
 import ProfileCover from '../../../components/profile-cover';
@@ -206,6 +208,7 @@ export default async function MemberProfile({
   const frameMeta = (profile.equipped_frame_metadata ?? null) as CosmeticMetadata;
   const themeMeta = (profile.equipped_theme_metadata ?? null) as CosmeticMetadata;
   const badgeMeta = (profile.equipped_badge_metadata ?? null) as CosmeticMetadata;
+  const themeArt = artwork({title:'',product_type:'profile_theme',metadata:themeMeta});
   const frameStyle = cosmeticAccentStyle(frameMeta);
   const themeStyle = cosmeticAccentStyle(themeMeta);
   const badgeStyle = cosmeticAccentStyle(badgeMeta);
@@ -236,7 +239,12 @@ export default async function MemberProfile({
         style={themeStyle}
       >
         <ProfileCover coverUrl={cover} />
-        <div className="member-profile-head" style={frameStyle}>
+        {profile.equipped_theme_title && themeArt &&
+          <img className="worn-landscape" alt="" width={800} height={200} src={artUrl('profile_theme',themeArt)!}/>}
+        <div className="member-profile-head"  style={frameStyle}>
+          {profile.equipped_frame_title ?
+            <Artwork item={{title:profile.equipped_frame_title,product_type:'profile_frame',metadata:frameMeta}}
+              viewer={{name:profile.display_name,avatar}}/> :
           <AvatarImage
             src={avatar}
             alt={profile.display_name}
@@ -246,7 +254,7 @@ export default async function MemberProfile({
             width={92}
             height={92}
             eager
-          />
+          />}
           <div>
             <h1>{profile.display_name}</h1>
             <p>{online ? 'Đang hoạt động' : 'Thành viên Đông Xuyên'}</p>
@@ -274,7 +282,7 @@ export default async function MemberProfile({
                 aria-label="Huy hiệu đang trang bị"
                 style={badgeStyle}
               >
-                {cosmeticGlyph(badgeMeta, 'badge')} {cosmeticTypeLabel('badge')} ·{' '}
+                <Artwork item={{title:profile.equipped_badge_title,product_type:'badge',metadata:badgeMeta}}/> {cosmeticTypeLabel('badge')} ·{' '}
                 {profile.equipped_badge_title}
               </span>
             )}
