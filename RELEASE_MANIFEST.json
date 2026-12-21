@@ -25,8 +25,8 @@
     "files_excluding_checksum": 680,
     "migrations": 51,
     "sql_acceptance_files": 32,
-    "node_tests_source_verified": 372,
-    "node_tests_total": 379,
+    "node_tests_source_verified": 373,
+    "node_tests_total": 380,
     "rollbacks": 45
   },
   "source_base_commit": "973fc6d5264ab0fac0397c46921b32a3916949b0",

@@ -71,62 +71,75 @@ export default function CommunitySync({
           active = false;
           void client.removeChannel(channel).catch(() => {});
         };
-        try {
-          if (allowed.size) {
+        const attach = () => {
+          if (!active || stopped) return;
+          try {
+            if (allowed.size) {
+              channel.on(
+                'postgres_changes',
+                {
+                  event: '*',
+                  schema: 'public',
+                  table: 'dx_messages',
+                  filter: 'conversation_id=in.(' + scope + ')',
+                },
+                (payload) => {
+                  if (!active || stopped || document.hidden || !navigator.onLine) return;
+                  const row = payload.new as Record<string, unknown>;
+                  if (
+                    !isCommunityUuid(row.conversation_id) ||
+                    !allowed.has(row.conversation_id) ||
+                    !isCommunityUuid(row.id)
+                  )
+                    return;
+                  // An in-flight write will reconcile after its server receipt. A socket
+                  // echo is never sufficient to acknowledge or remove the local draft.
+                  if (
+                    row.sender_id === userId &&
+                    (echoes?.has(row.id) || echoes?.has(String(row.client_message_id)))
+                  )
+                    return;
+                  const hint = {
+                    room: row.conversation_id,
+                    id: row.id,
+                    version: String(row.deleted_at || row.edited_at || row.created_at),
+                  };
+                  const key = eventKey(hint);
+                  if (recent.has(key)) return;
+                  recent.add(key);
+                  if (recent.size > 192) recent.delete(recent.values().next().value!);
+                  // Payloads invalidate individual rows only. Never render a socket body.
+                  queue(hint);
+                },
+              );
+            }
             channel.on(
               'postgres_changes',
-              {
-                event: '*',
-                schema: 'public',
-                table: 'dx_messages',
-                filter: 'conversation_id=in.(' + scope + ')',
-              },
+              { event: '*', schema: 'public', table: 'dx_notifications', filter: 'user_id=eq.' + userId },
               (payload) => {
-                if (!active || stopped || document.hidden || !navigator.onLine) return;
-                const row = payload.new as Record<string, unknown>;
-                if (
-                  !isCommunityUuid(row.conversation_id) ||
-                  !allowed.has(row.conversation_id) ||
-                  !isCommunityUuid(row.id)
-                )
-                  return;
-                // An in-flight write will reconcile after its server receipt. A socket
-                // echo is never sufficient to acknowledge or remove the local draft.
-                if (
-                  row.sender_id === userId &&
-                  (echoes?.has(row.id) || echoes?.has(String(row.client_message_id)))
-                )
-                  return;
-                const hint = {
-                  room: row.conversation_id,
-                  id: row.id,
-                  version: String(row.deleted_at || row.edited_at || row.created_at),
-                };
-                const key = eventKey(hint);
-                if (recent.has(key)) return;
-                recent.add(key);
-                if (recent.size > 192) recent.delete(recent.values().next().value!);
-                // Payloads invalidate individual rows only. Never render a socket body.
-                queue(hint);
+                if (!active || stopped) return;
+                const n = payload.new as Record<string, unknown>;
+                if (inChat && n.kind === 'message' && allowed.has(String(n.entity_id))) return;
+                queue(inChat ? null : undefined);
               },
             );
+            channel.subscribe((state) => {
+              if (active && !stopped) signal(state === 'SUBSCRIBED');
+            });
+          } catch {
+            release();
+            signal(false);
           }
-          channel.on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'dx_notifications', filter: 'user_id=eq.' + userId },
-            (payload) => {
-              if (!active || stopped) return;
-              const n = payload.new as Record<string, unknown>;
-              if (inChat && n.kind === 'message' && allowed.has(String(n.entity_id))) return;
-              queue(inChat ? null : undefined);
-            },
-          );
-          channel.subscribe((state) => signal(state === 'SUBSCRIBED'));
-          return release;
-        } catch (error) {
-          release();
-          throw error;
-        }
+        };
+        // Attach the browser JWT before subscribing so RLS does not silently drop
+        // postgres_changes rows for a channel that joined as anon.
+        void client.realtime.setAuth().then(attach, () => {
+          if (active && !stopped) {
+            release();
+            signal(false);
+          }
+        });
+        return release;
       },
       (work, delay) => {
         const id = window.setTimeout(work, delay);
@@ -169,6 +182,9 @@ export default function CommunitySync({
       data: { subscription },
     } = client.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT' || (session?.user && session.user.id !== userId)) handleSessionEnded();
+      else if (event === 'TOKEN_REFRESHED' && session?.access_token) {
+        void client.realtime.setAuth(session.access_token).catch(() => {});
+      }
     });
     window.addEventListener(SESSION_ENDED_EVENT, handleSessionEnded);
     window.addEventListener('pageshow', refresh);

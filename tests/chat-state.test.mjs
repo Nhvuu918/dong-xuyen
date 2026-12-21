@@ -124,3 +124,11 @@ test('disposing a pending tab claim cannot rotate the draft namespace', async ()
   assert.ok(closed);
   await assert.rejects(pending, { name: 'AbortError' });
 });
+
+test('realtime sync attaches the browser JWT before subscribing and on token refresh', async () => {
+  const { readFileSync } = await import('node:fs');
+  const sync = readFileSync(new URL('../components/community-sync.tsx', import.meta.url), 'utf8');
+  assert.match(sync, /void client\.realtime\.setAuth\(\)\.then\(attach,/);
+  assert.match(sync, /TOKEN_REFRESHED[\s\S]{0,120}client\.realtime\.setAuth\(session\.access_token\)/);
+  assert.ok(sync.indexOf('const attach = () =>') < sync.indexOf('channel.subscribe('));
+});

@@ -31,7 +31,7 @@ c0bca25aabd9cbc8ece0df1475c5ee62c874d48a5cc2bbc2bcd2f05192d4cab7  ./MIGRATION_OR
 ffebfbf38698771dc8bcdbccf439c067bbd52cb92745a011036d000b22c9b073  ./QA_ITERATION_61C.md
 f2ef71162c6ad12c2e45b72b243d48fdb320d8c597c3110a8deb82cf391959f6  ./QA_ITERATION_62A.md
 fd8c32d17645ed36665690d25bacad1c3dc964f6f594299cf8723b4641419a89  ./README.md
-c0c9d90cbd6cba35c7945f8d1f63e6b02fd77add4856aa383da12ffaeb127e3b  ./RELEASE_MANIFEST.json
+a044662e0b67fc3346772f923832d3c80b7bfbd72dc156c931364676cee654cc  ./RELEASE_MANIFEST.json
 bd666c0bf4d53479842ffd1804662326fafe2f698e4869f8ab4cc8466ef24754  ./RELEASE_NOTES.md
 30aa97f3f35f46185b64ed8faa012f4478da0d97457f0ccfffec00468a7b7465  ./STAGING_62A.md
 482ea1ba1653d5d2c6a1e34d4cbea07bcde5a76987fb7bc7e89ec4265ee645a0  ./STAGING_READINESS_62C.md
@@ -161,7 +161,7 @@ d739dde6c1a69e8646664feb538949e655c5dc13d065309ae3afdbf1d4353c2b  ./archive/iter
 d32e53e9992d6a778823519a57e50a2ff59d29cd0f493bcd35a804a30161eb47  ./components/coin-transfer-form.tsx
 c4b0e3839bb7104e5956e58c9f12d28a86645eac1bfb00f6e35571e3ccda63c8  ./components/community-chat.tsx
 2d7bd0b1f804fc3b35d4b29a8b61ff5c409ab0481c2d1e86f1b44edc25f8c4de  ./components/community-conversation-filter.tsx
-64d5e4afc6a24949f073e9603b162abcbd2ed389fc09352ba6a8242cf6a9af58  ./components/community-sync.tsx
+524e54e8f30bb6aedc5bcc3aa0e3c9f2506029088e13bf2acea9c441f0d90896  ./components/community-sync.tsx
 29af08f92eecf4ef605302518f62828708eccaacea5e7f3ebbf63cd18c2613e9  ./components/cosmetic-helpers.ts
 6f010613dd41a403e9da9ef7ad1253d527b06f2f5ebce0e081fb4802ca90a101  ./components/game-center.tsx
 0d0cb9428bd5aec930fc378aaf3788a86d38ee9a2a23e07067471c5887cbf7cd  ./components/gomoku-center.tsx
@@ -623,7 +623,7 @@ aae107959a61a7cc31ba65a709757d7794b032342a734c7ee597973bebdbf13b  ./tests/action
 e11cbab45228548c4d35e935b38a1f7ae879a216306334451c1e22a2092e2b50  ./tests/chat-concurrency.test.mjs
 568913c0c69226f9dec8187b26f9569e490e4bc01210617f2ce9d22cf3a3fbcd  ./tests/chat-display.test.mjs
 4e0fa3b06493175cbecddeb9b82b9ee61e91d49f0989eece14b43d717b85ad23  ./tests/chat-drafts.test.mjs
-772bbeea4602235a5d3c601e8c38e8f002480171680d67a4d74a0b329b5b71f7  ./tests/chat-state.test.mjs
+ea0bdfa1b866891cdf4c4d8b241d629e08afd5e4c01e2ab009053f9dde381ebc  ./tests/chat-state.test.mjs
 301324b54ac14dfa016ef8fbbc855ab2368af0b17f4f93249ba358049cf71373  ./tests/chat-sync.test.mjs
 af94e94df1381918ca7b6a4a52e14399508bde514731aee5af50616e216a692a  ./tests/coin-economy-integrity.test.mjs
 8a6e07169248b6de6fb5416d1781fa7891fd328600464450e0c520d6b30783f1  ./tests/coin-retry.test.mjs
