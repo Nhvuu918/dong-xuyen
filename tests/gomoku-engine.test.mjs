@@ -54,3 +54,38 @@ test('computer opens in the center and does not move after a finished game', () 
   for (let c = 0; c < 5; c += 1) won[idx(0, c)] = 'X';
   assert.equal(chooseGomokuComputerMove(won), null);
 });
+
+test('Gomoku rejects out-of-turn, malformed, replayed and post-win moves on variable boards', () => {
+  assert.throws(() => createGomokuBoard(4));
+  assert.throws(() => getGomokuWinner(Array(42).fill(null)));
+  let b = createGomokuBoard(9);
+  assert.throws(() => applyGomokuMove(b, 1.5, 'X'));
+  assert.throws(() => applyGomokuMove(b, 0, 'O'));
+  for (const cell of [0, 9, 1, 10, 2, 11, 3, 12, 4]) {
+    const mark = cell < 9 ? 'X' : 'O';
+    const before = b;
+    b = applyGomokuMove(b, cell, mark);
+    assert.equal(before[cell], null);
+    assert.throws(() => applyGomokuMove(b, 48, mark));
+  }
+  assert.equal(getGomokuWinner(b), 'X');
+  assert.throws(() => applyGomokuMove(b, 13, 'O'));
+});
+
+test('no edge wrapping, both crossing lines and entire overline highlighted', async () => {
+  const { getGomokuWinningCells } = await import('../lib/gomoku-engine.ts');
+  const b = createGomokuBoard(7);
+  b.fill('X', 5, 10);
+  assert.equal(getGomokuWinner(b), null);
+  b.fill(null);
+  for (const i of [21,22,23,24,25,26,10,17,31,38]) b[i] = 'X';
+  assert.equal(getGomokuWinningCells(b, 24).size, 10);
+  assert.throws(() => getGomokuWinner(b, 49));
+});
+
+test('AI prefers an open four to an isolated nearby mark', () => {
+  const board = createGomokuBoard();
+  for (const i of [2,3,4]) board[i] = 'O';
+  board[0] = 'X';
+  assert.equal(chooseGomokuComputerMove(board), 5);
+});

@@ -1,0 +1,8 @@
+Sơn Hà Đồ · Đông Xuyên · 62N
+
+Original world illustration generated for this project with OpenAI ImageGen.
+No commercial game, external artwork or real-world basemap was used as a reference.
+The same 1536 × 1024 composition is encoded with Sharp at 880 and 1536 px
+in AVIF and WebP. All world coordinates refer to the full uncropped illustration.
+The vector effects, controls and landmark symbols were drawn in code for Đông Xuyên.
+Font attribution and OFL terms are in /fonts/LICENSES.txt.

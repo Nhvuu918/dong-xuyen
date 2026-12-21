@@ -145,7 +145,7 @@ export default function Home({
         </Link>
 
         <nav className="dx-nav" aria-label="Điều hướng chính">
-          <Link href="/map">Bản đồ</Link>
+          <Link href="/map" prefetch={false}>Sơn Hà Đồ</Link>
           <Link href="/community">Cộng đồng</Link>
           <Link href="/games">Trò chơi</Link>
           <Link href="/store">Cửa hàng</Link>
@@ -366,8 +366,8 @@ export default function Home({
                 <Link href="/games">
                   <NavIcon name="games" size={18} /> Trò chơi
                 </Link>
-                <Link href="/map">
-                  <NavIcon name="map" size={18} /> Bản đồ
+                <Link href="/map" prefetch={false}>
+                  <NavIcon name="map" size={18} /> Sơn Hà Đồ
                 </Link>
                 <Link href="/store">
                   <NavIcon name="store" size={18} /> Cửa hàng

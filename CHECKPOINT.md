@@ -1,3 +1,32 @@
+# Post-Release Integration 62L–62N · 3.0.0-alpha.63 · 051
+
+Nhánh `integration/62-post-release` tách từ `origin/main` (`3ee1422f9edb9c38ab1fe60883a4cec449cb84d9`) và hợp nhất nguyên chuỗi lịch sử `#14 → #15 → #16` (`5e491e3702d7444bda6693f91c84636f176f4d06`), giữ nguyên toàn bộ bản sửa Coin P1 từ [PR #13](https://github.com/Nhvuu918/dong-xuyen/pull/13) (`3f0f001164010f89edb489b16ed677b454178a26`). Không thay đổi `runtime_version` (`3.0.0-alpha.63`), `migration_level` (`51`), schema hoặc nghiệp vụ kinh tế.
+
+- **Release 62 (ĐÃ MERGE & NGHIỆM THU):** [PR #11](https://github.com/Nhvuu918/dong-xuyen/pull/11) đã merge vào `main` tại `3ee1422f9edb9c38ab1fe60883a4cec449cb84d9`; post-merge CI [50635081929](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50635081929) `SUCCESS`; staging secrets `9/9`, SMTP `PASS`, hosted staging acceptance [50632691811](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50632691811) `PASS`.
+- **Ứng viên hậu release 62L–62N:** đang kiểm thử CI, build, regression và hosted staging acceptance trên SHA mới của `integration/62-post-release`.
+- **Hosted staging trên SHA mới:** `PENDING` (chưa ghi `PASS` cho tới khi nghiệm thu xong trên SHA đóng băng).
+- **Production readiness:** `production_ready=false` (dự án Vercel `dong-xuyen-staging` không gắn Git auto-deploy; không triển khai Production).
+- **Trạng thái PR gốc:** `#14` (`9d30d80`), `#15` (`55e2de4`), `#16` (`5e491e3`) giữ mở cho tới khi ứng viên tích hợp hoàn tất kiểm chứng và merge.
+
+## Lịch sử 62N · Sơn Hà Đồ
+
+# Iteration 62N · Sơn Hà Đồ · POST-RELEASE CANDIDATE · 3.0.0-alpha.63 · 051
+
+Nhánh `engineering/62n-dong-xuyen-world` nối tiếp [#15](https://github.com/Nhvuu918/dong-xuyen/pull/15) tại `55e2de458aed731b5b6ed73ab28ee7dbf4ff5975`. [#13](https://github.com/Nhvuu918/dong-xuyen/pull/13) đã vào `integration/62` tại `7b89580`, độc lập với chuỗi #14 → #15 → 62N. `integration_commit` trong manifest giữ mốc tổ tiên của chuỗi này. RC [#11](https://github.com/Nhvuu918/dong-xuyen/pull/11) do Anti phụ trách đã merge vào `main` tại `3ee1422`. #14 và #15 vẫn là Draft.
+
+- `/map` mở thế giới 1536 × 1024 theo tọa độ tranh. `lib/world.ts` mô tả vùng, công trình, phạm vi chạm, lối vào, ánh sáng và trang trí. `components/world` xử lý camera, thao tác, hiệu ứng, thẻ thông tin và danh sách thay thế. Bảy vùng dẫn đến tính năng hiện có. Vân Ngoại chưa mở. Thanh điều hướng và bản đồ dùng chung kết quả kiểm tra phiên trong một lần render. Trang đích vẫn tự kiểm tra quyền.
+- `/map?view=places` giữ Leaflet và Natural Earth. Các bộ lọc cũ, trạng thái chia sẻ, liên kết sự kiện, lịch sử và `/map/[slug]` tiếp tục trỏ tới địa điểm thật. Liên kết cũ chỉ có fragment chuyển sau khi trình duyệt đọc URL. GPS chỉ dùng khi chủ động check-in tại địa điểm. Không thay đổi quản trị, chia sẻ, RSVP, XP hoặc Coin.
+- Tranh gốc ImageGen và ký hiệu SVG tự vẽ. Nguồn ở `public/world/NOTICE.txt` và `public/fonts/LICENSES.txt`. Ngân sách AVIF 180/450 KiB, WebP dự phòng 230/640 KiB, font chữ Hán 10 KiB. Màn hình hẹp dùng bản 880 px rồi nâng lên bản 1536 px khi phóng to. Các lớp động tạm dừng khi ẩn tab, có lựa chọn tắt và hỗ trợ giảm chuyển động.
+- Xem [bàn giao](CODEX_TAKEOVER_HANDOFF.md) về dữ liệu và quyền riêng tư. Bằng chứng kiểm thử, đo lab và CI theo cặp SHA ghi ở PR 62N. 62N chưa được phê duyệt cho Production. Trạng thái merge của #11 không xác nhận việc triển khai.
+
+# Iteration 62M · POST-RELEASE CANDIDATE · 3.0.0-alpha.63 · 051
+
+Codex làm việc trên `engineering/62m-product-completion`, nối tiếp [#14](https://github.com/Nhvuu918/dong-xuyen/pull/14) tại `9d30d80`. [#12](https://github.com/Nhvuu918/dong-xuyen/pull/12) đã vào `integration/62` tại `6d74757`. [#13](https://github.com/Nhvuu918/dong-xuyen/pull/13) vẫn riêng. Anti giữ RC #11, staging và quyền quyết định tích hợp.
+
+- `/games` mở Caro 15×15 cho khách, vẫn có XO 3×3 và Ghép cặp. Sudoku lưu một ván cục bộ, phân cấp theo 44/35/27 ô cho sẵn. Hai chế độ luyện tập mới không ghi Coin hoặc XP.
+- `/account` chỉnh ảnh trước khi tải. Lưu hồ sơ sau khi máy chủ xác nhận. `/map` hiển thị nền Natural Earth độc lập với RPC. Đây là bản đồ tổng quan, mức thu phóng 2–8. Đường phố xem qua liên kết OpenStreetMap ở từng địa điểm. Không tải tile hàng loạt hoặc yêu cầu vị trí.
+- Dùng font OFL có sẵn và giữ lựa chọn của người đọc. Chromium phát hiện lệch ô 16 px do margin chung của nút. Kiểm tra hình học và thao tác nằm trong `scripts/browser-local.mjs`. Xem bằng chứng theo SHA trong PR 62M và [bàn giao](CODEX_TAKEOVER_HANDOFF.md).
+
 # Iteration 62K · Kiểm chứng release · 3.0.0-alpha.63 · 051
 
 **Release BLOCKED.** Anti giữ [RC #11](https://github.com/Nhvuu918/dong-xuyen/pull/11), staging và main. Codex phụ trách kiểm chứng kỹ thuật trên `integration/62k-release-evidence`. [Bàn giao](CODEX_TAKEOVER_HANDOFF.md) hướng dẫn đọc SHA, PR, CI và blockers hiện tại bằng `npm run --silent release:readiness -- --live`. Trường `integration_commit` là commit nền khi tách nhánh. Dùng đầu nhánh GitHub để xác định ứng viên đang xét.

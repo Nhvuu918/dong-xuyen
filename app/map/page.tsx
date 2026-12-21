@@ -1,3 +1,7 @@
+import Atlas from '../../components/world/atlas';
+import { navigationAudience } from '../../lib/navigation-access';
+import { eventUrl, geographicView, placesUrl } from '../../lib/world';
+import { authFetch } from '../../lib/session-access';
 import { authClient } from '../../lib/auth';
 import { MAP_CATEGORIES } from '../../lib/map-security';
 import { SubNav } from '../../components/sub-nav';
@@ -33,11 +37,12 @@ const categoryNames: Record<string, string> = {
   other: 'Khác',
 };
 
-export default async function MapPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; country?: string; status?: string }> }) {
+export default async function MapPage({ searchParams }: { searchParams: Promise<{ view?: string; q?: string; category?: string; country?: string; status?: string }> }) {
   const params = await searchParams;
-  const query = params.q?.trim() || '';
+  if (!geographicView(params)) return <Atlas audience={await navigationAudience()}/>;
+  const query = typeof params.q === 'string' ? params.q.trim() : '';
   const selectedCategory = params.category && MAP_CATEGORIES.includes(params.category as typeof MAP_CATEGORIES[number]) ? params.category : 'all';
-  const rawCountry = (params.country ?? '').trim().toUpperCase();
+  const rawCountry = typeof params.country === 'string' ? params.country.trim().toUpperCase() : '';
   const countryCode = /^[A-Z]{2}$/.test(rawCountry) ? rawCountry : null;
   const hasActiveFilters = Boolean(query || selectedCategory !== 'all' || countryCode);
 
@@ -46,10 +51,11 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
   let countriesError = false;
   let placesError = false;
   let events: Event[] = [];
+  let eventsError = false;
   let checkins: CheckinRow[] = [];
   let userId: string | null = null;
   try {
-    const client = await authClient();
+    const client = await authClient(false, authFetch(AbortSignal.timeout(10000)));
     const [p, c, e, a] = await Promise.all([
       client.rpc('dx_map_places_list', {
         p_query: query || null,
@@ -71,6 +77,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
       );
     }
     if (!e.error && Array.isArray(e.data)) events = e.data as Event[];
+    else eventsError = true;
     if (a.data.user?.email_confirmed_at) {
       const session = await client.rpc('dx_session_active');
       if (!session.error && session.data === true) {
@@ -80,6 +87,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
       }
     }
   } catch {
+    eventsError = true;
     countriesError = true;
     placesError = true;
     /* Public map gracefully degrades when backend configuration is absent. */
@@ -97,65 +105,58 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
         <SubNav
           label="Điều hướng Sơn Hà Đồ"
           items={[
-            { href: '/map', label: 'Sơn Hà Đồ', active: true },
-            { href: '/map#su-kien', label: 'Sự kiện' },
-            ...(userId ? [{ href: '/map#lich-su-checkin', label: 'Lịch sử check-in' }] : []),
+            { href: '/map', label: 'Sơn Hà Đồ' },
+            { href: placesUrl, label: 'Địa điểm', active: true },
+            { href: eventUrl, label: 'Sự kiện' },
+            ...(userId ? [{ href: placesUrl + '#lich-su-checkin', label: 'Lịch sử check-in' }] : []),
             { href: '/community', label: 'Cộng đồng' },
           ]}
         />
         <section className="panel map-hero">
-          {params.status && statusText[params.status] && (
+          {typeof params.status === 'string' && Object.hasOwn(statusText,params.status) && (
             <p role="status" className="dx-status-banner is-error">{statusText[params.status]}</p>
           )}
-          <p className="eyebrow">东川 · BẢN ĐỒ ĐÔNG XUYÊN</p>
-          <h1>Bản đồ Đông Xuyên</h1>
-        <p>Khám phá địa điểm văn hóa, thiên nhiên, ẩm thực và những cuộc gặp gỡ cộng đồng.</p>
-        <form action="/map" method="get" className="map-search">
-          <input name="q" maxLength={80} defaultValue={query} placeholder="Tìm địa điểm, khu vực…" aria-label="Tìm địa điểm" />
-          <select name="category" defaultValue={selectedCategory} aria-label="Lọc theo danh mục">
-            <option value="all">Tất cả danh mục</option>
-            {MAP_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>{categoryNames[cat] ?? cat}</option>
-            ))}
-          </select>
-          <select name="country" defaultValue={countryCode ?? ''} aria-label="Lọc theo quốc gia">
-            <option value="">Tất cả quốc gia</option>
-            {countryCode && !hasSelectedCountry && (
-              <option value={countryCode}>{countryCode}</option>
+          <h1>Địa điểm ngoài đời</h1>
+          <details open={hasActiveFilters}>
+            <summary>Tìm kiếm và lọc địa điểm</summary>
+            <form action="/map" method="get" className="map-search">
+              <input type="hidden" name="view" value="places" />
+              <input name="q" maxLength={80} defaultValue={query} placeholder="Tìm địa điểm, khu vực…" aria-label="Tìm địa điểm" />
+              <select name="category" defaultValue={selectedCategory} aria-label="Lọc theo danh mục">
+                <option value="all">Tất cả danh mục</option>
+                {MAP_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>{categoryNames[cat] ?? cat}</option>
+                ))}
+              </select>
+              <select name="country" defaultValue={countryCode ?? ''} aria-label="Lọc theo quốc gia">
+                <option value="">Tất cả quốc gia</option>
+                {countryCode && !hasSelectedCountry && (
+                  <option value={countryCode}>{countryCode}</option>
+                )}
+                {countryOptions.map((item) => (
+                  <option key={item.country_code} value={item.country_code}>
+                    {item.country_name} ({item.country_code})
+                  </option>
+                ))}
+              </select>
+              <button type="submit">Tìm kiếm</button>
+              {hasActiveFilters && <a className="button-link button-subtle" href={placesUrl}>Xóa bộ lọc</a>}
+            </form>
+            {countriesError && (
+              <p role="status" className="muted map-filter-hint">
+                Chưa tải được danh sách quốc gia. Bạn vẫn có thể lọc theo từ khóa hoặc danh mục.
+              </p>
             )}
-            {countryOptions.map((item) => (
-              <option key={item.country_code} value={item.country_code}>
-                {item.country_name} ({item.country_code})
-              </option>
-            ))}
-          </select>
-          <button type="submit">Tìm kiếm</button>
-          {hasActiveFilters && <a className="button-link button-subtle" href="/map">Xóa bộ lọc</a>}
-        </form>
-        {countriesError && (
-          <p role="status" className="muted map-filter-hint">
-            Chưa tải được danh sách quốc gia. Bạn vẫn có thể lọc theo từ khóa hoặc danh mục.
-          </p>
-        )}
-        {!countriesError && countryOptions.length === 0 && (
-          <p role="status" className="muted map-filter-hint">
-            Chưa có quốc gia nào có địa điểm đã xuất bản.
-          </p>
-        )}
-        {placesError && (
-          <p role="alert" className="dx-status-banner is-error">
-            Không thể tải danh sách địa điểm lúc này. Vui lòng thử lại sau.
-          </p>
-        )}
+            {!countriesError && countryOptions.length === 0 && (
+              <p role="status" className="muted map-filter-hint">
+                Chưa có quốc gia nào có địa điểm đã xuất bản.
+              </p>
+            )}
+          </details>
       </section>
       <section className="map-section">
-        <div className="section-heading">
-          <div>
-            <h2>Địa điểm khám phá</h2>
-            <p>{places.length} địa điểm {hasActiveFilters ? 'khớp bộ lọc hiện tại' : 'đang được xuất bản'}.</p>
-          </div>
-        </div>
-        <MapExplorer places={places} hasActiveFilters={hasActiveFilters} />
+        <MapExplorer places={places} hasActiveFilters={hasActiveFilters}
+          errorMessage={placesError ? 'Không thể tải danh sách địa điểm lúc này.' : undefined} />
       </section>
       {userId && (
         <section className="panel map-checkin-history" id="lich-su-checkin">
@@ -182,7 +183,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
             <p>Đăng ký tham gia những hoạt động tại các địa điểm Đông Xuyên.</p>
           </div>
         </div>
-        {events.length === 0 ? (
+        {eventsError ? <p role="status">Chưa tải được lịch sự kiện. <a href={eventUrl}>Thử lại</a></p> : events.length === 0 ? (
           <p className="muted">Chưa có sự kiện sắp diễn ra.</p>
         ) : (
           <div className="map-event-grid">

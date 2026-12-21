@@ -1,5 +1,8 @@
+import './play.css';
+import { authFetch } from '../../lib/session-access';
 import { authClient } from '../../lib/auth';
 import GameCenter from '../../components/game-center';
+import SudokuCenter from '../../components/sudoku-center';
 import GomokuCenter from '../../components/gomoku-center';
 import { SubNav } from '../../components/sub-nav';
 
@@ -22,13 +25,14 @@ export default async function GamesPage() {
   let achievements: Array<{ achievement_key: string; title: string; description: string; target: number; reward_xp: number; reward_coins: number; unlocked_at: string | null }> = [];
   let gomokuEnabled = false;
   try {
-    const client = await authClient();
-    const listedGames = await client.rpc('dx_game_catalog_list');
+    const client = await authClient(false, authFetch(AbortSignal.timeout(10000)));
+    const [listedGames, { data: { user } }] = await Promise.all([
+      client.rpc('dx_game_catalog_list'), client.auth.getUser(),
+    ]);
     if (!listedGames.error && Array.isArray(listedGames.data)) catalog = listedGames.data as typeof catalog;
     else catalog = [];
     const gomokuConfig = catalog.find((game) => game.game_key === 'gomoku');
     gomokuEnabled = gomokuConfig?.multiplayer_enabled === true;
-    const { data: { user } } = await client.auth.getUser();
     if (user?.email_confirmed_at) {
       const session = await client.rpc('dx_session_active');
       if (!session.error && session.data === true) {
@@ -63,18 +67,20 @@ export default async function GamesPage() {
   }
   return <>
     <main>
+      <h1 className="hub-title">Trung tâm trò chơi</h1>
       <SubNav
         label="Điều hướng trò chơi"
         items={[
-          { href: '/games', label: 'Trung tâm trò chơi', active: true },
+          { href: '#gomoku-board', label: 'Caro 15×15' },
+          { href: '#sudoku-board', label: 'Sudoku' },
           { href: '#xo-board', label: 'Cờ XO & Hoa lê' },
-          ...(gomokuEnabled ? [{ href: '#gomoku-board', label: 'Cờ Caro 15×15' }] : []),
           { href: '#leaderboard', label: 'Bảng xếp hạng' },
           { href: '/store/wallet', label: 'Ví Coin' },
         ]}
       />
-      <GameCenter userId={userId} wallet={wallet} leaderboards={leaderboards} openRooms={rooms} history={history} catalog={catalog}/>
       <GomokuCenter enabled={gomokuEnabled} userId={userId} openRooms={gomokuRooms} history={gomokuHistory} quests={quests} achievements={achievements}/>
+      <SudokuCenter />
+      <GameCenter userId={userId} wallet={wallet} leaderboards={leaderboards} openRooms={rooms} history={history} catalog={catalog}/>
     </main>
     <footer className="muted" style={{ maxWidth: '1240px', paddingInline: 'clamp(20px,3vw,44px)', paddingBottom: '28px' }}>
       <a href="/notifications">Thông báo trò chơi &amp; thành tựu ↗</a>

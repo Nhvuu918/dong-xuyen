@@ -1,3 +1,23 @@
+# Bàn giao Tích hợp Hậu Release 62L–62N (`integration/62-post-release`)
+
+- **Nền đã nghiệm thu (Release 62):** `main` tại `3ee1422f9edb9c38ab1fe60883a4cec449cb84d9` ([PR #11](https://github.com/Nhvuu918/dong-xuyen/pull/11), gồm [PR #13](https://github.com/Nhvuu918/dong-xuyen/pull/13) Coin P1 retry fix), CI [50635081929](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50635081929) `SUCCESS`, hosted staging acceptance [50632691811](https://github.com/Nhvuu918/dong-xuyen/actions/runs/50632691811) `PASS`, secrets `9/9`, SMTP `PASS`.
+- **Ứng viên hậu release:** `integration/62-post-release` hợp nhất `#14` (`9d30d80`) → `#15` (`55e2de4`) → `#16` (`5e491e3`), bảo toàn `app/store/actions.ts`, `app/store/wallet/page.tsx`, `components/coin-transfer-form.tsx`, `tests/coin-retry.test.mjs`, `tests/frontend-62.test.mjs` từ `#13`. Xung đột chỉ nằm ở `RELEASE_MANIFEST.json` và `SHA256SUMS.txt`.
+- **Trạng thái hiện tại:** `hosted_staging_status = PENDING` trên SHA mới, `production_ready = false`, giữ nguyên `3.0.0-alpha.63` và migration `051`. `dong-xuyen-staging` trên Vercel (`prj_wkO4li9qOcwxQ39jkb6UmOOs25be`) không kết nối Git repo nên merge `main` không tự kích hoạt Production deploy.
+- **Tài liệu bên dưới** (62N, 62M, 62K...) được giữ lại làm lịch sử kỹ thuật và tham chiếu privacy/deferred (`Presence` và `Thiên Hạ` tiếp tục `DEFERRED`).
+
+# Bàn giao 62N · Sơn Hà Đồ
+
+1. Codex giữ Draft 62N trên nhánh của #15. RC #11 đã merge tại `3ee1422`. Anti vẫn phụ trách Release 62. Chờ tích hợp #14 và #15 theo thứ tự. Trước khi đổi đích PR, fetch lại, đối chiếu các thay đổi nếu squash, kiểm tra xung đột với #13, đồng bộ manifest và chạy lại hai job bắt buộc cho cặp SHA mới. Không đưa 62N vào RC #11. Hướng dẫn vận hành từ 62K bên dưới chỉ áp dụng cho release cũ.
+2. Kiểm tra `application-acceptance` và `database-migrations`. `scripts/browser-local.mjs` thử điều hướng khách, bàn phím, giảm chuyển động và bản đồ địa lý. `tests/integration/isolated-auth.mjs` dùng Supabase một lần để xác minh hai vai trò, địa điểm đã xuất bản, sự kiện và lối vào check-in. Không phát thưởng, gửi tin nhắn hay lấy vị trí qua Sơn Hà Đồ. Khi được duyệt môi trường hậu release, kiểm tra thêm trên thiết bị thật và đo hiệu năng thực địa.
+3. **Presence · DEFERRED.** `dx_touch_presence` và `dx_user_presence` chỉ ghi lần hiện diện gần nhất theo tài khoản. RLS giới hạn người được xem. `community-sync` nhận thay đổi tin nhắn và thông báo. Không có tổng hợp thành viên hoạt động theo vùng. Cần hợp đồng phía máy chủ về vùng công khai, thời hạn hoạt động, gộp nhiều tab theo tài khoản và ẩn nhóm nhỏ, kèm đánh giá chi phí trước khi bật. Không đọc danh tính, phòng riêng hoặc thêm heartbeat.
+4. **Thiên Hạ · DEFERRED.** `dx_map_countries_list` liệt kê các quốc gia có địa điểm công khai. Hệ thống chưa có thống kê quốc gia của thành viên. Mã nguồn và thông tin deployment chưa xác nhận được độ tin cậy của header quốc gia Vercel. Quốc gia của một truy cập cũng không chứng minh nơi cư trú. Chưa có cơ chế đồng ý hoặc cơ sở đảm bảo chi phí. Đề xuất tối thiểu sau khi duyệt chính sách và lược đồ là tự nguyện chọn quốc gia, cho phép rút lại, chỉ công bố số tài khoản đồng ý theo kỳ cố định, ẩn nhóm dưới ngưỡng đã duyệt và chặn lọc kết hợp. Tách riêng mọi thống kê hoạt động và online. Không lưu IP, GPS, thành phố hoặc lịch sử di chuyển.
+
+# Bàn giao 62M · Hậu release
+
+1. Codex giữ Draft 62M trên nhánh của #14. Sau khi Anti kết thúc Release 62 và #14 đã tích hợp, kiểm tra lại cả hai đầu nhánh, đối chiếu phần thay đổi của #14 nếu squash, chuyển đích PR theo chính sách mới rồi xác minh lại CI. Không gộp vào RC #11. Các bước 62K bên dưới chỉ áp dụng cho luồng release cũ.
+2. Xem hai job `application-acceptance` và `database-migrations` trong PR 62M. Bài thử avatar trên Supabase dùng một lần chặn phản hồi upload để kiểm tra lỗi và khóa lưu. Luồng lưu thành công cục bộ dùng API Next, Sharp và Server Action thật với dịch vụ Supabase mô phỏng. Khi có môi trường hậu release được duyệt, xác nhận lưu vào Storage thật và popup của địa điểm đã xuất bản.
+3. Nền bản đồ do ứng dụng tự phục vụ từ `public/geography`. Nguồn và giấy phép ở NOTICE.txt. Dữ liệu 1:50 triệu chỉ phù hợp cho xem tổng quan. Không suy ra trạng thái staging, SMTP hay Production từ kết quả 62M.
+
 # Bàn giao 62K · Codex và Anti
 
 1. Chạy `git fetch origin` rồi dùng worktree sạch của `origin/integration/62`. Từ checkout tin cậy có Git đầy đủ, gh đã xác thực và curl, chạy `npm run --silent release:readiness -- --live`. Đọc JSON trên stdout. Mã 1 báo lỗi nguồn, mã 2 báo thiếu bằng chứng và mã 0 yêu cầu đủ cả điều kiện ghi trong manifest và bằng chứng trực tiếp. Không có `--live`, lệnh chỉ kiểm tra nguồn và luôn chặn kết luận READY. Lệnh chỉ đọc, không cấp quyền triển khai.
