@@ -9,7 +9,7 @@
 847be3065f8170960b6fe141324df81b5c9b614b86e4dc35df165db8ba3f660c  ./.codex/agents/dx_review.toml
 2a452bafb5c59892a47f39a462ce75f2d5265e3b46cf5aef213416484720f87d  ./.env.example
 abf4eac5cad766b4badab1a75535d96838eb18349365057f3b9fd21eba4d9851  ./.github/ISSUE_TEMPLATE/bug_report.yml
-c7e1c52fc256e23253045706e26329cfc37c06d07b0ed1ddc95ffd7dfb061901  ./.github/workflows/quality.yml
+42f69692157f0328a336220b82150806434052535f92f7800ab9803e3606d517  ./.github/workflows/quality.yml
 36d09a0866b87b7eb21f63dd41d6668fd8e182aaa1cc8ef0eb4a92e428971674  ./.github/workflows/staging-acceptance.yml
 40d265d591608f64fe5a93b16cc0611b72f22042025f2f1abe3d7785c42a91c7  ./.github/workflows/staging-extended-e2e.yml
 84cc434f50c0e3ed585cb8bec10ea1c68bba08a8d5b146044870ed6fe8d93869  ./.gitignore

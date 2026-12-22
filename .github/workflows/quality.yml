@@ -51,6 +51,7 @@ jobs:
         timeout-minutes: 8
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome
+          DX_ALLOW_PERMANENT_DELETE: 'true'
       - if: always()
         run: supabase stop || true
 
