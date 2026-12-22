@@ -112,3 +112,8 @@ Production **không** dùng chung DB hoặc Vercel project với `dong-xuyen-sta
    - Bật **Required reviewers** (chủ dự án) và giới hạn **Deployment branches** chỉ `main`.
    - Khớp với job `production-promotion-gate` trong `.github/workflows/quality.yml` (chỉ chạy qua `workflow_dispatch` trên `main`).
 4. **Nghiệm thu sau deploy Production:** kiểm tra `GET /api/health` (`build == sha256(main)`), `GET /api/ready` (`200`, `migration_level: 53`, 5/5 checks `true`), smoke check trình duyệt HTTPS, và chỉ đặt `production_ready: true` sau khi đạt toàn bộ gate.
+
+### Phương án Free (\$0) phi thương mại (Alpha)
+- **Giới hạn:** Supabase Free không có Daily Backups/PITR; Vercel Hobby chỉ dành cho mục đích phi thương mại.
+- **Bảo vệ xóa dữ liệu (`053`):** `app/studio/members/actions.ts` mặc định khóa xóa vĩnh viễn qua Studio trừ khi đặt `DX_ALLOW_PERMANENT_DELETE=true`. Yêu cầu xóa dữ liệu cá nhân tiếp tục được xử lý theo quy trình vận hành riêng có xác minh và backup trước khi xóa.
+- **Backup mã hóa:** dùng `scripts/backup-encrypted.mjs --backup <file.enc>` và `--verify <file.enc>` (AES-256-GCM + scrypt, `BACKUP_DATABASE_URL` + `BACKUP_PASSPHRASE` >= 16 ký tự); lưu bản mã hóa ở nơi riêng tư ngoài máy chủ, tách riêng passphrase.

@@ -25,11 +25,11 @@
   "hosted_staging_commit": "3d77ed033d3c617cd1b573e407475d3739f6dc4f",
   "hosted_staging_evidence_url": "https://github.com/Nhvuu918/dong-xuyen/actions/runs/50817106946",
   "counts": {
-    "files_excluding_checksum": 694,
+    "files_excluding_checksum": 696,
     "migrations": 53,
     "sql_acceptance_files": 34,
-    "node_tests_source_verified": 377,
-    "node_tests_total": 384,
+    "node_tests_source_verified": 379,
+    "node_tests_total": 386,
     "rollbacks": 47
   },
   "source_base_commit": "965e4d50c3b951d2aeab26f31328c4c648a22535",
