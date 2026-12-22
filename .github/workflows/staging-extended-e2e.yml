@@ -1,0 +1,52 @@
+name: Dong Xuyen staging extended E2E
+on:
+  workflow_dispatch:
+    inputs:
+      target_confirmation:
+        description: Type dong-xuyen-staging to confirm the target is disposable staging.
+        required: true
+        type: string
+      expected_project_ref:
+        description: Expected Supabase project ref; must match the STAGING_PROJECT_REF secret.
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: dong-xuyen-staging-extended-e2e
+  cancel-in-progress: false
+jobs:
+  extended-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: '.nvmrc'
+          package-manager-cache: false
+      - name: Validate dispatch confirmation and staging identity before any access
+        env:
+          EXPECTED_PROJECT_REF: ${{ inputs.expected_project_ref }}
+          CONFIGURED_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+          TARGET_CONFIRMATION: ${{ inputs.target_confirmation }}
+        run: node scripts/verify-staging-dispatch.mjs
+      - name: Install reviewed dependency lockfile
+        run: |
+          test -f package-lock.json
+          git ls-files --error-unmatch package-lock.json
+          npm ci
+      - name: Run non-destructive hosted staging E2E checks
+        env:
+          EXPECTED_PROJECT_REF: ${{ inputs.expected_project_ref }}
+          TARGET_CONFIRMATION: ${{ inputs.target_confirmation }}
+          STAGING_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          STAGING_TEST_EMAIL_A: ${{ secrets.STAGING_TEST_EMAIL_A }}
+          STAGING_TEST_EMAIL_B: ${{ secrets.STAGING_TEST_EMAIL_B }}
+          STAGING_TEST_PASSWORD_A: ${{ secrets.STAGING_TEST_PASSWORD_A }}
+          STAGING_TEST_PASSWORD_B: ${{ secrets.STAGING_TEST_PASSWORD_B }}
+        run: node --experimental-strip-types scripts/staging-extended-e2e.mjs
