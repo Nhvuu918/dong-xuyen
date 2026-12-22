@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { base, repo } from '../scripts/integration-handoff.mjs';
-import { checkDeployment, releaseBlockers, verifiedRun } from '../scripts/release-evidence.mjs';
+import { checkDeployment, releaseBlockers, resolveReleaseTarget, verifiedRun } from '../scripts/release-evidence.mjs';
 
 const sha = 'a'.repeat(40);
 const main = 'b'.repeat(40);
@@ -96,4 +96,22 @@ test('manifest flags alone cannot certify the RC, a changed checkout or missing 
   }
   for (const patch of [{ production_ready: false }, { hosted_staging_status: 'BLOCKED' },
     { hosted_rollback_evidence_commit: null }]) assert.ok(releaseBlockers({ ...manifest, ...patch }, state).length);
+});
+
+test('release target resolves main without requiring legacy integration/62 PR state', () => {
+  assert.deepEqual(resolveReleaseTarget({}, {}), { branch: 'main', site: 'https://dong-xuyen-staging.vercel.app' });
+  assert.deepEqual(
+    resolveReleaseTarget({ release_branch: 'main' }, { DX_RELEASE_SITE: 'https://dong-xuyen.example' }),
+    { branch: 'main', site: 'https://dong-xuyen.example' },
+  );
+  const success = { status: 'PASS' };
+  const mainState = {
+    branch: 'main', main, integration: main, checkout: main, clean: true, rc: null,
+    push: success, pr: { status: 'NOT_APPLICABLE' }, staging: success,
+    deployment: { healthy: true, ready: true, build: 'MATCH' },
+  };
+  assert.deepEqual(releaseBlockers(manifest, mainState), []);
+  const wrongBranch = releaseBlockers(manifest, { ...mainState, checkout: sha });
+  assert.ok(wrongBranch.some(item => item.includes('main tip')));
+  assert.equal(wrongBranch.some(item => item.includes('integration/62')), false);
 });

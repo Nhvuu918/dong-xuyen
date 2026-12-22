@@ -18,7 +18,7 @@ Environment `staging` đã được cấu hình `custom_branch_policies: true` v
 | `STAGING_TEST_EMAIL_A`, `STAGING_TEST_EMAIL_B` | Bắt buộc (`browser_accounts`) | 2 tài khoản Member `@gmail.com` khác nhau đã xác minh |
 | `STAGING_TEST_PASSWORD_A`, `STAGING_TEST_PASSWORD_B` | Bắt buộc (`browser_accounts`) | Mật khẩu 12–128 ký tự |
 
-Biến runtime thực tế mà ứng dụng Next.js đọc (`app/`, `lib/`, `components/`, `middleware.ts`): `APP_ORIGIN` (HTTPS origin chính xác), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (không yêu cầu `SUPABASE_SERVICE_ROLE_KEY` cho runtime Next.js hiện tại).
+Biến runtime thực tế mà ứng dụng Next.js đọc (`app/`, `lib/`, `components/`, `middleware.ts`): `APP_ORIGIN` (HTTPS origin chính xác), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, và **`SUPABASE_SERVICE_ROLE_KEY` (server-only, tuyệt đối không dùng tiền tố `NEXT_PUBLIC_`)**. Lưu ý kỹ thuật: `readStorageServerConfig()` trong `lib/runtime-config.ts` bắt buộc có `SUPABASE_SERVICE_ROLE_KEY` cho `/api/ready` (`storage_credentials`), `/api/studio/media`, `/api/profile/media`, và `scripts/preflight.mjs` — không được xóa khỏi Vercel runtime trừ khi thiết kế lại hai route upload ảnh.
 
 Phương án hosting HTTPS miễn phí cho staging (Next.js 15.5 SSR + Server Actions + `sharp` native):
 - **Khuyến nghị số 1: Vercel Hobby (Free, $0/tháng)** — hỗ trợ native Next.js 15.5 App Router/Middleware/`sharp`, HTTPS tự động, gắn GitHub `Nhvuu918/dong-xuyen`, region Tokyo (`hnd1`) gần Supabase Tokyo (`ap-northeast-1`). (Lưu ý: chỉ phù hợp phi thương mại/staging; rà soát plan trước Production thương mại.)
@@ -96,3 +96,19 @@ Xem chi tiết ở [MIGRATION_ORDER.md](MIGRATION_ORDER.md) và lịch sử ki�
 - [ ] Kết nối hosting HTTPS miễn phí (Vercel Hobby, region Tokyo `hnd1`) cho staging với 5 biến runtime của app.
 - [ ] Xác nhận phối hợp Codex 62H và phê duyệt chính thức 2 mục business rules P3 còn mở (nếu đổi trước phát hành).
 - [ ] Chuyển PR RC cuối cùng sang Ready for review, xác minh required checks xanh và merge commit vào `main` (không dùng `--admin`, không force push).
+
+## 7. Checklist hạ tầng Production độc lập (`053` baseline)
+
+Production **không** dùng chung DB hoặc Vercel project với `dong-xuyen-staging` (`akvjdiolnqlrjlvzxqyo`).
+
+1. **Supabase Production project riêng** (khuyến nghị region Tokyo `ap-northeast-1`, PG 17, **bật Daily Backups / PITR trước khi bật xóa vĩnh viễn `053`** vì sau khi có lần xóa đã commit rollback `053 → 052` sẽ từ chối bằng mã `55000` — chỉ có thể forward-fix hoặc khôi phục từ backup).
+   - Chạy migration `001–053` theo đúng thứ tự (`supabase db push --dry-run --remote --skip-vault` → kiểm tra → `--yes`).
+   - Cấu hình Auth hook `Before User Created` trỏ `public.dx_before_user_created`, SMTP thật, `site_url` và `additional_redirect_urls` trỏ đúng HTTPS `APP_ORIGIN` Production.
+   - Chạy bootstrap 2 ghế Admin ngang quyền (`supabase/bootstrap/assign_two_admins.sql`) bằng email Gmail đã xác minh của 2 Admin chính thức (không dùng tài khoản thử).
+   - Xác nhận `dx_platform_release_status()` trả `ready: true`, `version: "3.0.0-alpha.63"`, `migration_level: 53`, toàn bộ 45 checks `true`.
+2. **Vercel Production project riêng** (ví dụ `dong-xuyen`, region `hnd1`, gắn nhánh `main` của `Nhvuu918/dong-xuyen`, kiểm tra gói Vercel phù hợp mục đích thương mại nếu cần).
+   - Cấu hình 6 biến môi trường cho `Production` (lấy từ Supabase Production, **không** dùng staging): `APP_ORIGIN`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server-only, không tiền tố `NEXT_PUBLIC_`).
+3. **GitHub Environment `production-approval`** trên repo `Nhvuu918/dong-xuyen`:
+   - Bật **Required reviewers** (chủ dự án) và giới hạn **Deployment branches** chỉ `main`.
+   - Khớp với job `production-promotion-gate` trong `.github/workflows/quality.yml` (chỉ chạy qua `workflow_dispatch` trên `main`).
+4. **Nghiệm thu sau deploy Production:** kiểm tra `GET /api/health` (`build == sha256(main)`), `GET /api/ready` (`200`, `migration_level: 53`, 5/5 checks `true`), smoke check trình duyệt HTTPS, và chỉ đặt `production_ready: true` sau khi đạt toàn bộ gate.
