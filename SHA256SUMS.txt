@@ -663,7 +663,7 @@ e3a0fd8caff6aa17c540b0ad5d4babb4a4d498916159a0c10c8349ac46d085aa  ./tests/image-
 89ec27152eaf159de9623d8d898c21369a512cd7043c8dc735876d949a10117b  ./tests/integration-62e.test.mjs
 e6260e63e98a768ba47018c55a9ade5fc940de66c450683a379004f4d6e23ec6  ./tests/integration-62f.test.mjs
 5522316a07e68559c6625cf4ab758be1c6bca2c5e98335b25cab863eaa2ed53a  ./tests/integration-handoff.test.mjs
-664dfd9701dad3dc3332f5246f669a5ef988e179116cee1d9cbe9a8b43d272b8  ./tests/integration/browser-accounts.mjs
+7ca84bca7efc36a65e86ba31f54df2c420294ebaf825f780ef22decc3b4bc45f  ./tests/integration/browser-accounts.mjs
 f30dd547d081eb8a72a75f5f878cda50402477533ca42d4670b4069d40cd72b7  ./tests/integration/game-economy.mjs
 ebd97e1f0ab59217fc4d60db81ecd93ac5639a1a0356afea9da078ff82a0947e  ./tests/integration/isolated-auth.mjs
 e6b6b0aac53d8cac7486a213b97555a0672fee6070cf6cc0f89af172b5b35a90  ./tests/integration/lifecycle.mjs

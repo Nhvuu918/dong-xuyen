@@ -48,6 +48,8 @@ export async function testAccounts({ api, anon, accounts, afterLogin, afterSignO
       PATH: process.env.PATH, HOME: process.env.HOME, NEXT_TELEMETRY_DISABLED: '1',
       APP_ORIGIN: baseURL, SUPABASE_URL: api, SUPABASE_ANON_KEY: anon,
       NEXT_PUBLIC_SUPABASE_URL: api, NEXT_PUBLIC_SUPABASE_ANON_KEY: anon,
+      ...(process.env.DX_ALLOW_PERMANENT_DELETE === 'true' && api === 'http://127.0.0.1:54321'
+        ? { DX_ALLOW_PERMANENT_DELETE: 'true' } : {}),
     },
   });
   const exited = once(server, 'exit');
