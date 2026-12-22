@@ -110,6 +110,9 @@ export async function moderate(form: FormData): Promise<Result> {
   if (!session || session.user.id === member) return fail('Bạn không thể thực hiện thao tác này.');
   const { client, user } = session;
   if (decision === 'delete') {
+    if (process.env.DX_ALLOW_PERMANENT_DELETE !== 'true') {
+      return fail('Xóa vĩnh viễn qua Studio đang tạm khóa trên môi trường này (chưa bật backup tự động/PITR). Vui lòng xử lý yêu cầu xóa dữ liệu cá nhân theo quy trình vận hành riêng.');
+    }
     const key = form.get('request'),
       confirmation = form.get('confirmation'),
       password = form.get('password');
